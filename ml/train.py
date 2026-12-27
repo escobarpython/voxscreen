@@ -7,6 +7,7 @@ and the lack of speaker-grouped CV is explicitly documented in ml/MODEL_CARD.md.
 """
 from __future__ import annotations
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -123,6 +124,26 @@ def eval_predictions(y_true: np.ndarray, y_prob: np.ndarray, threshold: float = 
     hs_idx = int(hs_candidates[0]) if len(hs_candidates) > 0 else j_idx
     hs_thr = float(thresholds[hs_idx])
 
+    # Publish 4-decimal thresholds and evaluate exactly those published values.
+    # Prefer the nearest value that preserves every original decision.
+    def published(thr: float) -> float:
+        if not math.isfinite(thr):
+            return thr
+        nearest = round(thr, 4)
+        candidates = [
+            nearest,
+            math.floor(thr * 10000) / 10000,
+            math.ceil(thr * 10000) / 10000,
+        ]
+        original = y_prob >= thr
+        for c in candidates:
+            if np.array_equal(y_prob >= c, original):
+                return c
+        return nearest
+
+    hs_thr = published(hs_thr)
+    youden_thr = published(youden_thr)
+
     base = eval_at_threshold(y_true, y_prob, threshold)
     hs = eval_at_threshold(y_true, y_prob, hs_thr)
     youden = eval_at_threshold(y_true, y_prob, youden_thr)
@@ -197,14 +218,16 @@ def plot_figures(y: np.ndarray, oof_full: np.ndarray, res_full: dict, ablation: 
     fig, ax = plt.subplots(figsize=(7.4, 5.6), dpi=180)
     ax.fill_between(fpr_grid, tpr_lo, tpr_hi, color="#177B5C", alpha=0.16, label="95% Pointwise Bootstrap CI (1,000 resamples)")
     ax.plot(fpr, tpr, color="#1B4D3E", lw=2.4,
-            label=f"VoxScreen ONNX LogReg (AUC = {res_full['auc']:.4f}, 95% CI {res_full['auc_ci95'][0]:.3f}–{res_full['auc_ci95'][1]:.3f})")
+            label=f"VoxScreen ONNX LogReg (AUC = {res_full['auc']:.4f}, 95% CI {res_full['auc_ci95'][0]:.4f}–{res_full['auc_ci95'][1]:.4f})")
     ax.plot([0, 1], [0, 1], "--", color="#888888", lw=1.2, label="Random chance (AUC = 0.50)")
 
     # Default @0.50
-    def_fpr = 1.0 - res_full["specificity"]
-    def_tpr = res_full["sensitivity"]
+    def_cm = res_full["confusion_matrix"]
+    def_spec = def_cm["tn"] / (def_cm["tn"] + def_cm["fp"])
+    def_fpr = 1.0 - def_spec
+    def_tpr = def_cm["tp"] / (def_cm["tp"] + def_cm["fn"])
     ax.scatter([def_fpr], [def_tpr], color="#1B4D3E", s=70, zorder=5,
-               label=f"Default @0.50 (Sens {def_tpr*100:.1f}%, Spec {res_full['specificity']*100:.1f}%)")
+               label=f"Default @0.50 (Sens {def_tpr*100:.1f}%, Spec {def_spec*100:.1f}%)")
 
     # High-Sensitivity Primary Care point
     hs = res_full["high_sensitivity_operating_point"]
@@ -226,7 +249,7 @@ def plot_figures(y: np.ndarray, oof_full: np.ndarray, res_full: dict, ablation: 
     # 2. Confusion Matrices (Default @0.50 vs High-Sensitivity Primary Care)
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.3), dpi=180)
     configs = [
-        ("Default Threshold (p >= 0.50)", res_full["confusion_matrix"], res_full["sensitivity"], res_full["specificity"]),
+        ("Default Threshold (p >= 0.50)", res_full["confusion_matrix"], def_tpr, def_spec),
         (f"Primary Care High-Sens (p >= {hs['threshold']:.4f})", hs["confusion_matrix"], hs["confusion_matrix"]["tp"]/(hs["confusion_matrix"]["tp"]+hs["confusion_matrix"]["fn"]), hs["confusion_matrix"]["tn"]/(hs["confusion_matrix"]["tn"]+hs["confusion_matrix"]["fp"])),
     ]
     for ax, (title, cm, sens, spec) in zip(axes, configs):

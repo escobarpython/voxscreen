@@ -114,12 +114,12 @@ export default function HomeView() {
       sampleBody: "Ouça e compare dois exemplos sintéticos. As gravações percorrem a mesma análise de áudio, ICUs e modelo ONNX.",
       history: "Um histórico ao longo do tempo",
       ethicsTitle: "O que é e o que não é",
-      ethicsBody: "VoxScreen é uma ferramenta de pesquisa para triagem vocal indicativa e acompanhamento longitudinal. O modelo ONNX foi treinado em 497 transcrições clínicas do DementiaBank Pitt Corpus (AUC 0,852 em 5-fold CV), acompanhado de painel complementar de biomarcadores acústicos. Não substitui avaliação clínica nem fornece diagnóstico.",
+      ethicsBody: "VoxScreen é uma ferramenta de pesquisa para triagem vocal indicativa e acompanhamento longitudinal. O modelo ONNX foi treinado em 497 transcrições clínicas do DementiaBank Pitt Corpus (AUC 0,8498 em 5-fold CV), acompanhado de painel complementar de biomarcadores acústicos. Não substitui avaliação clínica nem fornece diagnóstico.",
       footer: "Triagem vocal de pesquisa · Não diagnóstico",
     },
     en: {
       title: "One-minute cognitive speech screening.",
-      body: "An accessible voice screening tool for early cognitive decline and Alzheimer’s risk monitoring: describe a kitchen scene aloud to inspect pauses, semantic scene coverage (ICUs), and a validated ONNX model score.",
+      body: "A supportive tool for cognitive speech screening: describe a kitchen scene aloud to inspect pauses, semantic scene coverage (ICUs), and a cross-validated ONNX model score (Pitt Corpus, EN; experimental adaptation for PT/ES).",
       start: "Start screening",
       demo: "View a sample",
       ethics: "Indicative screening & longitudinal monitoring. Not a diagnosis.",
@@ -144,12 +144,12 @@ export default function HomeView() {
       sampleBody: "Listen to and compare two synthetic examples. Both run through the same audio DSP, ICU analysis, and ONNX model.",
       history: "A view of history over time",
       ethicsTitle: "What it is and what it is not",
-      ethicsBody: "VoxScreen is a research tool for indicative vocal screening and longitudinal monitoring. Its ONNX classifier was trained on 497 clinical transcripts from the DementiaBank Pitt Corpus (5-fold CV AUC 0.852), paired with a complementary acoustic biomarkers & quality panel. It is not a clinical diagnosis.",
+      ethicsBody: "VoxScreen is a research tool for indicative vocal screening and longitudinal monitoring. Its ONNX classifier was trained on 497 clinical transcripts from the DementiaBank Pitt Corpus (5-fold CV AUC 0.8498), paired with a complementary acoustic biomarkers & quality panel. It is not a clinical diagnosis.",
       footer: "Research vocal screening · Not a diagnosis",
     },
     es: {
-      title: "Cribado cognitivo y de Alzheimer por voz en un minuto.",
-      body: "Herramienta de apoyo para el cribado temprano de deterioro cognitivo y Alzheimer: describe una escena de cocina en voz alta para ver pausas, cobertura semántica (ICUs) y un modelo ONNX validado.",
+      title: "Cribado cognitivo por voz en un minuto.",
+      body: "Herramienta de apoyo para el cribado cognitivo por voz: describe una escena de cocina en voz alta para ver pausas, cobertura semántica (ICUs) y una puntuación del modelo ONNX evaluado por validación cruzada (Pitt Corpus, EN; adaptación experimental en PT/ES).",
       start: "Comenzar cribado",
       demo: "Ver una muestra",
       ethics: "Cribado indicativo y seguimiento longitudinal. No es un diagnóstico.",
@@ -174,7 +174,7 @@ export default function HomeView() {
       sampleBody: "Escucha y compara dos ejemplos sintéticos. Ambos pasan por el mismo análisis de audio, ICUs y modelo ONNX.",
       history: "Una vista del historial a lo largo del tiempo",
       ethicsTitle: "Qué es y qué no es",
-      ethicsBody: "VoxScreen es una herramienta de investigación para cribado vocal indicativo y seguimiento longitudinal. Su modelo ONNX fue evaluado por validación cruzada en 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus (AUC 0,850 en 5-fold CV). El uso en español y portugués es una adaptación cross-lingual experimental aún sin validación clínica prospectiva. No sustituye una evaluación profesional ni constituye un diagnóstico.",
+      ethicsBody: "VoxScreen es una herramienta de investigación para cribado vocal indicativo y seguimiento longitudinal. Su modelo ONNX fue evaluado por validación cruzada en 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus (AUC 0,8498 en 5-fold CV). El uso en español y portugués es una adaptación cross-lingual experimental aún sin validación clínica prospectiva. No sustituye una evaluación profesional ni constituye un diagnóstico.",
       footer: "Cribado vocal de investigación · No diagnóstico",
     },
   }[lang];
@@ -299,7 +299,7 @@ export default function HomeView() {
                 </p>
               ))}
             </div>
-            <p>DementiaBank Pitt Corpus (n=497, AUC 0.852) · Dopke et al., PUCRS · ERAMIA-RS 2025</p>
+            <p>DementiaBank Pitt Corpus (n=497, AUC 0.8498) · Dopke et al., PUCRS · ERAMIA-RS 2025</p>
           </div>
         </section>
 

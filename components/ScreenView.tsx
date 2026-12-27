@@ -8,6 +8,7 @@ import { makeSample, measureSignal } from "@/lib/audio/measure";
 import type { AudioQuality, AudioQualityReason } from "@/lib/audio/signal";
 import {
   computeBaseline,
+  deleteSession,
   readActiveProfileId,
   readActiveProfileOnServer,
   readOnServer,
@@ -98,7 +99,7 @@ const COPY = {
     textHint: "A pontuação e os elementos da cena ativam o modelo ONNX e o painel de ICUs.",
     analyzeText: "Analisar com o texto",
     voiceOnly: "Continuar só com voz (acústico)",
-    acousticOnlyBadge: "Heurística somente acústica — modelo ONNX lexical não executado",
+    acousticOnlyBadge: "Sem escore — modelo ONNX lexical não executado",
     new: "Nova gravação",
     print: "Exportar / Imprimir PDF clínico",
     other: "Ver a outra amostra",
@@ -143,9 +144,9 @@ const COPY = {
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "Padrão de fala dentro das faixas esperadas nesta sessão. Repita a triagem em 3–6 meses no mesmo perfil para construir sua linha de base longitudinal.",
-      moderate: "Acima do limiar de alta sensibilidade da atenção primária (p ≥ 0,3740 · 85,9% sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
+      moderate: "Acima do limiar de alta sensibilidade da atenção primária (p ≥ 0,3739 · 85,9% sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
       elevated: "Desvio consistente em múltiplos marcadores de fala/conteúdo (p ≥ 0,65). Exporte o relatório clínico em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
-      inconclusive: "A transcrição foi curta, repetitiva ou não reconhecida no idioma selecionado, impedindo a execução do modelo ONNX. Regrave em ambiente silencioso falando naturalmente por 30–60 s, ou clique em 'Editar / completar transcrição' abaixo.",
+      inconclusive: "A transcrição estava vazia, curta, repetitiva, fora do tema ou não foi reconhecida no idioma selecionado, impedindo a execução do modelo ONNX. Regrave em ambiente silencioso falando naturalmente por 30–60 s, ou clique em 'Editar / completar transcrição' abaixo.",
     },
   },
   en: {
@@ -175,7 +176,7 @@ const COPY = {
     textHint: "Adding the transcript unlocks the ONNX model and semantic scene coverage (ICUs).",
     analyzeText: "Analyze with transcript",
     voiceOnly: "Continue acoustic-only",
-    acousticOnlyBadge: "Acoustic-only heuristic — ONNX lexical model not run",
+    acousticOnlyBadge: "No score — ONNX lexical model not run",
     new: "New recording",
     print: "Export / Print Clinical PDF",
     other: "Try the other sample",
@@ -220,9 +221,9 @@ const COPY = {
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "Speech biomarkers are within expected reference ranges for this session. Repeat in 3–6 months under the same participant profile to build a personal longitudinal baseline.",
-      moderate: "Above the Primary Care High-Sensitivity threshold (p ≥ 0.3740 · 85.9% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
+      moderate: "Above the Primary Care High-Sensitivity threshold (p ≥ 0.3739 · 85.9% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
       elevated: "Consistent deviations across multiple speech/content markers (p ≥ 0.65). Export the Clinical PDF report and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
-      inconclusive: "The transcript was too short, repetitive, or unrecognized in the selected language, so the ONNX model could not run. Please re-record clearly for 30–60 s in a quiet room, or click 'Edit / complete transcript' below.",
+      inconclusive: "The transcript was empty, too short, repetitive, off-topic, or unrecognized in the selected language, so the ONNX model could not run. Please re-record clearly for 30–60 s in a quiet room, or click 'Edit / complete transcript' below.",
     },
   },
   es: {
@@ -252,7 +253,7 @@ const COPY = {
     textHint: "Incluir la transcripción activa el modelo ONNX y la cobertura semántica (ICUs).",
     analyzeText: "Analizar con texto",
     voiceOnly: "Continuar solo con voz (acústico)",
-    acousticOnlyBadge: "Heurística solo acústica — modelo ONNX lexical no ejecutado",
+    acousticOnlyBadge: "Sin puntuación — modelo ONNX lexical no ejecutado",
     new: "Nueva grabación",
     print: "Exportar / Imprimir PDF clínico",
     other: "Probar la otra muestra",
@@ -297,9 +298,9 @@ const COPY = {
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "Los marcadores se encuentran dentro del rango esperado. Repite en 3–6 meses en el mismo perfil para construir tu línea base longitudinal.",
-      moderate: "Por encima del umbral de alta sensibilidad de atención primaria (p ≥ 0,3740 · 85,9% sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
+      moderate: "Por encima del umbral de alta sensibilidad de atención primaria (p ≥ 0,3739 · 85,9% sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
       elevated: "Desviación consistente en múltiples marcadores de habla/contenido (p ≥ 0,65). Exporta el informe clínico en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
-      inconclusive: "La transcripción fue demasiado corta, repetitiva o no reconocida en el idioma seleccionado, por lo que no se ejecutó el modelo ONNX. Graba de nuevo durante 30–60 s en un lugar silencioso o pulsa 'Editar / completar transcripción' abajo.",
+      inconclusive: "La transcripción estaba vacía, era demasiado corta, repetitiva, fuera de tema o no reconocida en el idioma seleccionado, por lo que no se ejecutó el modelo ONNX. Graba de nuevo durante 30–60 s en un lugar silencioso o pulsa 'Editar / completar transcripción' abajo.",
     },
   },
 } as const;
@@ -738,7 +739,12 @@ export default function ScreenView() {
       });
       setResult(updated);
       setEditingTranscript(false);
-      saveSession(toSession(updated));
+      if (updated.band === "inconclusive") {
+        // Remove the previous score: it no longer corresponds to the edited transcript.
+        deleteSession(updated.id);
+      } else {
+        saveSession(toSession(updated));
+      }
     } finally {
       setRescoring(false);
     }
@@ -1063,7 +1069,7 @@ export default function ScreenView() {
                     >
                       {label}
                       <br />
-                      {i === 0 ? "< 37.4" : i === 1 ? "37.4–64" : "65–100"}
+                      {i === 0 ? "< 37.39" : i === 1 ? "37.39–64" : "65–100"}
                     </span>
                   ))}
                 </div>
@@ -1094,7 +1100,15 @@ export default function ScreenView() {
 
             <section className="result-section sheet next-steps-card">
               <h2>{c.nextStepsTitle}</h2>
-              <p>{c.nextSteps[result.band]}</p>
+              <p>
+                {result.band === "inconclusive" && result.transcriptGateReason === "off_topic"
+                  ? lang === "pt"
+                    ? "Inconclusivo — possível descrição fora do tema. Nenhum escore foi gerado. Regrave ou edite a transcrição descrevendo o que está acontecendo na cena da cozinha."
+                    : lang === "es"
+                      ? "Inconcluso — posible descripción fuera de tema. No se generó ninguna puntuación. Graba de nuevo o edita la transcripción describiendo lo que ocurre en la escena de la cocina."
+                      : "Inconclusive — possible off-topic description. No score was generated. Re-record or edit the transcript to describe what is happening in the kitchen scene."
+                  : c.nextSteps[result.band]}
+              </p>
             </section>
 
             {result.icu && (
@@ -1139,7 +1153,7 @@ export default function ScreenView() {
                 <span className="meta-badge mono">
                   {result.ml
                     ? `ONNX: ${result.ml.score}/100 · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
-                    : "Acoustic-only heuristic (ONNX not run)"}
+                    : lang === "pt" ? "Inconclusivo (ONNX não executado)" : lang === "es" ? "Inconcluso (ONNX no ejecutado)" : "Inconclusive (ONNX not run)"}
                 </span>
               </div>
               {result.ml?.fallbackReason && (
@@ -1161,10 +1175,10 @@ export default function ScreenView() {
               </div>
               <div className="model-metrics-grid">
                 <div><small>Dataset (EN)</small><strong>DementiaBank Pitt (n={MODEL_CARD.samples})</strong></div>
-                <div><small>5-fold CV AUC-ROC</small><strong>{MODEL_CARD.auc.toFixed(4)} (95% CI {MODEL_CARD.aucCi95[0].toFixed(3)}–{MODEL_CARD.aucCi95[1].toFixed(3)})</strong></div>
+                <div><small>5-fold CV AUC-ROC</small><strong>{MODEL_CARD.auc.toFixed(4)} (95% CI {MODEL_CARD.aucCi95[0].toFixed(4)}–{MODEL_CARD.aucCi95[1].toFixed(4)})</strong></div>
                 <div><small>Default @0.50 (Sens / Spec)</small><strong>{(MODEL_CARD.sensitivity * 100).toFixed(1)}% / {(MODEL_CARD.specificity * 100).toFixed(1)}%</strong></div>
                 <div><small>Primary Care High-Sens @{MODEL_CARD.highSensThreshold.toFixed(4)}</small><strong>{(MODEL_CARD.highSensSensitivity * 100).toFixed(1)}% Sens / {(MODEL_CARD.highSensSpecificity * 100).toFixed(1)}% Spec</strong></div>
-                <div><small>F1 / Brier / ICU ΔAUC</small><strong>{MODEL_CARD.f1.toFixed(3)} / {MODEL_CARD.brier.toFixed(3)} / +{MODEL_CARD.icuAucGain.toFixed(4)}</strong></div>
+                <div><small>F1 / Brier / ICU ΔAUC</small><strong>{MODEL_CARD.f1.toFixed(3)} / {MODEL_CARD.brier.toFixed(4)} / +{MODEL_CARD.icuAucGain.toFixed(4)}</strong></div>
               </div>
               {result.ml && (
                 <div className="ml-contrib-list">
@@ -1287,11 +1301,17 @@ export default function ScreenView() {
                         : lang === "es"
                           ? "Transcripción con pocas palabras únicas o exceso de repeticiones/vacilaciones — resultado inconcluso (modelo ONNX no ejecutado)."
                           : "Degenerate or overly repetitive transcript detected — inconclusive result (ONNX model not run)."
-                      : lang === "pt"
-                        ? "Transcrição com menos de 15 palavras — modelo ONNX lexical não executado (exibindo heurística acústica)."
+                      : result.transcriptGateReason === "off_topic"
+                      ? lang === "pt"
+                        ? "Inconclusivo — possível descrição fora do tema. Descreva a cena da cozinha para gerar um resultado (modelo ONNX não executado)."
                         : lang === "es"
-                          ? "Transcripción con menos de 15 palabras — modelo ONNX lexical no ejecutado (mostrando heurística acústica)."
-                          : "Transcript has fewer than 15 words — ONNX lexical model was not run (showing acoustic-only heuristic)."}
+                          ? "Inconcluso — posible descripción fuera de tema. Describe la escena de la cocina para generar un resultado (modelo ONNX no ejecutado)."
+                          : "Inconclusive — possible off-topic description. Describe the kitchen scene to generate a result (ONNX model not run)."
+                      : lang === "pt"
+                        ? "Transcrição vazia ou com menos de 15 palavras — resultado inconclusivo (modelo ONNX lexical não executado)."
+                        : lang === "es"
+                          ? "Transcripción vacía o con menos de 15 palabras — resultado inconcluso (modelo ONNX lexical no ejecutado)."
+                          : "Transcript is empty or has fewer than 15 words — inconclusive result (ONNX lexical model was not run)."}
                   </strong>{" "}
                   <button
                     type="button"

@@ -2,10 +2,11 @@
 
 ## 1. Model Overview
 - **Model Name:** `voxscreen-pitt-logreg-v2`
+- **Scoring / Baseline Version:** `voxscreen-pitt-onnx-v2.3` (longitudinal baselines exclude sessions recorded with earlier scoring versions)
 - **Architecture:** Standardized L2-regularized Logistic Regression (`StandardScaler + LogisticRegression(C=0.5)`) exported to **ONNX opset 15** (`public/models/voxscreen_model.onnx`, **698 bytes**).
 - **Intended Use:** Indicative vocal/linguistic screening and longitudinal self-monitoring from a 60-second kitchen-scene picture description (adapted from the Boston Diagnostic Aphasia Examination Cookie Theft task), designed for caregivers and primary care clinics (UBS / CHWs). **Not a medical diagnosis.**
 - **Runtime:** Client-side browser inference via `onnxruntime-web` (WASM) with a visible deterministic linear fallback (ONNX vs. scikit-learn `max_abs_diff = 1.19e-7` across all 497 samples; TypeScript linear fallback agrees within `≤ 2e-6` with zero rounded-score or decision differences).
-- **Python ↔ TypeScript Parity:** Automated CI Vitest parity suite (`tests/parity.test.ts`) verifies exact feature extraction and ONNX probability agreement (`≤ 1e-5`) across **5 synthetic English reference transcripts** and **3 parallel EN/PT/ES synthetic descriptions** (zero DementiaBank transcripts are stored in the repository). Full 497-transcript Python ↔ TypeScript parity was verified in the offline validation pipeline (`max_abs_diff = 1.19e-7`).
+- **Python ↔ TypeScript Parity:** Automated CI Vitest parity suite (`tests/parity.test.ts`) verifies exact feature extraction and ONNX probability agreement (`≤ 1e-5`) across **5 synthetic English reference transcripts** and **3 parallel EN/PT/ES synthetic descriptions** (zero DementiaBank transcripts are stored in the repository). Full 497-transcript Python ↔ TypeScript parity was verified in the offline validation pipeline: English raw features differ by at most 1.27 × 10⁻⁶, float32 model inputs and ONNX probabilities are identical, and TypeScript linear fallback probabilities differ by at most 1.72 × 10⁻⁶. The separate ONNX vs. scikit-learn difference is 1.19 × 10⁻⁷.
 
 ---
 
@@ -26,10 +27,10 @@
 | **Sentence Punctuation Invariance** | **0.000000** | Max abs feature diff removing `. ! ? , ; : …` |
 | **ONNX Runtime Parity** | **1.19 × 10⁻⁷** | Max abs prob diff vs. scikit-learn across n=497 |
 | **Default Threshold (`p ≥ 0.50`)** | Acc **76.3%** · Sens **73.4%** · Spec **79.3%** · F1 **0.7611** | CM: TN=191, FP=50, FN=68, TP=188 |
-| **Youden Optimal (`p ≥ 0.6058`)** | Acc **77.7%** · Sens **67.6%** · Spec **88.4%** · F1 **0.7571** | CM: TN=213, FP=28, FN=83, TP=173 |
-| **Primary Care High-Sensitivity (`p ≥ 0.3740`)** | Acc **75.9%** · **Sens 85.9%** · Spec **65.1%** · F1 **0.7857** | CM: TN=157, FP=84, **FN=36**, TP=220 (wired directly into the UI Step-1 UBS threshold) |
+| **Youden Optimal (`p ≥ 0.6057`)** | Acc **77.7%** · Sens **67.6%** · Spec **88.4%** · F1 **0.7571** | CM: TN=213, FP=28, FN=83, TP=173 |
+| **Primary Care High-Sensitivity (`p ≥ 0.3739`)** | Acc **75.9%** · **Sens 85.9%** · Spec **65.1%** · F1 **0.7857** | CM: TN=157, FP=84, **FN=36**, TP=220 (wired directly into the UI Step-1 UBS threshold) |
 
-> **Positive Predictive Value (PPV) Caution:** Because the Pitt Corpus has 51.5% dementia prevalence, raw OOF PPV is 79.0% at `p ≥ 0.50` and 72.4% at `p ≥ 0.3740`. In a real primary care population with 5%–10% prevalence, PPV at the high-sensitivity threshold (`p ≥ 0.3740`) is approximately **11.5%–21.5%** (roughly 37–39 people per 100 flagged for Step-2 review), which is why VoxScreen is strictly positioned as a **Step-1 screening & longitudinal monitoring tool** followed by formal clinical assessment (MMSE/MoCA/physician exam).
+> **Positive Predictive Value (PPV) Caution:** Because the Pitt Corpus has 51.5% dementia prevalence, raw OOF PPV is 79.0% at `p ≥ 0.50` and 72.4% at `p ≥ 0.3739`. In a real primary care population with 5%–10% prevalence, PPV at the high-sensitivity threshold (`p ≥ 0.3739`) is approximately **11.5%–21.5%** (roughly 37–39 people per 100 flagged for Step-2 review), which is why VoxScreen is strictly positioned as a **Step-1 screening & longitudinal monitoring tool** followed by formal clinical assessment (MMSE/MoCA/physician exam).
 
 ---
 
@@ -38,7 +39,7 @@
 | Feature Set | # Features | LogReg AUC | LogReg F1 | LogReg Brier | Calibrated LightGBM AUC |
 |---|---:|---:|---:|---:|---:|
 | Lexical Only | 9 | 0.7914 | 0.7200 | 0.1851 | 0.7676 |
-| Semantic Kitchen ICUs Only | 3 | 0.7985 | 0.7354 | 0.1807 | 0.7824 |
+| Semantic Kitchen ICUs Only | 3 | 0.7985 | 0.7354 | 0.1807 | 0.7831 |
 | **Full VoxScreen (Lexical + ICUs)** | **12** | **0.8498** | **0.7611** | **0.1555** | **0.8238** |
 | **Gain from 12 Kitchen ICUs** | **+3** | **+0.0584** | **+0.0411** | **−0.0296** | **+0.0562** |
 
@@ -71,5 +72,5 @@ To prevent misinterpretation from feature collinearity, the table below separate
 1. **No Speaker-Grouped CV on Public Mirror:** Subject IDs are absent from `MearaHe/dementiabank`. External validation on ADReSS / ADReSS-M and local clinical cohorts is required before medical deployment.
 2. **English-Trained Model (PT/ES Experimental):** The ONNX weights were trained strictly on English Pitt Corpus transcripts. Portuguese and Spanish support uses aligned 12-ICU lexicons and a morphological content-word length calibration factor (`0.86×`), which is an **experimental cross-lingual adaptation** and has **not** yet been clinically validated on PT-BR or ES patient cohorts.
 3. **Linguistic ONNX + Complementary Acoustics:** The ONNX model scores the 12 linguistic/ICU features directly without unvalidated heuristic score blending. Acoustic features (pauses/min, SNR, F0 CV, jitter) are computed in a Web Worker and presented in a separate complementary **Acoustic Biomarkers & Quality** panel.
-4. **Input Quality & Inconclusive Sanity Gates:** Audio Quality Gate rejects silence, constant noise, short recordings (<10s), and severe clipping. Transcript Sanity Gate requires ≥15 words, ≥6 unique words, ≤60% filler/repetition ratio, and recognized language function words; rejected transcripts display an explicit **Inconclusive** state (never a reassuring "low attention" message) and are excluded from longitudinal baselines.
+4. **Input Quality & Inconclusive Sanity Gates:** Audio Quality Gate rejects silence, constant noise, short recordings (<10s), and severe clipping. Transcript Sanity Gate requires ≥15 words, ≥6 unique words, ≤60% filler/repetition ratio, recognized language function words, and at least one ICU or scene-related/generic scene-description word (empty transcripts are also rejected); rejected transcripts display an explicit **Inconclusive** state (never a reassuring "low attention" message) and are excluded from longitudinal baselines.
 5. **Non-Diagnostic Scope & Data Governance:** VoxScreen does not diagnose Alzheimer's disease or dementia. Code is MIT licensed; zero DementiaBank transcripts are redistributed in this repository.

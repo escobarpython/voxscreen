@@ -252,7 +252,11 @@ export function computeBaseline(
   filter?: BaselineFilter
 ): BaselineSummary {
   let real = realSessionsForProfile(sessions, profileId).filter(
-    (s) => s.id !== excludeSessionId && s.band !== "inconclusive"
+    (s) =>
+      s.id !== excludeSessionId &&
+      s.band !== "inconclusive" &&
+      s.mode !== "acoustic-only" &&
+      !(s.mode === undefined && s.partial)
   );
   if (real.length === 0) {
     return { count: 0, meanScore: 0, latestDelta: null, significantShift: false };

@@ -17,7 +17,7 @@
 - **Primary Care Unit Economics:**
   - **Time:** ~60 seconds of natural speech in a primary care waiting room (vs. 10–15+ minutes for clinician-administered paper batteries).
   - **Marginal Transcription Cost:** **< $0.01 USD per screening** using opt-in Groq Whisper Large v3 Turbo (`~$0.0007` for a 60s clip), or **$0.00** in Browser Speech (no Groq) / Manual mode (excluding clinician review time).
-  - **Two-Step Referral Protocol:** To avoid unnecessary anxiety from false positives at low community prevalence (5–10%), VoxScreen wires its **Primary Care High-Sensitivity operating point (`p ≥ 0.3740`, 85.9% Sensitivity / 65.1% Specificity)** directly into the UI triage bands as **Step 1** (flagging candidates for Step 2: UBS physician review + MMSE/MoCA + reversible-cause labs such as B12/TSH).
+  - **Two-Step Referral Protocol:** To avoid unnecessary anxiety from false positives at low community prevalence (5–10%), VoxScreen wires its **Primary Care High-Sensitivity operating point (`p ≥ 0.3739`, 85.9% Sensitivity / 65.1% Specificity)** directly into the UI triage bands as **Step 1** (flagging candidates for Step 2: UBS physician review + MMSE/MoCA + reversible-cause labs such as B12/TSH).
 
 ### Honest Comparison with Existing Screening Tools
 
@@ -31,15 +31,15 @@
 
 ## Cross-Validated ML Evidence (DementiaBank Pitt Corpus, n = 497)
 
-Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `ml/export_onnx.py`) with **100% Python ↔ TypeScript feature parity** and **0.000000 sentence-punctuation sensitivity**. CI runs the automated Vitest parity suite (`tests/parity.test.ts`) on **synthetic reference fixtures** (zero DementiaBank transcripts are stored in Git), while full **497-transcript Pitt Corpus parity** was verified in the offline validation pipeline (`max_abs_diff = 1.19 × 10⁻⁷`):
+Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `ml/export_onnx.py`) with **100% Python ↔ TypeScript feature parity** and **0.000000 sentence-punctuation sensitivity**. CI runs the automated Vitest parity suite (`tests/parity.test.ts`) on **synthetic reference fixtures** (zero DementiaBank transcripts are stored in Git), while full **497-transcript Pitt Corpus parity** was verified in the offline validation pipeline (English raw features differ by at most 1.27 × 10⁻⁶; float32 model inputs and ONNX probabilities are identical; TypeScript linear fallback probabilities differ by at most 1.72 × 10⁻⁶):
 
 | Metric (5-Fold OOF CV, n=497) | Value |
 |---|---:|
 | **ROC-AUC** | **0.8498** (95% CI: **0.8160–0.8828**) |
 | **Default Threshold (`p ≥ 0.50`)** | Acc **76.3%** · Sens **73.4%** · Spec **79.3%** · F1 **0.7611** · Brier **0.1555** |
-| **Primary Care High-Sensitivity (`p ≥ 0.3740`)** | **Sens 85.9%** (only 36 FN / 256) · Spec **65.1%** · F1 **0.7857** |
+| **Primary Care High-Sensitivity (`p ≥ 0.3739`)** | **Sens 85.9%** (only 36 FN / 256) · Spec **65.1%** · F1 **0.7857** |
 | **Semantic ICU Ablation Gain** | **+0.0584 AUC** (Lexical-only `0.7914` → Full 12 features `0.8498`) |
-| **ONNX Model Size & Parity** | **698 bytes** (`voxscreen_model.onnx`), max abs diff `1.19 × 10⁻⁷` |
+| **ONNX Model Size & Parity** | **698 bytes** (`voxscreen_model.onnx`), ONNX vs. scikit-learn max abs diff `1.19 × 10⁻⁷` |
 
 ### Visual Validation
 
@@ -57,10 +57,10 @@ Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `m
 
 ## Architecture & Clinical Safety Features
 
-- **Cross-Validated ONNX Score + Complementary Acoustic Panel:** When a valid transcript (≥15 words, passing the transcript quality & language gate) is present, the primary 0–100 score is the pure probability from `voxscreen_model.onnx` (no unvalidated heuristic score blending), with UI triage bands aligned to the exact **Primary Care High-Sensitivity threshold (`p ≥ 0.3740`)**. Acoustic DSP biomarkers (pauses/min, SNR, F0 CV, jitter) run in a dedicated Web Worker and appear in a separate **Complementary Acoustic Biomarkers & Quality** panel.
-- **Audio Quality Gate & Inconclusive Transcript Guard:** Automatically rejects silence, constant noise, short clips (<10s), and severe clipping before scoring; blocks short (<15 words), repetitive, or non-language gibberish transcripts with an explicit **Inconclusive** state (never a reassuring "low attention" message) and lets the user **edit & re-score the transcript** live.
+- **Cross-Validated ONNX Score + Complementary Acoustic Panel:** When a valid transcript (≥15 words, passing the transcript quality & language gate) is present, the primary 0–100 score is the pure probability from `voxscreen_model.onnx` (no unvalidated heuristic score blending), with UI triage bands aligned to the exact **Primary Care High-Sensitivity threshold (`p ≥ 0.3739`)**. Acoustic DSP biomarkers (pauses/min, SNR, F0 CV, jitter) run in a dedicated Web Worker and appear in a separate **Complementary Acoustic Biomarkers & Quality** panel.
+- **Audio Quality Gate & Inconclusive Transcript Guard:** Automatically rejects silence, constant noise, short clips (<10s), and severe clipping before scoring; blocks empty, short (<15 words), repetitive, non-language gibberish, or possibly off-topic transcripts with an explicit **Inconclusive** state (never a reassuring "low attention" message) and lets the user **edit & re-score the transcript** live.
 - **Explicit LGPD/Privacy Opt-In:** Cloud transcription (`/api/transcribe` via Groq Whisper Large v3 Turbo) is **unchecked by default** and enforced server-side (HTTP 403 without explicit `consent=true`). Users can also choose **Browser Speech (no Groq)** (uses browser Web Speech API without Groq) or edit/type the transcript manually.
-- **Longitudinal Caregiver / UBS Workflow:** Multi-participant profiles in `localStorage`, personal baseline (`Δ` vs. prior real sessions strictly filtered by **same language, same engine mode, and same model version family**, excluding demos and inconclusive runs), **JSON & CSV export** (with formula-injection escaping), and printable A4 summary locked to the session's own participant.
+- **Longitudinal Caregiver / UBS Workflow:** Multi-participant profiles in `localStorage`, personal baseline (`Δ` vs. prior real sessions strictly filtered by **same language, same engine mode, and same model version**, currently voxscreen-pitt-onnx-v2.3, excluding demos, inconclusive runs, and sessions from earlier versions), **JSON & CSV export** (with formula-injection escaping), and printable A4 summary locked to the session's own participant.
 - **Security Headers & Accessibility:** Full security headers including **Content-Security-Policy** (compatible with Next.js + ONNX WASM + Web Workers), spoken instructions (Web Speech Synthesis), `A / A+` typography toggle, and EN / PT-BR / ES UI (with translated experimental cross-lingual notices for PT/ES).
 
 ---
@@ -72,7 +72,7 @@ Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `m
 npm ci
 npm run dev
 
-# 2. Run full verification suite (TypeScript, ESLint, 26 Vitest unit + synthetic parity tests, Production build)
+# 2. Run full verification suite (TypeScript, ESLint, 37 Vitest unit + synthetic parity tests, Production build)
 npx tsc --noEmit
 npm run lint
 npm test

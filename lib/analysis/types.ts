@@ -31,7 +31,7 @@ export type AnalysisResult = {
   profileId: string;
   partial: boolean;
   insufficientWords: boolean;
-  transcriptGateReason?: "too_few_words" | "degenerate_transcript" | "unrecognized_language";
+  transcriptGateReason?: "too_few_words" | "degenerate_transcript" | "unrecognized_language" | "off_topic";
   mode: AnalysisMode;
   algorithmVersion: string;
   ml: MlPrediction | null;

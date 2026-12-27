@@ -61,6 +61,7 @@ def main():
 
     metadata = {
         "model_name": "voxscreen-pitt-logreg-v2",
+        "scoring_version": "voxscreen-pitt-onnx-v2.3",
         "model_file": "/models/voxscreen_model.onnx",
         "model_bytes": ONNX_PATH.stat().st_size,
         "onnx_opset": 15,

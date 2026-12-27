@@ -163,16 +163,18 @@ export class HeuristicScoringEngine implements ScoringEngine {
   }
 }
 
+export const CURRENT_MODEL_VERSION = "voxscreen-pitt-onnx-v2.3";
+
 /**
  * Production ONNX Scoring Engine:
- * When a transcript has >= MIN_ONNX_WORDS (15 words), outputs the pure calibrated probability
- * from the validated DementiaBank Pitt Corpus ONNX model (n=497, 5-fold CV AUC 0.8524) as the
- * primary score — with NO unvalidated heuristic blending. Acoustic pause/prosody metrics are
- * computed separately as a complementary Acoustic Biomarkers & Quality panel.
- * When no transcript or < 15 words are present, falls back explicitly to acoustic-only mode.
+ * When a transcript passes the transcript quality and scene-relevance gates, outputs the pure
+ * probability from the internally cross-validated DementiaBank Pitt Corpus ONNX model
+ * (n=497, 5-fold CV AUC 0.8498) as the primary score — with NO unvalidated heuristic blending.
+ * Acoustic pause/prosody metrics are computed separately as a complementary panel.
+ * Empty, short, or otherwise rejected transcripts are inconclusive.
  */
 export class OnnxScoringEngine implements ScoringEngine {
-  readonly version = "voxscreen-pitt-onnx-v2";
+  readonly version = CURRENT_MODEL_VERSION;
   private readonly acousticBase = new HeuristicScoringEngine();
 
   score(
@@ -182,19 +184,21 @@ export class OnnxScoringEngine implements ScoringEngine {
     ctx?: ScoringContext
   ): ScoringResult {
     const acousticOnly = this.acousticBase.score(a, null, null);
-    const gate = l && l.tokens.length > 0 ? checkTranscriptQuality(l, ctx?.lang ?? "en") : null;
-    const canRunOnnx = l !== null && icu !== null && gate !== null && gate.ok;
-    const insufficientWords = gate !== null && !gate.ok;
+    const gate: TranscriptGateResult =
+      l && l.tokens.length > 0
+        ? checkTranscriptQuality(l, ctx?.lang ?? "en")
+        : { ok: false, reason: "too_few_words" };
+    const canRunOnnx = l !== null && icu !== null && gate.ok;
 
     if (!canRunOnnx) {
       return {
         ...acousticOnly,
         acousticScore: acousticOnly.score,
-        // Never emit a reassuring "low" band when transcript quality gate rejected the transcript
-        band: insufficientWords ? "inconclusive" : acousticOnly.band,
+        // Never emit a reassuring "low" band when there is no usable transcript
+        band: "inconclusive",
         mode: "acoustic-only",
-        insufficientWords,
-        transcriptGateReason: gate?.reason,
+        insufficientWords: true,
+        transcriptGateReason: gate.reason,
         algorithmVersion: "voxscreen-acoustic-v2",
         ml: null,
       };
@@ -219,8 +223,8 @@ export class OnnxScoringEngine implements ScoringEngine {
       insufficientWords: false,
       algorithmVersion:
         ml.engine === "onnxruntime-web"
-          ? "voxscreen-pitt-onnx-v2 (ONNX WASM)"
-          : "voxscreen-pitt-onnx-v2 (Linear Fallback)",
+          ? CURRENT_MODEL_VERSION + " (ONNX WASM)"
+          : CURRENT_MODEL_VERSION + " (Linear Fallback)",
       ml,
     };
   }

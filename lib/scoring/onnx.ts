@@ -1,12 +1,13 @@
 import type { Language } from "@/lib/i18n";
-import type { IcuAnalysis } from "@/lib/nlp/icu";
+import { analyzeIcus, type IcuAnalysis } from "@/lib/nlp/icu";
+import { hasSceneRelevance } from "@/lib/nlp/relevance";
 import { FUNCTION_WORDS, type LexicalFeatures } from "@/lib/nlp/lexical";
 
 export const MIN_ONNX_WORDS = 15;
 
 export type TranscriptGateResult = {
   ok: boolean;
-  reason?: "too_few_words" | "degenerate_transcript" | "unrecognized_language";
+  reason?: "too_few_words" | "degenerate_transcript" | "unrecognized_language" | "off_topic";
 };
 
 /** Sanity gate: blocks transcripts with < 15 words, degenerate/repetitive ASR loops, or unrecognized/gibberish text before ONNX scoring. */
@@ -30,6 +31,10 @@ export function checkTranscriptQuality(lexical: LexicalFeatures, lang: Language 
   }
   if (funcMatches < Math.max(2, Math.ceil(n * 0.12))) {
     return { ok: false, reason: "unrecognized_language" };
+  }
+  const icu = analyzeIcus(lexical.tokens.join(" "), lang, 0);
+  if (icu.icuCount === 0 && !hasSceneRelevance(lexical.normTokens, lang)) {
+    return { ok: false, reason: "off_topic" };
   }
   return { ok: true };
 }
@@ -66,8 +71,8 @@ export const MODEL_CARD = {
   specificity: 0.7925,
   f1: 0.7611,
   brier: 0.1555,
-  youdenThreshold: 0.6058,
-  highSensThreshold: 0.374,
+  youdenThreshold: 0.6057,
+  highSensThreshold: 0.3739,
   highSensSensitivity: 0.8594,
   highSensSpecificity: 0.6515,
   icuAucGain: 0.0584,

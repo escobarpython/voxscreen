@@ -20,6 +20,7 @@ import {
   subscribeSessions,
 } from "@/lib/history/sessions";
 import { localeFor } from "@/lib/i18n";
+import { CURRENT_MODEL_VERSION } from "@/lib/scoring/model";
 import { useI18n } from "./I18nProvider";
 
 function triggerDownload(filename: string, content: string, mime: string) {
@@ -111,8 +112,16 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
   const activeProfile = profiles.find((p) => p.id === activeProfileId);
   const profileLabel = activeProfileId === "self" ? c.self : (activeProfile?.name ?? c.self);
   const realItems = realSessionsForProfile(items, activeProfileId).filter((x) => x.band !== "inconclusive");
-  const baseline = computeBaseline(items, activeProfileId);
-  const latestItem = realItems[0];
+  const currentItems = realItems.filter(
+    (x) =>
+      x.mode !== "acoustic-only" &&
+      !(x.mode === undefined && x.partial) &&
+      normalizeAlgorithmFamily(x.algorithmVersion) === CURRENT_MODEL_VERSION
+  );
+  const latestItem = currentItems[0];
+  const baseline = computeBaseline(currentItems, activeProfileId, undefined, undefined, {
+    algorithmVersion: CURRENT_MODEL_VERSION,
+  });
   const comparableItems = latestItem
     ? realItems.filter(
         (x) =>
@@ -120,7 +129,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
           (x.mode ?? (x.partial ? "acoustic-only" : "full")) === (latestItem.mode ?? (latestItem.partial ? "acoustic-only" : "full")) &&
           normalizeAlgorithmFamily(x.algorithmVersion) === normalizeAlgorithmFamily(latestItem.algorithmVersion)
       )
-    : realItems;
+    : [];
   const values = comparableItems.slice(0, 12).reverse().map((x) => x.score);
   const min = Math.min(...values, 0);
   const max = Math.max(...values, 100);
