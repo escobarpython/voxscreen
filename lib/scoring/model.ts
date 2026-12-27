@@ -3,13 +3,16 @@ import type { Language } from "@/lib/i18n";
 import type { IcuAnalysis } from "@/lib/nlp/icu";
 import type { LexicalFeatures } from "@/lib/nlp/lexical";
 import {
+  MIN_ONNX_WORDS,
   MODEL_CARD,
+  checkTranscriptQuality,
+  type TranscriptGateResult,
   extractMlFeatureVector,
   predictDeterministic,
   type MlPrediction,
 } from "@/lib/scoring/onnx";
 
-export { MODEL_CARD, type MlPrediction };
+export { MIN_ONNX_WORDS, MODEL_CARD, checkTranscriptQuality, type MlPrediction, type TranscriptGateResult };
 
 export type BiomarkerStatus = "in_range" | "below_range" | "above_range";
 
@@ -34,8 +37,11 @@ export type AnalysisMode = "full" | "acoustic-only";
 
 export type ScoringResult = {
   score: number;
-  band: "low" | "moderate" | "elevated";
+  acousticScore: number;
+  band: "low" | "moderate" | "elevated" | "inconclusive";
   mode: AnalysisMode;
+  insufficientWords: boolean;
+  transcriptGateReason?: TranscriptGateResult["reason"];
   algorithmVersion: string;
   ml: MlPrediction | null;
   top: Biomarker[];
@@ -64,22 +70,21 @@ function outside(value: number, min: number, max: number, scale = max - min): nu
   return clamp(Math.max(min - value, value - max, 0) / Math.max(0.001, scale));
 }
 
-function statusFor(value: number, min: number, max: number, attention: number): BiomarkerStatus {
-  if (attention < 0.05) return "in_range";
+function statusFor(value: number, min: number, max: number): BiomarkerStatus {
   if (value < min) return "below_range";
   if (value > max) return "above_range";
   return "in_range";
 }
 
 export class HeuristicScoringEngine implements ScoringEngine {
-  readonly version = "voxscreen-v2.0-heuristic";
+  readonly version = "voxscreen-acoustic-v2";
 
   score(
     a: AcousticFeatures,
     l: LexicalFeatures | null,
     icu: IcuAnalysis | null = null
   ): ScoringResult {
-    const hasWords = l !== null;
+    const hasWords = l !== null && l.tokens.length > 0;
     const mode: AnalysisMode = hasWords ? "full" : "acoustic-only";
 
     const makeMarker = (
@@ -103,7 +108,7 @@ export class HeuristicScoringEngine implements ScoringEngine {
         unit,
         reference,
         attention: att,
-        status: measured ? statusFor(value, referenceMin, referenceMax, att) : "in_range",
+        status: measured ? statusFor(value, referenceMin, referenceMax) : "in_range",
         measured,
         weight,
         contribution: measured ? att * weight : 0,
@@ -118,7 +123,7 @@ export class HeuristicScoringEngine implements ScoringEngine {
     const icuCoverage = icu ? icu.icuCoverage : 0;
     const fillersPerMin = l && a.durationSec > 0 ? l.fillers / Math.max(1 / 60, a.durationSec / 60) : 0;
 
-    // Sex- and age-invariant acoustic & linguistic biomarkers (no absolute F0 penalty)
+    // Acoustic & linguistic biomarkers (no absolute F0 penalty; relative F0 CV instead)
     const markers: Biomarker[] = [
       makeMarker("pausesPerMin", a.pausesPerMin, "/min", "0–10", outside(a.pausesPerMin, 0, 10, 18), 0.22, 0, 30, 0, 10, "explanationPause", true),
       makeMarker("longPausesPerMin", a.longPausesPerMin, "/min", "0–4", outside(a.longPausesPerMin, 0, 4, 10), 0.24, 0, 16, 0, 4, "explanationPause", true),
@@ -146,8 +151,10 @@ export class HeuristicScoringEngine implements ScoringEngine {
 
     return {
       score,
+      acousticScore: score,
       band: score < 35 ? "low" : score < 65 ? "moderate" : "elevated",
       mode,
+      insufficientWords: false,
       algorithmVersion: this.version,
       ml: null,
       top: [...measuredMarkers].sort((x, y) => y.contribution - x.contribution).slice(0, 3),
@@ -158,12 +165,14 @@ export class HeuristicScoringEngine implements ScoringEngine {
 
 /**
  * Production ONNX Scoring Engine:
- * Uses the DementiaBank Pitt Corpus model (voxscreen_model.onnx, n=497, 5-fold CV AUC 0.8488)
- * combined with the bias-free acoustic pause/prosody layer when a transcript is available.
- * In acoustic-only mode (no transcript), renormalizes strictly over measured acoustic features.
+ * When a transcript has >= MIN_ONNX_WORDS (15 words), outputs the pure calibrated probability
+ * from the validated DementiaBank Pitt Corpus ONNX model (n=497, 5-fold CV AUC 0.8524) as the
+ * primary score — with NO unvalidated heuristic blending. Acoustic pause/prosody metrics are
+ * computed separately as a complementary Acoustic Biomarkers & Quality panel.
+ * When no transcript or < 15 words are present, falls back explicitly to acoustic-only mode.
  */
 export class OnnxScoringEngine implements ScoringEngine {
-  readonly version = "voxscreen-pitt-onnx-v1";
+  readonly version = "voxscreen-pitt-onnx-v2";
   private readonly acousticBase = new HeuristicScoringEngine();
 
   score(
@@ -172,29 +181,46 @@ export class OnnxScoringEngine implements ScoringEngine {
     icu: IcuAnalysis | null = null,
     ctx?: ScoringContext
   ): ScoringResult {
-    const base = this.acousticBase.score(a, l, icu);
-    if (!l || !icu) {
+    const acousticOnly = this.acousticBase.score(a, null, null);
+    const gate = l && l.tokens.length > 0 ? checkTranscriptQuality(l, ctx?.lang ?? "en") : null;
+    const canRunOnnx = l !== null && icu !== null && gate !== null && gate.ok;
+    const insufficientWords = gate !== null && !gate.ok;
+
+    if (!canRunOnnx) {
       return {
-        ...base,
+        ...acousticOnly,
+        acousticScore: acousticOnly.score,
+        // Never emit a reassuring "low" band when transcript quality gate rejected the transcript
+        band: insufficientWords ? "inconclusive" : acousticOnly.band,
+        mode: "acoustic-only",
+        insufficientWords,
+        transcriptGateReason: gate?.reason,
         algorithmVersion: "voxscreen-acoustic-v2",
         ml: null,
       };
     }
 
+    const base = this.acousticBase.score(a, l, icu);
     const ml =
       ctx?.mlOverride ??
-      predictDeterministic(extractMlFeatureVector(ctx?.transcript ?? l.tokens.join(" "), ctx?.lang ?? "en", l, icu));
+      predictDeterministic(
+        extractMlFeatureVector(ctx?.transcript ?? l.tokens.join(" "), ctx?.lang ?? "en", l, icu)
+      );
 
-    // Combine trained ML linguistic/ICU model (70%) with normalized acoustic pause/prosody score (30%)
-    const acousticOnly = this.acousticBase.score(a, null, null);
-    const combined = Math.round(ml.probability * 100 * 0.7 + acousticOnly.score * 0.3);
-    const score = Math.min(100, Math.max(0, combined));
+    // Pure validated ONNX calibrated probability (0-100), without unvalidated heuristic blending
+    const score = Math.min(100, Math.max(0, Math.round(ml.probability * 100)));
 
     return {
       ...base,
       score,
-      band: score < 35 ? "low" : score < 65 ? "moderate" : "elevated",
-      algorithmVersion: ml.engine === "onnxruntime-web" ? "voxscreen-pitt-onnx-v1 (WASM)" : "voxscreen-pitt-onnx-v1",
+      acousticScore: acousticOnly.score,
+      band: ml.probability < MODEL_CARD.highSensThreshold ? "low" : ml.probability < 0.65 ? "moderate" : "elevated",
+      mode: "full",
+      insufficientWords: false,
+      algorithmVersion:
+        ml.engine === "onnxruntime-web"
+          ? "voxscreen-pitt-onnx-v2 (ONNX WASM)"
+          : "voxscreen-pitt-onnx-v2 (Linear Fallback)",
       ml,
     };
   }

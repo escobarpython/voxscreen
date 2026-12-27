@@ -50,7 +50,7 @@ export default function SiteHeader() {
             type="button"
             lang={code}
             aria-pressed={lang === code}
-            aria-label={NAMES[code]}
+            aria-label={`${code.toUpperCase()} — ${NAMES[code]}`} title={NAMES[code]}
             onClick={() => setLang(code)}
           >
             {code.toUpperCase()}

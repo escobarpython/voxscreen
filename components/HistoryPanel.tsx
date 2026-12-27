@@ -5,6 +5,9 @@ import {
   clearSessions,
   computeBaseline,
   deleteSession,
+  exportSessionsCsv,
+  exportSessionsJson,
+  normalizeAlgorithmFamily,
   readActiveProfileId,
   readActiveProfileOnServer,
   readOnServer,
@@ -19,7 +22,19 @@ import {
 import { localeFor } from "@/lib/i18n";
 import { useI18n } from "./I18nProvider";
 
-export default function HistoryPanel() {
+function triggerDownload(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: boolean } = {}) {
   const items = useSyncExternalStore(subscribeSessions, readSessions, readOnServer);
   const profiles = useSyncExternalStore(subscribeProfiles, readProfiles, readProfilesOnServer);
   const activeProfileId = useSyncExternalStore(subscribeProfiles, readActiveProfileId, readActiveProfileOnServer);
@@ -41,9 +56,12 @@ export default function HistoryPanel() {
       placeholder: "Nome ou iniciais",
       save: "Adicionar",
       baseline: "Linha de base pessoal",
+      baselineHint: "(mesmo idioma e motor)",
       shift: "Mudança relevante vs linha de base",
-      demoTag: "Demo (fora da base)",
       micTag: "Microfone",
+      acousticTag: "Somente acústico",
+      exportJson: "Exportar JSON",
+      exportCsv: "Exportar CSV",
       del: "Remover sessão",
     },
     en: {
@@ -59,9 +77,12 @@ export default function HistoryPanel() {
       placeholder: "Name or initials",
       save: "Add",
       baseline: "Personal baseline",
+      baselineHint: "(same language & engine)",
       shift: "Notable shift vs baseline",
-      demoTag: "Demo (excluded)",
       micTag: "Microphone",
+      acousticTag: "Acoustic-only",
+      exportJson: "Export JSON",
+      exportCsv: "Export CSV",
       del: "Delete session",
     },
     es: {
@@ -77,16 +98,30 @@ export default function HistoryPanel() {
       placeholder: "Nombre o iniciales",
       save: "Añadir",
       baseline: "Línea base personal",
+      baselineHint: "(mismo idioma y motor)",
       shift: "Cambio relevante vs línea base",
-      demoTag: "Demo (excluida)",
       micTag: "Micrófono",
+      acousticTag: "Solo acústico",
+      exportJson: "Exportar JSON",
+      exportCsv: "Exportar CSV",
       del: "Eliminar sesión",
     },
   }[lang];
 
-  const realItems = realSessionsForProfile(items, activeProfileId);
+  const activeProfile = profiles.find((p) => p.id === activeProfileId);
+  const profileLabel = activeProfileId === "self" ? c.self : (activeProfile?.name ?? c.self);
+  const realItems = realSessionsForProfile(items, activeProfileId).filter((x) => x.band !== "inconclusive");
   const baseline = computeBaseline(items, activeProfileId);
-  const values = realItems.slice(0, 12).reverse().map((x) => x.score);
+  const latestItem = realItems[0];
+  const comparableItems = latestItem
+    ? realItems.filter(
+        (x) =>
+          x.lang === latestItem.lang &&
+          (x.mode ?? (x.partial ? "acoustic-only" : "full")) === (latestItem.mode ?? (latestItem.partial ? "acoustic-only" : "full")) &&
+          normalizeAlgorithmFamily(x.algorithmVersion) === normalizeAlgorithmFamily(latestItem.algorithmVersion)
+      )
+    : realItems;
+  const values = comparableItems.slice(0, 12).reverse().map((x) => x.score);
   const min = Math.min(...values, 0);
   const max = Math.max(...values, 100);
   const points = values
@@ -106,6 +141,8 @@ export default function HistoryPanel() {
     }
   };
 
+  const slug = profileLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "participant";
+
   return (
     <section>
       <div className="history-actions">
@@ -113,12 +150,13 @@ export default function HistoryPanel() {
           <h2 style={{ fontSize: 28, marginBottom: 4 }}>{c.title}</h2>
           <p>
             {realItems.length} {realItems.length === 1 ? c.session : c.sessions}
-            {baseline.count > 0 && (
+            {!hideBaseline && baseline.count > 0 && (
               <>
                 {" · "}
                 <strong>
                   {c.baseline}: {baseline.meanScore}/100
-                </strong>
+                </strong>{" "}
+                <small>{c.baselineHint}</small>
                 {baseline.latestDelta !== null && (
                   <span className={baseline.significantShift ? "delta-alert" : "delta-neutral"}>
                     {" "}
@@ -130,11 +168,43 @@ export default function HistoryPanel() {
             )}
           </p>
         </div>
-        {items.length > 0 && (
-          <button type="button" className="button outline" onClick={handleClear}>
-            {c.clear}
-          </button>
-        )}
+        <div className="export-btns">
+          {realItems.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="button quiet"
+                onClick={() =>
+                  triggerDownload(
+                    `voxscreen-${slug}.json`,
+                    exportSessionsJson(realItems, profileLabel),
+                    "application/json;charset=utf-8"
+                  )
+                }
+              >
+                {c.exportJson}
+              </button>
+              <button
+                type="button"
+                className="button quiet"
+                onClick={() =>
+                  triggerDownload(
+                    `voxscreen-${slug}.csv`,
+                    exportSessionsCsv(realItems, profileLabel),
+                    "text/csv;charset=utf-8"
+                  )
+                }
+              >
+                {c.exportCsv}
+              </button>
+            </>
+          )}
+          {items.length > 0 && (
+            <button type="button" className="button outline" onClick={handleClear}>
+              {c.clear}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="profile-bar">
@@ -177,7 +247,7 @@ export default function HistoryPanel() {
         </div>
       </div>
 
-      {baseline.significantShift && (
+      {!hideBaseline && baseline.significantShift && (
         <p className="shift-banner" role="status">
           {c.shift}: {baseline.latestDelta && baseline.latestDelta > 0 ? "+" : ""}
           {baseline.latestDelta} pts
@@ -203,10 +273,12 @@ export default function HistoryPanel() {
           <ul className="history-list">
             {realItems.slice(0, 8).map((s) => (
               <li key={s.id}>
-                <span>{new Date(s.date).toLocaleDateString(localeFor[lang])}</span>
                 <span>
-                  {c.micTag}
-                  {typeof s.icuCount === "number" ? ` · ${s.icuCount}/12 ICUs` : ""}
+                  {new Date(s.date).toLocaleDateString(localeFor[lang])} · {s.lang.toUpperCase()}
+                </span>
+                <span>
+                  {s.mode === "acoustic-only" ? c.acousticTag : c.micTag}
+                  {typeof s.icuCount === "number" && s.mode !== "acoustic-only" ? ` · ${s.icuCount}/12 ICUs` : ""}
                 </span>
                 <span className="history-item-right">
                   <strong>{s.score}/100</strong>

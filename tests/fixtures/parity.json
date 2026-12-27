@@ -1,0 +1,185 @@
+{
+  "feature_names": [
+    "ttr",
+    "mattr",
+    "repetition_rate",
+    "content_function_ratio",
+    "filler_rate",
+    "word_count",
+    "mean_content_word_len",
+    "vague_word_rate",
+    "mean_clause_len",
+    "icu_count",
+    "icu_density",
+    "action_icu_count"
+  ],
+  "synthetic_fixtures": [
+    {
+      "id": "synth_low_fluent",
+      "lang": "en",
+      "expected_band": "low",
+      "transcript": "In this bright kitchen scene, a young boy climbed onto a wooden stool to reach the cookie jar inside the upper cupboard, and the stool is tipping and falling over. His sister stands beside him holding out her hand for a biscuit. Meanwhile, the mother is washing and drying dishes at the sink while water overflows onto the floor in a puddle. Through the open window curtains, you can see trees, flowers, and a sunny garden outside.",
+      "features": [
+        0.7792207792207793,
+        0.9094827586206896,
+        0.0,
+        2.08,
+        0.0,
+        77.0,
+        5.480769230769231,
+        1.2987012987012987,
+        12.0,
+        12.0,
+        15.584415584415584,
+        4.0
+      ],
+      "probability": 0.029917538166046143
+    },
+    {
+      "id": "synth_low_detailed",
+      "lang": "en",
+      "expected_band": "low",
+      "transcript": "The woman is standing near the sink washing plates while the faucet keeps pouring water onto the kitchen floor. Behind her, a child balances on a wobbling chair reaching for cookies on the cabinet shelf while a girl watches below. Outside the curtained window there is green grass and bushes in the yard.",
+      "features": [
+        0.7924528301886793,
+        0.8926470588235295,
+        0.0,
+        2.1176470588235294,
+        0.0,
+        53.0,
+        5.777777777777778,
+        1.8867924528301887,
+        12.5,
+        12.0,
+        22.641509433962263,
+        4.0
+      ],
+      "probability": 0.02903333306312561
+    },
+    {
+      "id": "synth_moderate_hesitant",
+      "lang": "en",
+      "expected_band": "moderate",
+      "transcript": "Well there is a boy on a chair trying to get cookies from the cupboard and he might fall down. A girl is standing there waiting. The mother is at the sink doing dishes and um water is going onto the floor. There is a window behind the sink.",
+      "features": [
+        0.6938775510204082,
+        0.8683333333333334,
+        0.0,
+        1.1304347826086956,
+        4.081632653061225,
+        49.0,
+        5.1923076923076925,
+        6.122448979591836,
+        15.666666666666666,
+        11.0,
+        22.448979591836736,
+        4.0
+      ],
+      "probability": 0.6145651340484619
+    },
+    {
+      "id": "synth_elevated_sparse",
+      "lang": "en",
+      "expected_band": "elevated",
+      "transcript": "Um well there is a kid doing something up there on that thing and it is going to tip over. And um the lady is standing there by the sink and things are getting wet on the floor. Oh I think they want something from up there.",
+      "features": [
+        0.723404255319149,
+        0.8767857142857143,
+        0.0,
+        0.9583333333333334,
+        8.51063829787234,
+        47.0,
+        4.913043478260869,
+        21.27659574468085,
+        8.6,
+        5.0,
+        10.638297872340425,
+        2.0
+      ],
+      "probability": 0.998310387134552
+    },
+    {
+      "id": "synth_elevated_vague",
+      "lang": "en",
+      "expected_band": "elevated",
+      "transcript": "Oh well this thing here is happening in that room and um someone is trying to get that stuff and um oh they are just standing there doing this thing and that thing over here.",
+      "features": [
+        0.6857142857142857,
+        0.846875,
+        0.0,
+        0.8421052631578947,
+        14.285714285714285,
+        35.0,
+        5.1875,
+        37.142857142857146,
+        5.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "probability": 0.9999891519546509
+    }
+  ],
+  "parallel_multilingual": [
+    {
+      "id": "parallel_fluent_en",
+      "lang": "en",
+      "transcript": "In the kitchen a boy climbed on a stool to reach cookies in the cupboard and the stool is wobbling and falling. His sister is standing below waiting for a cookie. The mother is washing dishes at the sink while water is overflowing onto the floor. Through the window curtains you can see the sunny garden outside.",
+      "features": [
+        0.7368421052631579,
+        0.8315789473684211,
+        0.0,
+        1.375,
+        0.0,
+        57.0,
+        5.909090909090909,
+        0.0,
+        13.5,
+        12.0,
+        21.05263157894737,
+        4.0
+      ],
+      "probability": 0.018605560064315796
+    },
+    {
+      "id": "parallel_fluent_pt",
+      "lang": "pt",
+      "transcript": "Na cozinha um menino subiu num banquinho para pegar biscoitos no armário e o banquinho está balançando e caindo. A irmã dele está embaixo esperando um biscoito. A mãe está lavando louça na pia enquanto a água está transbordando no chão. Pela janela com cortina dá para ver o jardim ensolarado lá fora.",
+      "features": [
+        0.7735849056603774,
+        0.8794117647058823,
+        0.0,
+        1.5238095238095237,
+        0.0,
+        53.0,
+        5.294375,
+        1.8867924528301887,
+        12.5,
+        12.0,
+        22.641509433962263,
+        4.0
+      ],
+      "probability": 0.08952608704566956
+    },
+    {
+      "id": "parallel_fluent_es",
+      "lang": "es",
+      "transcript": "En la cocina un niño subió a un taburete para sacar galletas del armario y el taburete se está tambaleando y cayendo. Su hermana está abajo esperando una galleta. La madre está lavando platos en el fregadero mientras el agua se está desbordando al suelo. Por la ventana con cortina se ve el jardín soleado afuera.",
+      "features": [
+        0.75,
+        0.8729729729729729,
+        0.0,
+        1.0,
+        0.0,
+        56.0,
+        5.743571428571428,
+        7.142857142857142,
+        13.25,
+        12.0,
+        21.428571428571427,
+        4.0
+      ],
+      "probability": 0.04693448543548584
+    }
+  ]
+}

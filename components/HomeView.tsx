@@ -89,7 +89,7 @@ export default function HomeView() {
   const c = {
     pt: {
       title: "Triagem cognitiva pela voz em um minuto.",
-      body: "Ferramenta de apoio à triagem precoce de declínio cognitivo e Alzheimer: descreva uma cena de cozinha e veja pausas, cobertura semântica (ICUs) e escore de modelo ONNX validado.",
+      body: "Ferramenta de apoio à triagem cognitiva pela voz: descreva uma cena de cozinha e veja pausas, cobertura semântica (ICUs) e escore de modelo ONNX avaliado por validação cruzada (Pitt Corpus, EN; adaptação experimental em PT/ES).",
       start: "Começar triagem",
       demo: "Ver uma amostra",
       ethics: "Triagem indicativa e monitoramento longitudinal. Não é um diagnóstico.",
@@ -102,7 +102,7 @@ export default function HomeView() {
       explore: "O que a voz mostra além das palavras",
       markers: [
         ["Pausas", "O espaço entre trechos de fala. Pausas mais longas aparecem como linhas finas no tempo."],
-        ["Tom de voz", "A variabilidade relativa da voz ao longo da fala, sem viés de sexo ou idade."],
+        ["Tom de voz", "Variabilidade relativa da frequência fundamental (F0 CV) ao longo da fala, sem penalizar tom absoluto."],
         ["Cobertura da cena", "Mede quantos dos 12 elementos-chave da cozinha (ICUs) foram descritos."],
         ["Hesitações", "Sons de preenchimento e palavras repetidas ficam destacados na transcrição."],
       ],
@@ -114,11 +114,11 @@ export default function HomeView() {
       sampleBody: "Ouça e compare dois exemplos sintéticos. As gravações percorrem a mesma análise de áudio, ICUs e modelo ONNX.",
       history: "Um histórico ao longo do tempo",
       ethicsTitle: "O que é e o que não é",
-      ethicsBody: "VoxScreen é uma ferramenta de pesquisa para triagem vocal indicativa e acompanhamento longitudinal. O modelo ONNX foi treinado em 497 transcrições clínicas do DementiaBank Pitt Corpus (AUC 0,85 em 5-fold CV) e combinado com biomarcadores acústicos. Não substitui avaliação clínica nem fornece diagnóstico.",
+      ethicsBody: "VoxScreen é uma ferramenta de pesquisa para triagem vocal indicativa e acompanhamento longitudinal. O modelo ONNX foi treinado em 497 transcrições clínicas do DementiaBank Pitt Corpus (AUC 0,852 em 5-fold CV), acompanhado de painel complementar de biomarcadores acústicos. Não substitui avaliação clínica nem fornece diagnóstico.",
       footer: "Triagem vocal de pesquisa · Não diagnóstico",
     },
     en: {
-      title: "One-minute cognitive & Alzheimer’s speech screening.",
+      title: "One-minute cognitive speech screening.",
       body: "An accessible voice screening tool for early cognitive decline and Alzheimer’s risk monitoring: describe a kitchen scene aloud to inspect pauses, semantic scene coverage (ICUs), and a validated ONNX model score.",
       start: "Start screening",
       demo: "View a sample",
@@ -132,7 +132,7 @@ export default function HomeView() {
       explore: "What the voice shows beyond words",
       markers: [
         ["Pauses", "Space between stretches of speech. Longer pauses appear as thin marks on the timeline."],
-        ["Pitch stability", "Relative pitch variability over time, avoiding sex or age bias."],
+        ["Pitch stability", "Relative pitch variability (F0 CV) over time rather than absolute pitch thresholds."],
         ["Scene coverage", "Measures how many of the 12 kitchen Information Content Units (ICUs) were described."],
         ["Hesitations", "Fillers and repeated words are highlighted in the transcript."],
       ],
@@ -144,7 +144,7 @@ export default function HomeView() {
       sampleBody: "Listen to and compare two synthetic examples. Both run through the same audio DSP, ICU analysis, and ONNX model.",
       history: "A view of history over time",
       ethicsTitle: "What it is and what it is not",
-      ethicsBody: "VoxScreen is a research tool for indicative vocal screening and longitudinal monitoring. Its ONNX classifier was trained on 497 clinical transcripts from the DementiaBank Pitt Corpus (5-fold CV AUC 0.85) combined with normalized acoustic biomarkers. It is not a clinical diagnosis.",
+      ethicsBody: "VoxScreen is a research tool for indicative vocal screening and longitudinal monitoring. Its ONNX classifier was trained on 497 clinical transcripts from the DementiaBank Pitt Corpus (5-fold CV AUC 0.852), paired with a complementary acoustic biomarkers & quality panel. It is not a clinical diagnosis.",
       footer: "Research vocal screening · Not a diagnosis",
     },
     es: {
@@ -162,7 +162,7 @@ export default function HomeView() {
       explore: "Lo que la voz muestra más allá de las palabras",
       markers: [
         ["Pausas", "El espacio entre tramos de habla. Las pausas largas aparecen como líneas finas en el tiempo."],
-        ["Estabilidad tonal", "Variabilidad relativa del tono sin sesgo de sexo o edad."],
+        ["Estabilidad tonal", "Variabilidad relativa de la frecuencia fundamental (F0 CV) en lugar de umbrales de tono absoluto."],
         ["Cobertura de escena", "Mide cuántos de los 12 elementos clave de la cocina (ICUs) se describieron."],
         ["Vacilaciones", "Las muletillas y palabras repetidas se destacan en la transcripción."],
       ],
@@ -174,7 +174,7 @@ export default function HomeView() {
       sampleBody: "Escucha y compara dos ejemplos sintéticos. Ambos pasan por el mismo análisis de audio, ICUs y modelo ONNX.",
       history: "Una vista del historial a lo largo del tiempo",
       ethicsTitle: "Qué es y qué no es",
-      ethicsBody: "VoxScreen es una herramienta de investigación para cribado vocal indicativo y seguimiento longitudinal. Su modelo ONNX fue entrenado en 497 transcripciones clínicas del DementiaBank Pitt Corpus (AUC 0,85 en 5-fold CV). No sustituye una evaluación clínica ni constituye un diagnóstico.",
+      ethicsBody: "VoxScreen es una herramienta de investigación para cribado vocal indicativo y seguimiento longitudinal. Su modelo ONNX fue evaluado por validación cruzada en 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus (AUC 0,850 en 5-fold CV). El uso en español y portugués es una adaptación cross-lingual experimental aún sin validación clínica prospectiva. No sustituye una evaluación profesional ni constituye un diagnóstico.",
       footer: "Cribado vocal de investigación · No diagnóstico",
     },
   }[lang];
@@ -299,7 +299,7 @@ export default function HomeView() {
                 </p>
               ))}
             </div>
-            <p>DementiaBank Pitt Corpus (n=497, AUC 0.85) · Dopke et al., PUCRS · ERAMIA-RS 2025</p>
+            <p>DementiaBank Pitt Corpus (n=497, AUC 0.852) · Dopke et al., PUCRS · ERAMIA-RS 2025</p>
           </div>
         </section>
 

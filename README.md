@@ -1,180 +1,95 @@
-# VoxScreen
+# VoxScreen — Indicative Vocal & Linguistic Cognitive Screening
 
-**Explainable, multilingual voice screening for signs of cognitive decline and Alzheimer's disease.**
+[![CI](https://github.com/escobarpython/voxscreen/actions/workflows/ci.yml/badge.svg)](https://github.com/escobarpython/voxscreen/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1B4D3E.svg)](LICENSE)
 
-Built for **HackTheCure 2026** · [**Live Demo →**](https://voxscreen-demo.vercel.app) · [Model Card](ml/MODEL_CARD.md) · [Benchmark data](ml/benchmark.json)
+**Live Demo:** [voxscreen-demo.vercel.app](https://voxscreen-demo.vercel.app) · **Model Card:** [ml/MODEL_CARD.md](ml/MODEL_CARD.md)
 
-> **Medical disclaimer:** VoxScreen is a non-diagnostic screening and monitoring tool. It does not diagnose Alzheimer's disease, dementia, or any other medical condition, and it does not replace an assessment by a qualified healthcare professional.
+**VoxScreen** is a zero-account, browser-based cognitive speech screening and longitudinal monitoring prototype built for **caregivers and primary care clinics (UBS / Community Health Workers)**. In **~60 seconds**, a participant describes an illustrated kitchen scene (visually aligned 100% with all 12 Cookie Theft semantic units, including the mother washing dishes at the overflowing sink); VoxScreen runs a **698-byte ONNX classifier** cross-validated on **497 English clinical transcripts from the DementiaBank Pitt Corpus** directly in the browser via `onnxruntime-web` (WASM), alongside real-time Web Worker acoustic DSP, **12 semantic Information Content Units (ICUs)**, per-feature log-odds explainability, longitudinal participant profiles, JSON/CSV export, and a printable A4 clinical summary.
 
-VoxScreen turns a short spoken description of a kitchen scene into an interpretable screening result. The task is based on the **Cookie Theft Picture Description Task**, a classic language assessment used in cognitive evaluation. A person looks at the scene and describes what is happening for about 30–60 seconds; VoxScreen analyzes how they speak, which words they choose, and how much meaningful information they convey.
+> **Disclaimer:** VoxScreen is an indicative screening and longitudinal research prototype. It is **not** a medical device or clinical diagnosis, and must not replace formal neuropsychological evaluation.
 
-It runs in a web browser without an account and is designed for individuals, caregivers, and community health workers at Brazilian primary care units (UBS).
+---
 
-## Why it matters
+## Clinical Motivation & Health Economics (Primary Care / UBS)
 
-- **Health impact:** Early changes in language and cognition are easy to miss. A repeatable, low-cost speech task gives caregivers and primary care teams a consistent way to notice changes and decide when to suggest a professional evaluation.
-- **Evidence and feasibility:** The classifier is trained on real clinical transcripts, evaluated with out-of-fold cross-validation, and small enough to run entirely in the browser.
-- **Originality:** VoxScreen combines acoustic pauses, lexical patterns, and multilingual semantic content units, and explains each result through per-feature contributions.
-- **Execution:** Audio quality checks reject unusable recordings before scoring, and the same workflow covers recording, results, follow-up, and printable reports.
-- **Communication:** The interface is available in English, Portuguese, and Spanish, with spoken instructions and adjustable text size for older adults.
+- **The Unmet Need:** Over **55 million people** live with dementia worldwide, with nearly **10 million new cases every year** (WHO, 2023). According to Alzheimer's Disease International (World Alzheimer Report), **~75% of people with dementia globally remain undiagnosed** — rising to **up to 90% in low- and middle-income countries** such as Brazil, where specialist memory clinics are concentrated in major capitals.
+- **Primary Care Unit Economics:**
+  - **Time:** ~60 seconds of natural speech in a primary care waiting room (vs. 10–15+ minutes for clinician-administered paper batteries).
+  - **Marginal Transcription Cost:** **< $0.01 USD per screening** using opt-in Groq Whisper Large v3 Turbo (`~$0.0007` for a 60s clip), or **$0.00** in Browser Speech (no Groq) / Manual mode (excluding clinician review time).
+  - **Two-Step Referral Protocol:** To avoid unnecessary anxiety from false positives at low community prevalence (5–10%), VoxScreen wires its **Primary Care High-Sensitivity operating point (`p ≥ 0.3740`, 85.9% Sensitivity / 65.1% Specificity)** directly into the UI triage bands as **Step 1** (flagging candidates for Step 2: UBS physician review + MMSE/MoCA + reversible-cause labs such as B12/TSH).
 
-## Scientific basis
+### Honest Comparison with Existing Screening Tools
 
-VoxScreen draws on the work of **Dopke et al. (PUCRS, ERAMIA-RS 2025)**, which studied acoustic and lexical markers in Brazilian Portuguese ([DOI: 10.5753/eramiars.2025.16670](https://doi.org/10.5753/eramiars.2025.16670)).
+| Tool | Time | Specialist Needed? | Objective Speech/ICU Biomarkers? | Cost / Access | Clinical Validation Status |
+|---|---:|---|---|---|---|
+| **MMSE / MoCA** | 10–15 min | Trained clinician | No (manual paper scoring) | Licensing fee (MoCA) / free | Gold-standard clinical validation across dozens of languages |
+| **Mini-Cog** | 3–5 min | Trained staff | No (3-word recall + clock draw) | Free | Clinically validated in primary care |
+| **VoxScreen (This Repo)** | **~60 sec** | **No (Caregiver / CHW)** | **Yes — 12 ICUs + 9 lexical + acoustic panel + log-odds** | **Free, open-source MIT, <$0.01/run** | **Internal 5-fold CV on Pitt Corpus EN (n=497, AUC 0.8498); PT/ES experimental** |
 
-The deployed model was trained on **497 unique clinical transcripts from the DementiaBank Pitt Corpus**: **256 from people with dementia** and **241 from healthy controls**. The source data contained 498 entries; one exact duplicate was removed before cross-validation. No synthetic data were used for training or evaluation.
+---
 
-The model is an L2-regularized logistic regression over 12 standardized features: nine lexical and fluency features, plus three features derived from semantic Information Content Units (ICUs).
+## Cross-Validated ML Evidence (DementiaBank Pitt Corpus, n = 497)
 
-### Evaluation
+Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `ml/export_onnx.py`) with **100% Python ↔ TypeScript feature parity** and **0.000000 sentence-punctuation sensitivity**. CI runs the automated Vitest parity suite (`tests/parity.test.ts`) on **synthetic reference fixtures** (zero DementiaBank transcripts are stored in Git), while full **497-transcript Pitt Corpus parity** was verified in the offline validation pipeline (`max_abs_diff = 1.19 × 10⁻⁷`):
 
-Metrics are out-of-fold results from **5-fold StratifiedKFold** cross-validation (seed 42), at a decision threshold of 0.50. The AUC confidence interval comes from 2,000 bootstrap samples.
+| Metric (5-Fold OOF CV, n=497) | Value |
+|---|---:|
+| **ROC-AUC** | **0.8498** (95% CI: **0.8160–0.8828**) |
+| **Default Threshold (`p ≥ 0.50`)** | Acc **76.3%** · Sens **73.4%** · Spec **79.3%** · F1 **0.7611** · Brier **0.1555** |
+| **Primary Care High-Sensitivity (`p ≥ 0.3740`)** | **Sens 85.9%** (only 36 FN / 256) · Spec **65.1%** · F1 **0.7857** |
+| **Semantic ICU Ablation Gain** | **+0.0584 AUC** (Lexical-only `0.7914` → Full 12 features `0.8498`) |
+| **ONNX Model Size & Parity** | **698 bytes** (`voxscreen_model.onnx`), max abs diff `1.19 × 10⁻⁷` |
 
-| Model | AUC-ROC (95% CI) | Accuracy | F1 | Sensitivity | Specificity | Brier score ↓ |
-|---|---:|---:|---:|---:|---:|---:|
-| **Logistic regression (deployed as ONNX)** | **0.8488** (0.8133–0.8824) | **77.1%** | **0.7683** | **73.8%** | **80.5%** | **0.1563** |
-| Calibrated LightGBM | 0.8128 (0.7725–0.8491) | 74.3% | 0.7398 | 71.1% | 77.6% | 0.1764 |
+### Visual Validation
 
-Logistic regression was selected because it outperformed calibrated LightGBM on both discrimination and calibration while remaining directly explainable. Its confusion matrix: 189 true positives, 194 true negatives, 47 false positives, and 67 false negatives.
-
-### Ablation: the value of semantic content
-
-| Feature set | Features | AUC-ROC | F1 | Brier score ↓ |
-|---|---:|---:|---:|---:|
-| Lexical and fluency only | 9 | 0.7855 | 0.6939 | 0.1869 |
-| Semantic kitchen-scene ICUs only | 3 | 0.8011 | 0.7265 | 0.1811 |
-| **Combined** | **12** | **0.8488** | **0.7683** | **0.1563** |
-
-Adding the ICU features improves AUC-ROC by **+0.0633** over lexical and fluency features alone.
-
-See the **[Model Card](ml/MODEL_CARD.md)** for feature definitions, coefficients, and full evaluation details.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    A[Describe the kitchen scene] --> B[Browser DSP in a Web Worker]
-    B --> C{Audio Quality Gate}
-    C -- Unusable audio --> R[Ask to re-record]
-    C -- Usable audio --> D{Transcription choice}
-    D -- Explicit consent --> E[Groq Whisper via /api/transcribe]
-    D -- Local mode --> F[Browser Web Speech API]
-    E --> G[Lexical features + 12 ICUs in EN / PT / ES]
-    F --> G
-    G --> H[Client-side ONNX inference with WASM]
-    B --> I[Results and explanations]
-    H --> I
-    I --> J[Participant history and personal baseline]
-    J --> K[Printable A4 report]
-```
-
-1. **In-browser audio processing.** A Web Worker normalizes volume, estimates an adaptive noise floor, and measures pauses, speech timing, and prosody. Pauses are normalized per minute, and scoring avoids relying on absolute pitch, which differs across voices.
-2. **Audio Quality Gate.** VoxScreen checks duration, signal-to-noise ratio, and clipping. Silence, constant noise, recordings shorter than 10 seconds, and severely clipped audio are rejected before a score is produced.
-3. **Transcription with a choice of privacy.**
-   - **Cloud Whisper:** only after explicit consent, the recording is sent to the server-side `/api/transcribe` route, which calls Groq Whisper (`whisper-large-v3-turbo`) and returns word timestamps. The prompt asks the model to preserve hesitations and repetitions. The endpoint enforces upload limits, a timeout, and per-IP rate limiting.
-   - **100% Local mode:** uses the browser's Web Speech API and does not upload audio to VoxScreen's transcription endpoint. Browser support varies, and some browsers implement Web Speech recognition through their own speech services.
-4. **Multilingual semantic analysis.** The app detects **12 Information Content Units** in the kitchen scene in English, Portuguese, and Spanish, such as the children reaching for cookies, the overflowing sink, and spilled milk. It also measures lexical diversity, fillers, and immediate repetitions, and uses Whisper word timestamps to measure pauses between words.
-5. **Client-side ONNX inference.** The **698-byte** model runs in the browser through `onnxruntime-web` and WebAssembly, with a deterministic fallback if ONNX Runtime is unavailable. The results show which features contributed to the score.
-6. **Longitudinal follow-up.** Caregivers and UBS workers can manage participant profiles and compare each session with that person's baseline (Δ). Demo sessions are excluded from personal baselines. Profiles and session summaries are stored in the browser's local storage.
-7. **Shareable report.** A printable A4 report summarizes the session, detected information units, and changes over time, ready to bring to a clinician.
-
-### Privacy
-
-| Data | Where it goes |
+| 5-Fold OOF ROC Curve & Operating Points | Confusion Matrices (Default vs. High-Sens) |
 |---|---|
-| Audio analysis and ONNX inference | In the user's browser |
-| Cloud transcription | Sent to Groq through the VoxScreen API only with consent |
-| Participant profiles and session history | Browser local storage on the user's device |
-| `GROQ_API_KEY` | Server-side environment variable; never exposed to the browser |
+| ![VoxScreen ROC Curve](docs/figures/roc_curve.png) | ![VoxScreen Confusion Matrices](docs/figures/confusion_matrix.png) |
 
-## Run locally
+| Semantic Kitchen-Scene ICU Ablation (+0.0584 AUC) |
+|---|
+| ![VoxScreen ICU Ablation](docs/figures/icu_ablation.png) |
 
-Requires Node.js 20.9 or later.
+> See [ml/MODEL_CARD.md](ml/MODEL_CARD.md) for the full feature table separating univariate means from conditional L2 weights (including collinearity sign flips), PPV prevalence cautions, and speaker-ID / cross-lingual limitations.
+
+---
+
+## Architecture & Clinical Safety Features
+
+- **Cross-Validated ONNX Score + Complementary Acoustic Panel:** When a valid transcript (≥15 words, passing the transcript quality & language gate) is present, the primary 0–100 score is the pure probability from `voxscreen_model.onnx` (no unvalidated heuristic score blending), with UI triage bands aligned to the exact **Primary Care High-Sensitivity threshold (`p ≥ 0.3740`)**. Acoustic DSP biomarkers (pauses/min, SNR, F0 CV, jitter) run in a dedicated Web Worker and appear in a separate **Complementary Acoustic Biomarkers & Quality** panel.
+- **Audio Quality Gate & Inconclusive Transcript Guard:** Automatically rejects silence, constant noise, short clips (<10s), and severe clipping before scoring; blocks short (<15 words), repetitive, or non-language gibberish transcripts with an explicit **Inconclusive** state (never a reassuring "low attention" message) and lets the user **edit & re-score the transcript** live.
+- **Explicit LGPD/Privacy Opt-In:** Cloud transcription (`/api/transcribe` via Groq Whisper Large v3 Turbo) is **unchecked by default** and enforced server-side (HTTP 403 without explicit `consent=true`). Users can also choose **Browser Speech (no Groq)** (uses browser Web Speech API without Groq) or edit/type the transcript manually.
+- **Longitudinal Caregiver / UBS Workflow:** Multi-participant profiles in `localStorage`, personal baseline (`Δ` vs. prior real sessions strictly filtered by **same language, same engine mode, and same model version family**, excluding demos and inconclusive runs), **JSON & CSV export** (with formula-injection escaping), and printable A4 summary locked to the session's own participant.
+- **Security Headers & Accessibility:** Full security headers including **Content-Security-Policy** (compatible with Next.js + ONNX WASM + Web Workers), spoken instructions (Web Speech Synthesis), `A / A+` typography toggle, and EN / PT-BR / ES UI (with translated experimental cross-lingual notices for PT/ES).
+
+---
+
+## Local Development & Reproducibility
 
 ```bash
-git clone https://github.com/escobarpython/voxscreen.git
-cd voxscreen
-npm install
+# 1. Install & run the Next.js app
+npm ci
 npm run dev
-```
 
-Open [http://localhost:3000](http://localhost:3000). Microphone access requires HTTPS or localhost.
+# 2. Run full verification suite (TypeScript, ESLint, 26 Vitest unit + synthetic parity tests, Production build)
+npx tsc --noEmit
+npm run lint
+npm test
+npm run build
 
-To enable cloud transcription, create `.env.local` in the project root:
-
-```dotenv
-GROQ_API_KEY=your_groq_api_key
-```
-
-Without this key, you can still use the browser-based local mode and the built-in demos. On Vercel, set `GROQ_API_KEY` as a server-side environment variable for Production and Preview.
-
-### Checks
-
-```bash
-npm test        # Run the Vitest test suite
-npm run lint    # Run ESLint
-npx tsc --noEmit # Type-check
-npm run build   # Create a production build
-npm run start   # Serve the production build
-```
-
-## Reproduce the ML pipeline
-
-The prebuilt model is included in `public/models/`, so you do not need Python to run the app. To retrain it:
-
-- [`ml/features.py`](ml/features.py) extracts the lexical, fluency, and semantic ICU features.
-- [`ml/train.py`](ml/train.py) deduplicates the dataset, runs cross-validation and ablations, and writes `ml/benchmark.json`.
-- [`ml/export_onnx.py`](ml/export_onnx.py) fits the final model, exports ONNX, verifies numerical parity with scikit-learn, and writes the model metadata.
-
-From the repository root:
-
-```bash
-python3 -m venv ml/.venv
-source ml/.venv/bin/activate
+# 3. Reproduce ML training, ONNX export, synthetic parity fixtures, and PNG figures
+# (Obtain the DementiaBank Pitt Corpus Cookie Theft transcripts separately per academic terms)
+python3 -m venv ml/.venv && source ml/.venv/bin/activate
 pip install -r ml/requirements.txt
-
-# Download the DementiaBank Pitt transcript mirror.
-# The dataset is not redistributed in this repository.
-curl -L -o ml/dementiabank_transcripts.json \
-  https://huggingface.co/datasets/MearaHe/dementiabank/resolve/main/Updated_Formatted_Dataset.json
-
-python ml/train.py
-python ml/export_onnx.py
-
-# Install the regenerated artifacts into the web app
-cp ml/voxscreen_model.onnx ml/model_metadata.json ml/benchmark.json public/models/
+VOXSCREEN_ML_DIR=/path/to/dementiabank python3 ml/train.py
+VOXSCREEN_ML_DIR=/path/to/dementiabank python3 ml/export_onnx.py
 ```
 
-The dataset is a JSON array of objects with an `input` field (the transcript) and an `output` field (`dementia` or the control label). Set `VOXSCREEN_ML_DIR` to use a different directory for the dataset and generated artifacts.
+Set `GROQ_API_KEY` in `.env.local` (or Vercel Environment Variables) to enable opt-in cloud Whisper transcription.
 
-## Project structure
+---
 
-```text
-app/                  Next.js pages and the /api/transcribe route
-components/           Screening flow, kitchen scene, results, and history UI
-lib/audio/            Audio signal processing and the analysis Web Worker
-lib/nlp/              Lexical analysis, timing, and multilingual ICU detection
-lib/scoring/          Scoring, ONNX inference, and explanations
-lib/history/          Participant profiles and longitudinal sessions
-lib/i18n.ts           English, Portuguese, and Spanish translations
-public/models/        Deployed ONNX model, metadata, and benchmark
-ml/                   Training pipeline, benchmark, and Model Card
-tests/                Automated tests
-docs/design/          Design system and design documentation
-```
-
-## Limitations and next steps
-
-- The model was validated only on **English** transcripts. Portuguese and Spanish support still requires clinical validation and cross-lingual calibration.
-- The dataset mirror does not include speaker IDs. Repeated visits by the same participant may therefore make cross-validation slightly optimistic compared with speaker-grouped validation.
-- Education, literacy, dialect, hearing, vision, and recording conditions affect picture descriptions.
-- Speech recognition can remove hesitations, which reduces the information available to the model.
-- VoxScreen needs prospective clinical validation before use in routine care. Future work should prioritize multilingual datasets, speaker-independent evaluation, and studies with caregivers and primary care teams.
-
-## References
-
-1. Dopke et al. (PUCRS). ERAMIA-RS 2025. [https://doi.org/10.5753/eramiars.2025.16670](https://doi.org/10.5753/eramiars.2025.16670)
-2. Becker, J. T., Boller, F., Lopez, O. L., Saxton, J., & McGonigle, K. L. (1994). The natural history of Alzheimer's disease: description of study cohort and accuracy of diagnosis. *Archives of Neurology*, 51(6), 585–594.
-3. Croisile et al. (1996). Information content units in picture description, as referenced in the [Model Card](ml/MODEL_CARD.md).
-
-The DementiaBank Pitt Corpus is governed by TalkBank / DementiaBank research terms. This repository distributes only the trained model and aggregate evaluation results, not the clinical transcripts.
+## Academic Foundation & License
+- Inspired by speech-based cognitive screening research including **Dopke et al. (PUCRS, ERAMIA-RS 2025)** and the **DementiaBank Pitt Corpus** (Becker et al., 1994).
+- Code is released under the **[MIT License](LICENSE)**. No DementiaBank clinical transcripts are redistributed in this repository.

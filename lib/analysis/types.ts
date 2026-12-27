@@ -30,9 +30,12 @@ export type AnalysisResult = {
   lang: Language;
   profileId: string;
   partial: boolean;
+  insufficientWords: boolean;
+  transcriptGateReason?: "too_few_words" | "degenerate_transcript" | "unrecognized_language";
   mode: AnalysisMode;
   algorithmVersion: string;
   ml: MlPrediction | null;
+  acousticScore: number;
   quality: AudioQuality;
   durationSec: number;
   transcript: string;

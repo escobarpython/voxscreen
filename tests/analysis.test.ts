@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assembleResult, toSession } from "@/lib/analysis/assemble";
 import { synthSample } from "@/lib/audio/samples";
 import { analyzeSignal } from "@/lib/audio/signal";
-import { computeBaseline, summaryOf, type Session } from "@/lib/history/sessions";
+import { computeBaseline, summaryOf, type Session , resolveSessionProfileName } from "@/lib/history/sessions";
 import type { Language } from "@/lib/i18n";
 import { analyzeIcus } from "@/lib/nlp/icu";
 import { analyzeLexical } from "@/lib/nlp/lexical";
@@ -125,17 +125,17 @@ describe("DSP, Audio Quality Gate & Normalization", () => {
 describe("Semantic Scene ICUs & Lexical Analysis", () => {
   it("detects kitchen ICUs accurately across EN, PT, and ES", () => {
     const en = analyzeIcus(
-      "A boy on a wobbling stool reaches for cookies while his sister watches. The mother is at the overflowing sink with dishes. A kettle steams on the stove, a cat sits nearby, a dog looks out the window, milk spilled and a plate is broken.",
+      "A boy on a wobbling stool reaches for cookies in the cupboard while his sister watches. The mother is at the sink where water is overflowing while washing dishes. Outside the window you can see the sunny garden.",
       "en",
       40
     );
     const pt = analyzeIcus(
-      "Um menino no banquinho caindo pega biscoitos e a menina olha. A mãe está na pia transbordando lavando louça. A chaleira no fogão solta vapor, tem um gato, um cachorro na janela, leite derramado e um prato quebrado.",
+      "Um menino no banquinho caindo pega biscoitos no armário e a menina olha. A mãe está na pia com água transbordando lavando louça. Pela janela vê-se o jardim ensolarado lá fora.",
       "pt",
       40
     );
     const es = analyzeIcus(
-      "Un niño en un taburete tambaleando toma galletas y su hermana espera. La madre está en el fregadero desbordando con platos. La tetera en la estufa saca vapor, hay un gato, un perro en la ventana, leche derramada y un plato roto.",
+      "Un niño en un taburete tambaleando toma galletas del armario y su hermana espera. La madre está en el fregadero con agua desbordando lavando platos. Por la ventana se ve el jardín soleado afuera.",
       "es",
       40
     );
@@ -145,9 +145,9 @@ describe("Semantic Scene ICUs & Lexical Analysis", () => {
     expect(en.icuCoverage).toBe(1);
   });
 
-  it("captures immediate repetitions including function words without penalizing distant words", () => {
-    expect(analyzeLexical("I I I see the the boy.", "en", 10).repetitionPositions.length).toBeGreaterThanOrEqual(3);
-    expect(analyzeLexical("eu eu vejo o o menino.", "pt", 10).repetitionPositions.length).toBeGreaterThanOrEqual(2);
+  it("captures immediate content-word and n-gram repetitions without penalizing distant words (1-to-1 Python parity)", () => {
+    expect(analyzeLexical("the boy boy reaches reaches for cookies.", "en", 10).repetitionPositions.length).toBeGreaterThanOrEqual(2);
+    expect(analyzeLexical("o menino menino sobe no banco banco.", "pt", 10).repetitionPositions.length).toBeGreaterThanOrEqual(2);
     const far = "Tem um gato na janela e depois, no outro lado da cozinha, tem um cachorro.";
     expect(analyzeLexical(far, "pt", 10).repetitionPositions.length).toBe(0);
   });
@@ -220,7 +220,8 @@ describe("Scoring, Biomarker Status, Acoustic-Only & Longitudinal Baseline", () 
 
     const real1: Session = { ...demoSession, id: "r1", source: "mic", isDemo: false, profileId: "self", score: 20 };
     const real2: Session = { ...demoSession, id: "r2", source: "mic", isDemo: false, profileId: "self", score: 30 };
-    const baseline = computeBaseline([demoSession, real2, real1], "self", undefined, 45);
+    const enAcoustic: Session = { ...demoSession, id: "r3", lang: "en", mode: "acoustic-only", source: "mic", isDemo: false, profileId: "self", score: 90 };
+    const baseline = computeBaseline([demoSession, enAcoustic, real2, real1], "self", undefined, 45, { lang: "pt", mode: "full" });
     expect(baseline.count).toBe(2);
     expect(baseline.meanScore).toBe(25);
     expect(baseline.latestDelta).toBe(20);
@@ -228,5 +229,42 @@ describe("Scoring, Biomarker Status, Acoustic-Only & Longitudinal Baseline", () 
 
     const old = { summary: "6 / 2 pauses, 3 fillers, MATTR 0.81, speech ratio 2.4" } as Session;
     expect(summaryOf(old)).toEqual({ pauses: 6, longPauses: 2, fillers: 3, mattr: 0.81, speechRatio: 2.4 });
+  });
+  it("resolves PDF participant name from the session's own profileId, never an unrelated active profile", () => {
+    const profiles = [
+      { id: "self", name: "Self", createdAt: "2026-12-27T00:00:00Z" },
+      { id: "p-maria", name: "Maria Silva", createdAt: "2026-12-27T00:01:00Z" },
+    ];
+    expect(resolveSessionProfileName(profiles, "self", "en")).toBe("Self");
+    expect(resolveSessionProfileName(profiles, "p-maria", "pt")).toBe("Maria Silva");
+    expect(resolveSessionProfileName(profiles, "self", "pt")).toBe("Próprio");
+  });
+
+  it("filters computeBaseline by algorithmVersion family and excludes inconclusive sessions", () => {
+    const base: Omit<Session, "id" | "score" | "algorithmVersion" | "band"> = {
+      date: "2026-12-27T12:00:00Z",
+      lang: "en",
+      source: "mic",
+      isDemo: false,
+      profileId: "self",
+      sample: 0,
+      mode: "full",
+      summary: { pauses: 2, longPauses: 0, fillers: 1, mattr: 0.85, speechRatio: 2.5 },
+    };
+    const sessions: Session[] = [
+      { ...base, id: "s-old", score: 92, band: "elevated", algorithmVersion: "voxscreen-pitt-onnx-v1" },
+      { ...base, id: "s-inc", score: 5, band: "inconclusive", algorithmVersion: "voxscreen-pitt-onnx-v2 (ONNX WASM)" },
+      { ...base, id: "s-v2a", score: 22, band: "low", algorithmVersion: "voxscreen-pitt-onnx-v2 (ONNX WASM)" },
+      { ...base, id: "s-v2b", score: 26, band: "low", algorithmVersion: "voxscreen-pitt-onnx-v2 (Linear Fallback)" },
+    ];
+    const baseline = computeBaseline(sessions, "self", "s-current", 28, {
+      lang: "en",
+      mode: "full",
+      algorithmVersion: "voxscreen-pitt-onnx-v2 (ONNX WASM)",
+    });
+    expect(baseline.count).toBe(2);
+    expect(baseline.meanScore).toBe(24);
+    expect(baseline.latestDelta).toBe(4);
+    expect(baseline.significantShift).toBe(false);
   });
 });

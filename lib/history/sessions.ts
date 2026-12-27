@@ -25,7 +25,7 @@ export type Session = {
   profileId?: string;
   sample?: 0 | 1 | 2;
   score: number;
-  band: "low" | "moderate" | "elevated";
+  band: "low" | "moderate" | "elevated" | "inconclusive";
   summary: SessionSummary | string;
   v?: 2;
   partial?: boolean;
@@ -50,7 +50,8 @@ const EVENT = "voxscreen-history-updated";
 const PROFILES_KEY = "voxscreen-profiles";
 const ACTIVE_PROFILE_KEY = "voxscreen-active-profile";
 const PROFILE_EVENT = "voxscreen-profiles-updated";
-const MAX = 50;
+const MAX_REAL = 100;
+const MAX_DEMO = 10;
 const EMPTY: Session[] = [];
 const DEFAULT_PROFILES: ParticipantProfile[] = [
   { id: "self", name: "Self", createdAt: "2026-01-01T00:00:00.000Z" },
@@ -93,7 +94,12 @@ export function subscribeSessions(notify: () => void) {
 
 export function saveSession(session: Session): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify([session, ...readSessions()].slice(0, MAX)));
+    const existing = readSessions().filter((s) => s.id !== session.id);
+    const all = [session, ...existing];
+    const real = all.filter((s) => !(s.isDemo ?? s.source === "demo")).slice(0, MAX_REAL);
+    const demos = all.filter((s) => s.isDemo ?? s.source === "demo").slice(0, MAX_DEMO);
+    const merged = [...real, ...demos].sort((a, b) => (a.date < b.date ? 1 : -1));
+    localStorage.setItem(KEY, JSON.stringify(merged));
     window.dispatchEvent(new Event(EVENT));
     return true;
   } catch {
@@ -176,6 +182,21 @@ export function addProfile(name: string): ParticipantProfile {
   return profile;
 }
 
+export function deleteProfile(id: string): void {
+  if (id === "self") return;
+  try {
+    const next = readProfiles().filter((p) => p.id !== id);
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(next));
+    if (readActiveProfileId() === id) {
+      localStorage.setItem(ACTIVE_PROFILE_KEY, "self");
+    }
+    const remainingSessions = readSessions().filter((s) => (s.profileId ?? "self") !== id);
+    localStorage.setItem(KEY, JSON.stringify(remainingSessions));
+  } catch {}
+  window.dispatchEvent(new Event(PROFILE_EVENT));
+  window.dispatchEvent(new Event(EVENT));
+}
+
 export function subscribeProfiles(notify: () => void) {
   const fromOtherTab = (event: StorageEvent) => {
     if (event.key === PROFILES_KEY || event.key === ACTIVE_PROFILE_KEY || event.key === null) notify();
@@ -197,29 +218,150 @@ export function realSessionsForProfile(sessions: Session[], profileId = "self"):
   });
 }
 
+export type BaselineFilter = {
+  lang?: Language;
+  mode?: AnalysisMode;
+  algorithmVersion?: string;
+};
+
+export function normalizeAlgorithmFamily(version?: string): string {
+  if (!version) return "legacy";
+  const base = version.split(" (")[0].trim();
+  return base || "legacy";
+}
+
+export function resolveSessionProfileName(
+  profiles: { id: string; name: string }[],
+  profileId: string | undefined,
+  lang: Language
+): string {
+  const selfLabel = lang === "pt" ? "Próprio" : lang === "es" ? "Propio" : "Self";
+  if (!profileId || profileId === "self") return selfLabel;
+  return profiles.find((p) => p.id === profileId)?.name ?? selfLabel;
+}
+
 /**
- * Computes personal longitudinal baseline strictly from previous real (non-demo) sessions.
- * When `currentScore` is provided, compares it against the prior baseline.
+ * Computes personal longitudinal baseline strictly from previous real (non-demo) sessions
+ * matching the SAME language and SAME analysis engine mode (never mixing ONNX vs acoustic-only or languages).
  */
 export function computeBaseline(
   sessions: Session[],
   profileId = "self",
   excludeSessionId?: string,
-  currentScore?: number
+  currentScore?: number,
+  filter?: BaselineFilter
 ): BaselineSummary {
-  const real = realSessionsForProfile(sessions, profileId).filter((s) => s.id !== excludeSessionId);
+  let real = realSessionsForProfile(sessions, profileId).filter(
+    (s) => s.id !== excludeSessionId && s.band !== "inconclusive"
+  );
   if (real.length === 0) {
     return { count: 0, meanScore: 0, latestDelta: null, significantShift: false };
   }
+
+  const targetLang = filter?.lang ?? real[0].lang;
+  const targetMode: AnalysisMode =
+    filter?.mode ?? real[0].mode ?? (real[0].partial ? "acoustic-only" : "full");
+  const targetFamily = normalizeAlgorithmFamily(filter?.algorithmVersion ?? real[0].algorithmVersion);
+
+  real = real.filter((s) => {
+    const sMode: AnalysisMode = s.mode ?? (s.partial ? "acoustic-only" : "full");
+    const sFamily = normalizeAlgorithmFamily(s.algorithmVersion);
+    return s.lang === targetLang && sMode === targetMode && sFamily === targetFamily;
+  });
+
+  if (real.length === 0) {
+    return { count: 0, meanScore: 0, latestDelta: null, significantShift: false };
+  }
+
   const meanScore = Math.round(real.reduce((sum, s) => sum + s.score, 0) / real.length);
   const target = currentScore ?? real[0].score;
-  const latestDelta = currentScore !== undefined ? target - meanScore : real.length >= 2 ? real[0].score - Math.round(real.slice(1).reduce((a, b) => a + b.score, 0) / (real.length - 1)) : null;
+  const latestDelta =
+    currentScore !== undefined
+      ? target - meanScore
+      : real.length >= 2
+        ? real[0].score - Math.round(real.slice(1).reduce((a, b) => a + b.score, 0) / (real.length - 1))
+        : null;
   return {
     count: real.length,
     meanScore,
     latestDelta,
     significantShift: latestDelta !== null && Math.abs(latestDelta) >= 10,
   };
+}
+
+/** Exports a participant's real sessions as a structured JSON string for clinical record archiving. */
+export function exportSessionsJson(sessions: Session[], profileName: string): string {
+  return JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      tool: "VoxScreen Indicative Vocal Screening",
+      participant: profileName,
+      note: "Indicative screening & longitudinal monitoring log. Not a medical diagnosis.",
+      sessions: sessions.map((s) => ({
+        id: s.id,
+        date: s.date,
+        lang: s.lang,
+        mode: s.mode ?? (s.partial ? "acoustic-only" : "full"),
+        algorithmVersion: s.algorithmVersion ?? "unknown",
+        score: s.score,
+        band: s.band,
+        icuCount: s.icuCount ?? null,
+        snrDb: s.snrDb ?? null,
+        durationSec: s.durationSec ?? null,
+        summary: summaryOf(s),
+      })),
+    },
+    null,
+    2
+  );
+}
+
+/** Exports a participant's real sessions as RFC-4180 CSV for primary care spreadsheets / EHR import. */
+export function exportSessionsCsv(sessions: Session[], profileName: string): string {
+  const esc = (v: unknown) => {
+    const str = v === null || v === undefined ? "" : String(v);
+    return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+  };
+  const header = [
+    "participant",
+    "date",
+    "lang",
+    "mode",
+    "algorithm_version",
+    "score",
+    "band",
+    "icu_count",
+    "snr_db",
+    "duration_sec",
+    "pauses_gt_500ms",
+    "long_pauses_gt_1000ms",
+    "fillers",
+    "mattr",
+    "speech_ratio",
+  ];
+  const rows = sessions.map((s) => {
+    const sum = summaryOf(s);
+    return [
+      profileName,
+      s.date,
+      s.lang,
+      s.mode ?? (s.partial ? "acoustic-only" : "full"),
+      s.algorithmVersion ?? "",
+      s.score,
+      s.band,
+      s.icuCount ?? "",
+      s.snrDb ?? "",
+      s.durationSec ?? "",
+      sum?.pauses ?? "",
+      sum?.longPauses ?? "",
+      sum?.fillers ?? "",
+      sum?.mattr ?? "",
+      sum?.speechRatio ?? "",
+    ]
+      .map(esc)
+      .join(",");
+  });
+  return [header.join(","), ...rows].join("\n");
 }
 
 const OLD_TEXT =

@@ -317,3 +317,32 @@ html[data-font-scale="large"] {
   border-color: #97241C;
   color: #97241C;
 }
+
+
+/* Mobile overflow guard & v2.1 clinical UI additions */
+html, body { overflow-x: clip; max-width: 100vw; }
+.site-header, main, .page, .screen-main { max-width: 100%; }
+@media (max-width: 1023px) {
+  .scene-plate { margin-inline: 0 !important; max-width: 100% !important; }
+  .site-header { gap: 8px; padding-inline: 12px; }
+  .lang-switch button { width: 38px; height: 40px; font-size: 14px; }
+}
+.export-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acoustic-complement {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 10px 14px; margin: 10px 0 14px; border-radius: 10px;
+  background: #F4F1E8; border: 1px solid #D9D3C4; font-size: 14px;
+}
+.transcript-warning {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 12px 14px; margin: 12px 0; border-radius: 10px;
+  background: #FEF3C7; border: 1px solid #D97706; color: #78350F; font-size: 15px;
+}
+.transcript-edit-box {
+  display: grid; gap: 10px; padding: 14px; margin: 12px 0; border-radius: 10px;
+  background: #FCFBF8; border: 1px solid #1B4D3E;
+}
+.transcript-edit-box textarea {
+  width: 100%; padding: 10px; border: 1px solid #867F6D; border-radius: 8px;
+  font: inherit; background: #fff; color: #141A18; resize: vertical;
+}

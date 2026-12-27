@@ -3,16 +3,16 @@ import type { Language } from "@/lib/i18n";
 export type IcuId =
   | "boy"
   | "stool"
+  | "falling"
   | "girl"
   | "cookies"
+  | "cupboard"
   | "mother"
-  | "sink_overflow"
+  | "sink"
+  | "water"
   | "dishes"
-  | "kettle_stove"
-  | "cat"
-  | "dog_window"
-  | "spilled_milk"
-  | "broken_plate";
+  | "window"
+  | "outside";
 
 export type IcuItem = {
   id: IcuId;
@@ -37,134 +37,155 @@ export const KITCHEN_ICUS: IcuDefinition[] = [
     id: "boy",
     label: { en: "Boy / child", pt: "Menino / criança", es: "Niño / chico" },
     terms: {
-      en: ["boy", "boys", "kid", "child", "son", "brother"],
-      pt: ["menino", "garoto", "crianca", "filho", "irmao", "guri"],
-      es: ["nino", "chico", "muchacho", "hijo", "hermano"],
+      en: ["boy", "boys", "son", "brother", "lad", "kid", "kids", "child"],
+      pt: ["menino", "meninos", "garoto", "garotos", "crianca", "criancas", "filho", "filhos", "irmao", "irmaos", "guri", "guris"],
+      es: ["nino", "ninos", "chico", "chicos", "muchacho", "muchachos", "hijo", "hijos", "hermano", "hermanos"],
     },
   },
   {
     id: "stool",
-    label: { en: "Wobbling stool", pt: "Banquinho desequilibrando", es: "Taburete tambaleando" },
+    label: { en: "Stool / chair", pt: "Banquinho / cadeira", es: "Taburete / silla" },
     terms: {
-      en: ["stool", "chair", "falling", "tipping", "wobbling", "wobble", "tilting", "balance"],
-      pt: ["banquinho", "banco", "cadeira", "caindo", "balancando", "desequilibrando", "equilibrio", "subiu", "subindo"],
-      es: ["taburete", "banquito", "banco", "silla", "cayendo", "tambaleando", "tambalea", "equilibrio"],
+      en: ["stool", "stools", "chair", "chairs", "ladder", "stepstool"],
+      pt: ["banquinho", "banco", "cadeira", "escada"],
+      es: ["taburete", "banquito", "banco", "silla", "escalera"],
+    },
+  },
+  {
+    id: "falling",
+    label: { en: "Falling / wobbling", pt: "Caindo / desequilibrando", es: "Cayendo / tambaleando" },
+    terms: {
+      en: ["fall", "falling", "fell", "tip", "tipping", "tipped", "tilt", "tilting", "tilted", "wobble", "wobbling", "wobbly", "balance", "slip", "slipping", "slipped", "tumble", "tumbling", "topple", "toppling"],
+      pt: ["cair", "caindo", "caiu", "balancando", "balancar", "desequilibrando", "desequilibrar", "equilibrio", "tombar", "tombando", "virou", "escorregando"],
+      es: ["caer", "cayendo", "cayo", "tambaleando", "tambalea", "tambalear", "equilibrio", "volcar", "volco", "resbalando"],
     },
   },
   {
     id: "girl",
     label: { en: "Girl / sister", pt: "Menina / irmã", es: "Niña / hermana" },
     terms: {
-      en: ["girl", "girls", "sister", "daughter"],
-      pt: ["menina", "irma", "garota", "filha", "guria"],
-      es: ["nina", "hermana", "chica", "hija"],
+      en: ["girl", "girls", "daughter", "sister"],
+      pt: ["menina", "meninas", "irma", "irmas", "garota", "garotas", "filha", "filhas", "guria", "gurias"],
+      es: ["nina", "ninas", "hermana", "hermanas", "chica", "chicas", "hija", "hijas"],
     },
   },
   {
     id: "cookies",
-    label: { en: "Cookie jar / cookies", pt: "Pote / biscoitos", es: "Galletas / frasco" },
+    label: { en: "Cookies / jar", pt: "Biscoitos / pote", es: "Galletas / frasco" },
     terms: {
-      en: ["cookie", "cookies", "biscuit", "biscuits", "jar", "cupboard", "cabinet"],
-      pt: ["biscoito", "biscoitos", "bolacha", "bolachas", "pote", "armario"],
-      es: ["galleta", "galletas", "frasco", "tarro", "bote", "armario"],
+      en: ["cookie", "cookies", "biscuit", "biscuits", "jar", "container", "canister"],
+      pt: ["biscoito", "biscoitos", "bolacha", "bolachas", "pote", "frasco"],
+      es: ["galleta", "galletas", "frasco", "tarro", "bote"],
+    },
+  },
+  {
+    id: "cupboard",
+    label: { en: "Cupboard / cabinet", pt: "Armário / balcão", es: "Armario / alacena" },
+    terms: {
+      en: ["cupboard", "cupboards", "cabinet", "cabinets", "shelf", "shelves", "closet", "counter"],
+      pt: ["armario", "armarios", "prateleira", "prateleiras", "balcao", "estante"],
+      es: ["armario", "armarios", "alacena", "estante", "mueble", "mostrador"],
     },
   },
   {
     id: "mother",
     label: { en: "Mother / woman", pt: "Mãe / mulher", es: "Madre / mujer" },
     terms: {
-      en: ["mother", "mom", "mum", "woman", "lady", "adult"],
-      pt: ["mae", "mamae", "mulher", "senhora", "moca"],
-      es: ["madre", "mama", "mujer", "senora"],
+      en: ["mother", "mom", "mama", "mum", "woman", "lady", "wife", "adult"],
+      pt: ["mae", "mamae", "mulher", "senhora", "moca", "adulto"],
+      es: ["madre", "mama", "mujer", "senora", "adulto"],
     },
   },
   {
-    id: "sink_overflow",
-    label: { en: "Overflowing sink / water", pt: "Pia transbordando / água", es: "Fregadero desbordando / agua" },
+    id: "sink",
+    label: { en: "Sink / faucet", pt: "Pia / torneira", es: "Fregadero / grifo" },
     terms: {
-      en: ["sink", "overflow", "overflowing", "overflowed", "water", "tap", "faucet", "puddle", "flood"],
-      pt: ["pia", "transbordando", "transbordou", "agua", "torneira", "poca", "escorre", "escorrendo", "alagando"],
-      es: ["fregadero", "lavabo", "desbordando", "desbordo", "agua", "grifo", "llave", "charco", "rebosando"],
+      en: ["sink", "basin", "faucet", "tap", "spigot"],
+      pt: ["pia", "torneira"],
+      es: ["fregadero", "lavabo", "grifo", "llave"],
+    },
+  },
+  {
+    id: "water",
+    label: { en: "Water / overflowing", pt: "Água / transbordando", es: "Agua / desbordando" },
+    terms: {
+      en: ["water", "overflow", "overflowing", "overflowed", "spill", "spilling", "spilled", "spilt", "pour", "pouring", "poured", "puddle", "flood", "flooding", "wet"],
+      pt: ["agua", "transbordando", "transbordou", "transbordar", "derramado", "derramou", "derramar", "escorrendo", "escorre", "poca", "alagando", "molhado"],
+      es: ["agua", "desbordando", "desbordo", "desbordado", "derramada", "derramado", "derramo", "derramar", "charco", "rebosando", "mojado"],
     },
   },
   {
     id: "dishes",
-    label: { en: "Dishes / plates", pt: "Louça / pratos", es: "Platos / vajilla" },
+    label: { en: "Dishes / washing", pt: "Louça / lavando", es: "Platos / lavando" },
     terms: {
-      en: ["dish", "dishes", "plate", "plates", "washing", "drying"],
-      pt: ["louca", "loucas", "prato", "pratos", "lavando", "secando"],
-      es: ["plato", "platos", "vajilla", "trastes", "lavando", "fregando", "secando"],
+      en: ["dish", "dishes", "plate", "plates", "cup", "cups", "bowl", "bowls", "saucer", "saucers", "wash", "washing", "washed", "dry", "drying", "dried", "wipe", "wiping", "wiped", "clean", "cleaning", "rinse", "rinsing"],
+      pt: ["louca", "loucas", "prato", "pratos", "copo", "copos", "xicara", "tigela", "lavar", "lavando", "lavou", "secar", "secando", "secou", "limpar", "limpando"],
+      es: ["plato", "platos", "vajilla", "trastes", "vaso", "taza", "lavar", "lavando", "lavo", "fregar", "fregando", "secar", "secando", "limpiar"],
     },
   },
   {
-    id: "kettle_stove",
-    label: { en: "Kettle / stove / steam", pt: "Chaleira / fogão / vapor", es: "Tetera / estufa / vapor" },
+    id: "window",
+    label: { en: "Window / curtain", pt: "Janela / cortina", es: "Ventana / cortina" },
     terms: {
-      en: ["kettle", "teapot", "stove", "cooker", "steam", "boiling"],
-      pt: ["chaleira", "bule", "fogao", "vapor", "fervendo", "fogo"],
-      es: ["tetera", "pava", "estufa", "cocina de gas", "hornilla", "vapor", "hirviendo"],
+      en: ["window", "windows", "curtain", "curtains", "drape", "drapes"],
+      pt: ["janela", "janelas", "cortina", "cortinas"],
+      es: ["ventana", "ventanas", "cortina", "cortinas"],
     },
   },
   {
-    id: "cat",
-    label: { en: "Cat", pt: "Gato", es: "Gato" },
+    id: "outside",
+    label: { en: "Garden / outside", pt: "Jardim / lá fora", es: "Jardín / afuera" },
     terms: {
-      en: ["cat", "cats", "kitten", "kitty"],
-      pt: ["gato", "gatos", "gatinho", "gata"],
-      es: ["gato", "gatos", "gatito", "gata"],
-    },
-  },
-  {
-    id: "dog_window",
-    label: { en: "Dog / window", pt: "Cachorro / janela", es: "Perro / ventana" },
-    terms: {
-      en: ["dog", "dogs", "puppy", "window", "garden", "yard"],
-      pt: ["cachorro", "cao", "cachorrinho", "janela", "jardim"],
-      es: ["perro", "perros", "perrito", "ventana", "jardin"],
-    },
-  },
-  {
-    id: "spilled_milk",
-    label: { en: "Spilled milk", pt: "Leite derramado", es: "Leche derramada" },
-    terms: {
-      en: ["milk", "spilled", "spilt", "tipped", "glass of milk"],
-      pt: ["leite", "derramado", "derramou", "virou", "copo de leite"],
-      es: ["leche", "derramada", "derramo", "volco", "vaso de leche"],
-    },
-  },
-  {
-    id: "broken_plate",
-    label: { en: "Broken plate", pt: "Prato quebrado", es: "Plato roto" },
-    terms: {
-      en: ["broken", "shattered", "cracked", "broke", "smashed"],
-      pt: ["quebrado", "quebrou", "quebrada", "estilhacado", "partido", "cacos"],
-      es: ["roto", "rota", "rompio", "quebrado", "estrellado", "pedazos"],
+      en: ["outside", "garden", "yard", "grass", "bush", "bushes", "shrub", "shrubbery", "tree", "trees", "path", "walkway", "house", "summer", "breeze", "lawn", "flower", "flowers", "sunny", "sun"],
+      pt: ["fora", "jardim", "quintal", "grama", "arvore", "arvores", "casa", "sol", "ensolarado", "flores", "flor", "verao"],
+      es: ["afuera", "jardin", "patio", "cesped", "arbol", "arboles", "casa", "sol", "soleado", "flores", "flor", "verano"],
     },
   },
 ];
 
-function stripDiacritics(input: string): string {
-  return input
-    .toLocaleLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
+const NEGATIONS: Record<Language, Set<string>> = {
+  en: new Set(["no", "not", "without", "never", "neither", "nor", "nothing", "none"]),
+  pt: new Set(["nao", "sem", "nunca", "nem", "nenhum", "nenhuma", "nada"]),
+  es: new Set(["no", "sin", "nunca", "ni", "ningun", "ninguno", "ninguna", "nada"]),
+};
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const TOKEN_RE = /[a-zA-ZÀ-ɏ]+(?:['’-][a-zA-ZÀ-ɏ]+)*/g;
+
+export function stripDiacritics(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
 }
 
 export function analyzeIcus(transcript: string, lang: Language, durationSec: number): IcuAnalysis {
-  const normalized = stripDiacritics(transcript);
+  const lower = transcript.toLowerCase();
+  const rawTokens = lower.match(TOKEN_RE) ?? [];
+  const normTokens = rawTokens.map(stripDiacritics);
+  const negations = NEGATIONS[lang];
+
   const mentioned: IcuItem[] = [];
   const missed: IcuItem[] = [];
 
   for (const def of KITCHEN_ICUS) {
-    const terms = def.terms[lang];
-    const hit = terms.some((term) => {
-      const pattern = new RegExp("(?:^|[^a-z0-9])" + escapeRegExp(term) + "(?:$|[^a-z0-9])", "i");
-      return pattern.test(normalized);
-    });
+    const termSet = new Set(def.terms[lang]);
+    let hit = false;
+    for (let idx = 0; idx < normTokens.length; idx++) {
+      if (termSet.has(normTokens[idx])) {
+        const prevStart = Math.max(0, idx - 4);
+        let negated = false;
+        for (let p = prevStart; p < idx; p++) {
+          if (negations.has(normTokens[p]) || (lang === "en" && (normTokens[p].endsWith("n't") || normTokens[p].endsWith("n\u2019t")))) {
+            negated = true;
+            break;
+          }
+        }
+        if (!negated) {
+          hit = true;
+          break;
+        }
+      }
+    }
     const item: IcuItem = { id: def.id, label: def.label };
     if (hit) mentioned.push(item);
     else missed.push(item);

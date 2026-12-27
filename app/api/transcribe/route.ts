@@ -54,6 +54,14 @@ export async function POST(request: Request) {
     );
   }
 
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_AUDIO_BYTES + 65_536) {
+    return Response.json(
+      { fallback: true, code: "payload_too_large", reason: "Audio exceeds 15 MB limit" },
+      { status: 413 }
+    );
+  }
+
   const key = process.env.GROQ_API_KEY;
   if (!key) {
     return Response.json(
@@ -64,6 +72,18 @@ export async function POST(request: Request) {
 
   try {
     const incoming = await request.formData();
+    const consent = incoming.get("consent");
+    if (consent !== "true") {
+      return Response.json(
+        {
+          fallback: true,
+          code: "consent_required",
+          reason: "Explicit user opt-in consent is required before sending audio to cloud transcription.",
+        },
+        { status: 403 }
+      );
+    }
+
     const audio = incoming.get("audio");
     const rawLang = incoming.get("language");
     const lang: "en" | "pt" | "es" = rawLang === "pt" ? "pt" : rawLang === "es" ? "es" : "en";

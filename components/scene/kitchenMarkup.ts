@@ -63,6 +63,38 @@ export const kitchenMarkup = `<svg xmlns="http://www.w3.org/2000/svg" class="sce
 <path class="ear" d="M1002 456C974 450 954 474 956 508 958 534 972 542 986 530 1000 516 1012 484 1002 456Z" fill="#A9692F"/></g>
 <path d="M969 582Q1010 604 1051 582L1051 596Q1010 620 969 597Z" fill="#C23B2B"/><circle cx="1010" cy="614" r="9.5" fill="#E9B768"/></g>
 
+<g data-part="mother">
+<ellipse cx="868" cy="792" rx="46" ry="10" fill="#8A6A3C" opacity=".28"/>
+<!-- shoes & legs -->
+<path d="M852 708L848 776M884 708L888 776" stroke="#D9A077" stroke-width="18" stroke-linecap="round"/>
+<path d="M856 772q4 16-4 18h-30q-7-1-3-9 6-7 21-9zM892 772q5 16-2 18h-28q-7-1-3-9 6-7 21-9z" fill="#3B4D46"/>
+<!-- dress & cream apron -->
+<path d="M830 432C840 404 896 404 906 432L922 714Q868 728 814 714Z" fill="#2F6B57"/>
+<path d="M836 458Q868 468 898 458L906 672Q868 684 826 672Z" fill="#FBF3E2"/>
+<path d="M832 518Q868 528 902 518" stroke="#E2D3B8" stroke-width="4" fill="none"/>
+<!-- far arm holding white dish & drying cloth over sink -->
+<path d="M838 438Q806 458 790 486" stroke="#255646" stroke-width="24" stroke-linecap="round" fill="none"/>
+<path d="M790 486Q778 494 770 492" stroke="#D9A077" stroke-width="15" stroke-linecap="round" fill="none"/>
+<!-- white dish & cloth in her hands -->
+<ellipse cx="778" cy="482" rx="22" ry="15" transform="rotate(-18 778 482)" fill="#FFFDF7" stroke="#3F7CC4" stroke-width="3"/>
+<path d="M782 478q16-6 26 8-6 14-20 12z" fill="#E8A57F"/>
+<!-- near arm wiping plate -->
+<path d="M892 442Q868 482 818 488" stroke="#2F6B57" stroke-width="26" stroke-linecap="round" fill="none"/>
+<path d="M818 488Q800 490 790 484" stroke="#E2A778" stroke-width="16" stroke-linecap="round" fill="none"/>
+<circle cx="790" cy="484" r="9" fill="#E2A778"/>
+<!-- neck & head with hair bun, looking calmly toward window/sink -->
+<path d="M866 382L866 414" stroke="#CF9063" stroke-width="20" stroke-linecap="round"/>
+<circle cx="904" cy="336" r="19" fill="#4A3226"/>
+<circle cx="864" cy="348" r="38" fill="#E2A778"/>
+<path d="M830 330C834 302 874 298 894 314 906 324 908 352 896 374 888 358 884 342 870 332 854 338 840 334 830 330Z" fill="#4A3226"/>
+<ellipse cx="844" cy="348" rx="4" ry="5.5" fill="#2B2320"/>
+<ellipse cx="864" cy="348" rx="4" ry="5.5" fill="#2B2320"/>
+<circle cx="843" cy="346" r="1.5" fill="#fff"/>
+<circle cx="863" cy="346" r="1.5" fill="#fff"/>
+<path d="M838 338q6-4 12-1M858 338q6-4 12-1" stroke="#4A3226" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="872" cy="360" r="6.5" fill="#E57F62" opacity=".4"/>
+<path d="M844 366q10 7 20 0" stroke="#7E3B26" stroke-width="3" fill="none" stroke-linecap="round"/>
+</g>
 <g data-part="child1"><ellipse cx="620" cy="812" rx="104" ry="12" fill="#8A6A3C" opacity=".32"/>
 <g class="wobble">
 <path d="M592 596L584 780M650 596L662 780" stroke="#8F5A2E" stroke-width="11" stroke-linecap="round"/><path d="M590 712H656" stroke="#8F5A2E" stroke-width="8"/>

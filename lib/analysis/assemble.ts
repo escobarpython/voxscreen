@@ -7,7 +7,7 @@ import { analyzeIcus } from "@/lib/nlp/icu";
 import { analyzeLexical } from "@/lib/nlp/lexical";
 import { pauseContext, timeWords, type ServiceWord } from "@/lib/nlp/timing";
 import { FAMILY, buildInsights } from "@/lib/scoring/insights";
-import { scoringEngine, type MlPrediction } from "@/lib/scoring/model";
+import { checkTranscriptQuality, scoringEngine, type MlPrediction } from "@/lib/scoring/model";
 import { extractMlFeatureVector, predictWithOnnx } from "@/lib/scoring/onnx";
 
 export type AnalysisInput = {
@@ -28,20 +28,21 @@ export function assembleResult(input: AnalysisInput): AnalysisResult {
   const { signal, lang } = input;
   const { track, ...acoustic } = signal;
   const transcript = input.transcript.trim();
-  const partial = transcript === "";
-  const lexical = partial
-    ? null
-    : analyzeLexical(transcript, lang, acoustic.durationSec, input.serviceWords);
-  const icu = partial ? null : analyzeIcus(transcript, lang, acoustic.durationSec);
+  const hasText = transcript !== "";
+  const lexical = hasText
+    ? analyzeLexical(transcript, lang, acoustic.durationSec, input.serviceWords)
+    : null;
+  const icu = hasText ? analyzeIcus(transcript, lang, acoustic.durationSec) : null;
   const scored = scoringEngine.score(acoustic, lexical, icu, {
     transcript,
     lang,
     mlOverride: input.mlOverride,
   });
+  const partial = scored.mode === "acoustic-only";
 
-  const timed = partial
-    ? []
-    : timeWords(transcript, acoustic.speechSegments, acoustic.durationSec, input.serviceWords);
+  const timed = hasText
+    ? timeWords(transcript, acoustic.speechSegments, acoustic.durationSec, input.serviceWords)
+    : [];
   const fillers = new Set(lexical?.fillerPositions);
   const repeats = new Set(lexical?.repetitionPositions);
   let group = -1;
@@ -71,9 +72,12 @@ export function assembleResult(input: AnalysisInput): AnalysisResult {
     lang,
     profileId: input.profileId ?? "self",
     partial,
+    insufficientWords: scored.insufficientWords,
+    transcriptGateReason: scored.transcriptGateReason,
     mode: scored.mode,
     algorithmVersion: scored.algorithmVersion,
     ml: scored.ml,
+    acousticScore: scored.acousticScore,
     quality: acoustic.quality,
     durationSec: acoustic.durationSec,
     transcript,
@@ -97,6 +101,9 @@ export async function assembleResultAsync(input: AnalysisInput): Promise<Analysi
   const transcript = input.transcript.trim();
   if (!transcript) return assembleResult(input);
   const lexical = analyzeLexical(transcript, input.lang, input.signal.durationSec, input.serviceWords);
+  if (!checkTranscriptQuality(lexical, input.lang).ok) {
+    return assembleResult(input);
+  }
   const icu = analyzeIcus(transcript, input.lang, input.signal.durationSec);
   const features = extractMlFeatureVector(transcript, input.lang, lexical, icu);
   const mlOverride = await predictWithOnnx(features);

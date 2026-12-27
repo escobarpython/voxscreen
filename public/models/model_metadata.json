@@ -1,28 +1,11 @@
 {
-  "model_name": "voxscreen-pitt-logreg-v1",
-  "model_file": "voxscreen_model.onnx",
+  "model_name": "voxscreen-pitt-logreg-v2",
+  "model_file": "/models/voxscreen_model.onnx",
   "model_bytes": 698,
-  "opset_version": 15,
-  "onnx_io": {
-    "input_name": "features",
-    "input_dtype": "float32",
-    "input_shape": [
-      "batch",
-      12
-    ],
-    "output_names": [
-      "label",
-      "probabilities"
-    ],
-    "probability_output_index": 1,
-    "positive_class_index": 1
-  },
-  "onnx_parity_check": {
-    "samples_tested": 497,
-    "max_abs_prob_diff": 1.1920928955078125e-07,
-    "mean_abs_prob_diff": 2.4323073333221146e-08,
-    "passed": true
-  },
+  "onnx_opset": 15,
+  "onnx_parity_max_abs_diff": 1.1920928955078125e-07,
+  "onnx_parity_mean_abs_diff": 2.5927121782842733e-08,
+  "punctuation_invariance_max_abs_diff": 0.0,
   "feature_names": [
     "ttr",
     "mattr",
@@ -32,7 +15,7 @@
     "word_count",
     "mean_content_word_len",
     "vague_word_rate",
-    "mean_utterance_len",
+    "mean_clause_len",
     "icu_count",
     "icu_density",
     "action_icu_count"
@@ -47,7 +30,7 @@
       "word_count",
       "mean_content_word_len",
       "vague_word_rate",
-      "mean_utterance_len"
+      "mean_clause_len"
     ],
     "semantic_icu": [
       "icu_count",
@@ -60,145 +43,159 @@
       0.630298,
       0.826206,
       0.024812,
-      1.512407,
-      0.992156,
+      1.536433,
+      0.970529,
       100.444668,
-      5.146042,
+      5.139553,
       3.922454,
-      8.617072,
-      9.947686,
-      11.677903,
-      3.476861
+      15.850725,
+      8.195171,
+      9.645181,
+      3.480885
     ],
     "std": [
       0.093754,
       0.051548,
       0.032072,
-      0.385778,
-      1.186722,
+      0.395437,
+      1.167514,
       55.073624,
-      0.295757,
+      0.295705,
       3.394855,
-      2.740941,
-      2.904461,
-      4.900121,
-      0.827087
+      10.395425,
+      2.400565,
+      4.143942,
+      0.812464
     ]
   },
   "linear_weights": {
-    "intercept": 0.316138,
+    "intercept": 0.293582,
     "coef": [
-      -0.760177,
-      0.240088,
-      0.306919,
-      -0.09084,
-      0.345401,
-      0.096687,
-      -0.7109,
-      0.205205,
-      -0.243625,
-      -1.251439,
-      0.470709,
-      -0.468657
+      -0.678854,
+      0.13426,
+      0.218454,
+      0.031147,
+      0.368355,
+      0.027257,
+      -0.694321,
+      0.255549,
+      -0.176297,
+      -1.198718,
+      0.45758,
+      -0.453253
     ]
   },
   "risk_thresholds": {
-    "low_max": 0.35,
+    "low_max": 0.374,
     "moderate_max": 0.65,
-    "youden_optimal_cv": 0.5421,
-    "note": "Probability of dementia-like linguistic pattern (0-1 -> 0-100 score). Low: <35, Moderate: 35-64, Elevated: >=65. Screening/monitoring only, not a diagnosis."
+    "default_classification": 0.5,
+    "youden_optimal_cv": 0.6058,
+    "high_sensitivity_primary_care": 0.374,
+    "note": "Calibrated probability of dementia-like linguistic pattern (0-1 -> 0-100). Default classification threshold 0.50; Primary care high-sensitivity referral threshold >=85% sensitivity. Screening/monitoring only, not a diagnosis."
   },
   "validation_metrics_5fold_cv": {
-    "auc": 0.8488,
+    "auc": 0.8498,
     "auc_ci95": [
-      0.8133,
-      0.8824
+      0.816,
+      0.8828
     ],
-    "accuracy": 0.7706,
-    "f1": 0.7683,
-    "sensitivity": 0.7383,
-    "specificity": 0.805,
-    "brier_score": 0.1563,
+    "brier_score": 0.1555,
     "threshold": 0.5,
-    "youden_optimal_threshold": 0.5421,
+    "accuracy": 0.7626,
+    "f1": 0.7611,
+    "sensitivity": 0.7344,
+    "specificity": 0.7925,
+    "ppv": 0.7899,
+    "npv": 0.7375,
     "confusion_matrix": {
-      "tn": 194,
-      "fp": 47,
-      "fn": 67,
-      "tp": 189
+      "tn": 191,
+      "fp": 50,
+      "fn": 68,
+      "tp": 188
+    },
+    "youden_optimal_threshold": 0.6058,
+    "youden_operating_point": {
+      "threshold": 0.6058,
+      "accuracy": 0.7767,
+      "f1": 0.7571,
+      "sensitivity": 0.6758,
+      "specificity": 0.8838,
+      "ppv": 0.8607,
+      "npv": 0.7196,
+      "confusion_matrix": {
+        "tn": 213,
+        "fp": 28,
+        "fn": 83,
+        "tp": 173
+      }
+    },
+    "high_sensitivity_operating_point": {
+      "threshold": 0.374,
+      "accuracy": 0.7586,
+      "f1": 0.7857,
+      "sensitivity": 0.8594,
+      "specificity": 0.6515,
+      "ppv": 0.7237,
+      "npv": 0.8135,
+      "confusion_matrix": {
+        "tn": 157,
+        "fp": 84,
+        "fn": 36,
+        "tp": 220
+      }
     }
   },
   "ablation_summary_5fold_cv": {
     "lexical_only": {
       "num_features": 9,
-      "logreg_auc": 0.7855,
-      "logreg_f1": 0.6939,
-      "logreg_brier": 0.1869,
-      "lgbm_auc": 0.7654
+      "logreg_auc": 0.7914,
+      "logreg_f1": 0.72,
+      "logreg_brier": 0.1851,
+      "lgbm_auc": 0.7676
     },
     "icu_only": {
       "num_features": 3,
-      "logreg_auc": 0.8011,
-      "logreg_f1": 0.7265,
-      "logreg_brier": 0.1811,
-      "lgbm_auc": 0.7722
+      "logreg_auc": 0.7985,
+      "logreg_f1": 0.7354,
+      "logreg_brier": 0.1807,
+      "lgbm_auc": 0.7831
     },
-    "combined_lexical_plus_icu": {
+    "full_12_features": {
       "num_features": 12,
-      "logreg_auc": 0.8488,
-      "logreg_f1": 0.7683,
-      "logreg_brier": 0.1563,
-      "lgbm_auc": 0.8128
+      "logreg_auc": 0.8498,
+      "logreg_f1": 0.7611,
+      "logreg_brier": 0.1555,
+      "lgbm_auc": 0.8238
     }
   },
   "dataset": {
-    "name": "DementiaBank Pitt Corpus (Cookie Theft transcripts)",
-    "source_url": "https://huggingface.co/datasets/MearaHe/dementiabank",
-    "original_citation": "Becker, J. T., Boller, F., Lopez, O. L., Saxton, J., & McGonigle, K. L. (1994). The natural history of Alzheimer's disease: description of study cohort and accuracy of diagnosis. Archives of Neurology, 51(6), 585-594.",
-    "license": "HuggingFace mirror lists 'unknown'; original corpus governed by TalkBank/DementiaBank research terms (non-commercial research).",
+    "name": "DementiaBank Pitt Corpus (Cookie Theft)",
+    "source": "HuggingFace MearaHe/dementiabank (Becker et al., 1994)",
     "raw_samples": 498,
     "unique_samples": 497,
     "duplicates_removed": 1,
     "dementia_count": 256,
-    "control_count": 241
+    "control_count": 241,
+    "speaker_ids_available": false,
+    "cv_strategy": "5-fold StratifiedKFold (seed=42); speaker IDs unavailable in public mirror"
   },
   "icu_lexicons": {
     "en": {
-      "mother": [
-        "mother",
-        "mom",
-        "mama",
-        "woman",
-        "lady",
-        "wife"
-      ],
       "boy": [
         "boy",
+        "boys",
         "son",
         "brother",
         "lad",
-        "kid"
-      ],
-      "girl": [
-        "girl",
-        "daughter",
-        "sister"
-      ],
-      "cookie": [
-        "cookie",
-        "cookies",
-        "biscuit",
-        "biscuits"
-      ],
-      "jar": [
-        "jar",
-        "container",
-        "canister",
-        "box"
+        "kid",
+        "kids",
+        "child"
       ],
       "stool": [
         "stool",
+        "stools",
         "chair",
+        "chairs",
         "ladder",
         "stepstool"
       ],
@@ -211,13 +208,53 @@
         "tipped",
         "tilt",
         "tilting",
+        "tilted",
         "wobble",
         "wobbling",
+        "wobbly",
+        "balance",
         "slip",
         "slipping",
+        "slipped",
         "tumble",
         "tumbling",
-        "topple"
+        "topple",
+        "toppling"
+      ],
+      "girl": [
+        "girl",
+        "girls",
+        "daughter",
+        "sister"
+      ],
+      "cookies": [
+        "cookie",
+        "cookies",
+        "biscuit",
+        "biscuits",
+        "jar",
+        "container",
+        "canister"
+      ],
+      "cupboard": [
+        "cupboard",
+        "cupboards",
+        "cabinet",
+        "cabinets",
+        "shelf",
+        "shelves",
+        "closet",
+        "counter"
+      ],
+      "mother": [
+        "mother",
+        "mom",
+        "mama",
+        "mum",
+        "woman",
+        "lady",
+        "wife",
+        "adult"
       ],
       "sink": [
         "sink",
@@ -234,13 +271,14 @@
         "spill",
         "spilling",
         "spilled",
+        "spilt",
         "pour",
         "pouring",
+        "poured",
         "puddle",
         "flood",
         "flooding",
-        "wet",
-        "running"
+        "wet"
       ],
       "dishes": [
         "dish",
@@ -252,15 +290,16 @@
         "bowl",
         "bowls",
         "saucer",
-        "saucers"
-      ],
-      "washing_drying": [
+        "saucers",
         "wash",
         "washing",
+        "washed",
         "dry",
         "drying",
+        "dried",
         "wipe",
         "wiping",
+        "wiped",
         "clean",
         "cleaning",
         "rinse",
@@ -268,23 +307,11 @@
       ],
       "window": [
         "window",
-        "windows"
-      ],
-      "curtain": [
+        "windows",
         "curtain",
         "curtains",
         "drape",
         "drapes"
-      ],
-      "cupboard": [
-        "cupboard",
-        "cupboards",
-        "cabinet",
-        "cabinets",
-        "shelf",
-        "shelves",
-        "closet",
-        "counter"
       ],
       "outside": [
         "outside",
@@ -304,178 +331,151 @@
         "breeze",
         "lawn",
         "flower",
-        "flowers"
+        "flowers",
+        "sunny",
+        "sun"
       ]
     },
     "pt": {
-      "mother": [
-        "mãe",
-        "mae",
-        "mulher",
-        "senhora",
-        "dona",
-        "esposa"
-      ],
       "boy": [
         "menino",
+        "meninos",
         "garoto",
+        "garotos",
+        "crianca",
+        "criancas",
         "filho",
-        "irmão",
+        "filhos",
         "irmao",
-        "criança",
-        "crianca"
-      ],
-      "girl": [
-        "menina",
-        "garota",
-        "filha",
-        "irmã",
-        "irma"
-      ],
-      "cookie": [
-        "biscoito",
-        "biscoitos",
-        "bolacha",
-        "bolachas",
-        "cookie",
-        "cookies"
-      ],
-      "jar": [
-        "pote",
-        "jarro",
-        "vidro",
-        "lata",
-        "caixa"
+        "irmaos",
+        "guri",
+        "guris"
       ],
       "stool": [
         "banquinho",
         "banco",
         "cadeira",
-        "escada",
-        "escadinha"
+        "escada"
       ],
       "falling": [
-        "caindo",
         "cair",
-        "cai",
-        "tombando",
+        "caindo",
+        "caiu",
+        "balancando",
+        "balancar",
+        "desequilibrando",
+        "desequilibrar",
+        "equilibrio",
         "tombar",
-        "escorregando",
-        "inclinando",
-        "desequilibrando"
+        "tombando",
+        "virou",
+        "escorregando"
       ],
-      "sink": [
-        "pia",
-        "torneira",
-        "cuba"
+      "girl": [
+        "menina",
+        "meninas",
+        "irma",
+        "irmas",
+        "garota",
+        "garotas",
+        "filha",
+        "filhas",
+        "guria",
+        "gurias"
       ],
-      "water": [
-        "água",
-        "agua",
-        "transbordando",
-        "transbordar",
-        "derramando",
-        "derramar",
-        "vazando",
-        "poça",
-        "poca",
-        "molhado",
-        "escorrendo"
-      ],
-      "dishes": [
-        "louça",
-        "louca",
-        "prato",
-        "pratos",
-        "xícara",
-        "xicara",
-        "copo",
-        "copos",
-        "tigela"
-      ],
-      "washing_drying": [
-        "lavando",
-        "lavar",
-        "secando",
-        "secar",
-        "enxugando",
-        "enxugar",
-        "limpando",
-        "limpar"
-      ],
-      "window": [
-        "janela",
-        "janelas"
-      ],
-      "curtain": [
-        "cortina",
-        "cortinas"
+      "cookies": [
+        "biscoito",
+        "biscoitos",
+        "bolacha",
+        "bolachas",
+        "pote",
+        "frasco"
       ],
       "cupboard": [
-        "armário",
         "armario",
-        "armários",
         "armarios",
         "prateleira",
         "prateleiras",
-        "balcão",
-        "balcao"
+        "balcao",
+        "estante"
+      ],
+      "mother": [
+        "mae",
+        "mamae",
+        "mulher",
+        "senhora",
+        "moca",
+        "adulto"
+      ],
+      "sink": [
+        "pia",
+        "torneira"
+      ],
+      "water": [
+        "agua",
+        "transbordando",
+        "transbordou",
+        "transbordar",
+        "derramado",
+        "derramou",
+        "derramar",
+        "escorrendo",
+        "escorre",
+        "poca",
+        "alagando",
+        "molhado"
+      ],
+      "dishes": [
+        "louca",
+        "loucas",
+        "prato",
+        "pratos",
+        "copo",
+        "copos",
+        "xicara",
+        "tigela",
+        "lavar",
+        "lavando",
+        "lavou",
+        "secar",
+        "secando",
+        "secou",
+        "limpar",
+        "limpando"
+      ],
+      "window": [
+        "janela",
+        "janelas",
+        "cortina",
+        "cortinas"
       ],
       "outside": [
         "fora",
         "jardim",
         "quintal",
         "grama",
-        "árvore",
         "arvore",
-        "árvores",
         "arvores",
-        "arbusto",
-        "arbustos",
-        "caminho",
         "casa",
-        "verão",
-        "verao",
+        "sol",
+        "ensolarado",
+        "flores",
         "flor",
-        "flores"
+        "verao"
       ]
     },
     "es": {
-      "mother": [
-        "madre",
-        "mamá",
-        "mama",
-        "mujer",
-        "señora",
-        "senora",
-        "esposa"
-      ],
       "boy": [
-        "niño",
         "nino",
+        "ninos",
         "chico",
+        "chicos",
+        "muchacho",
+        "muchachos",
         "hijo",
-        "hermano"
-      ],
-      "girl": [
-        "niña",
-        "nina",
-        "chica",
-        "hija",
-        "hermana"
-      ],
-      "cookie": [
-        "galleta",
-        "galletas",
-        "bizcocho",
-        "bizcochos"
-      ],
-      "jar": [
-        "frasco",
-        "tarro",
-        "bote",
-        "caja",
-        "recipiente"
+        "hijos",
+        "hermano",
+        "hermanos"
       ],
       "stool": [
         "taburete",
@@ -485,86 +485,103 @@
         "escalera"
       ],
       "falling": [
-        "cayendo",
         "caer",
-        "cae",
-        "volcando",
-        "inclinando",
-        "resbalando",
-        "tambaleando"
+        "cayendo",
+        "cayo",
+        "tambaleando",
+        "tambalea",
+        "tambalear",
+        "equilibrio",
+        "volcar",
+        "volco",
+        "resbalando"
       ],
-      "sink": [
-        "fregadero",
-        "lavabo",
-        "pileta",
-        "grifo",
-        "llave"
+      "girl": [
+        "nina",
+        "ninas",
+        "hermana",
+        "hermanas",
+        "chica",
+        "chicas",
+        "hija",
+        "hijas"
       ],
-      "water": [
-        "agua",
-        "desbordando",
-        "rebosando",
-        "derramando",
-        "charco",
-        "mojado",
-        "corriendo",
-        "salpicando"
-      ],
-      "dishes": [
-        "plato",
-        "platos",
-        "vajilla",
-        "taza",
-        "tazas",
-        "vaso",
-        "vasos",
-        "cuenco"
-      ],
-      "washing_drying": [
-        "lavando",
-        "lavar",
-        "secando",
-        "secar",
-        "limpiando",
-        "limpiar",
-        "enjuagando"
-      ],
-      "window": [
-        "ventana",
-        "ventanas"
-      ],
-      "curtain": [
-        "cortina",
-        "cortinas"
+      "cookies": [
+        "galleta",
+        "galletas",
+        "frasco",
+        "tarro",
+        "bote"
       ],
       "cupboard": [
         "armario",
         "armarios",
         "alacena",
         "estante",
-        "estantes",
-        "gabinete",
-        "encimera"
+        "mueble",
+        "mostrador"
+      ],
+      "mother": [
+        "madre",
+        "mama",
+        "mujer",
+        "senora",
+        "adulto"
+      ],
+      "sink": [
+        "fregadero",
+        "lavabo",
+        "grifo",
+        "llave"
+      ],
+      "water": [
+        "agua",
+        "desbordando",
+        "desbordo",
+        "desbordado",
+        "derramada",
+        "derramado",
+        "derramo",
+        "derramar",
+        "charco",
+        "rebosando",
+        "mojado"
+      ],
+      "dishes": [
+        "plato",
+        "platos",
+        "vajilla",
+        "trastes",
+        "vaso",
+        "taza",
+        "lavar",
+        "lavando",
+        "lavo",
+        "fregar",
+        "fregando",
+        "secar",
+        "secando",
+        "limpiar"
+      ],
+      "window": [
+        "ventana",
+        "ventanas",
+        "cortina",
+        "cortinas"
       ],
       "outside": [
         "afuera",
-        "fuera",
-        "jardín",
         "jardin",
         "patio",
-        "césped",
         "cesped",
-        "árbol",
         "arbol",
-        "árboles",
         "arboles",
-        "arbusto",
-        "arbustos",
-        "camino",
         "casa",
-        "verano",
+        "sol",
+        "soleado",
+        "flores",
         "flor",
-        "flores"
+        "verano"
       ]
     }
   }
