@@ -23,6 +23,9 @@ export default function SiteHeader({ cta = true }: { cta?: boolean }) {
       <Link href="/#evidence" onClick={close}>
         {c.evidence}
       </Link>
+      <Link href="/#faq" onClick={close}>
+        {c.faq}
+      </Link>
       <Link href="/history" onClick={close}>
         {c.history}
       </Link>
@@ -41,7 +44,6 @@ export default function SiteHeader({ cta = true }: { cta?: boolean }) {
           <BrandMark />
           <span>VoxScreen</span>
         </Link>
-        <span className="proto-badge header-badge">{c.badge}</span>
         <nav className="header-nav" aria-label={c.mainNav}>
           {links}
         </nav>

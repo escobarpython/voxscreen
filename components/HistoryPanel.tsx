@@ -274,7 +274,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
               <polyline
                 points={points}
                 fill="none"
-                stroke="#177B5C"
+                stroke="var(--color-brand)"
                 strokeWidth="3"
                 strokeLinejoin="round"
                 strokeLinecap="round"

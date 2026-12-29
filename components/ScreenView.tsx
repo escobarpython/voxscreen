@@ -20,7 +20,7 @@ import {
   subscribeProfiles,
   subscribeSessions,
 } from "@/lib/history/sessions";
-import { RESULT } from "@/lib/copy";
+import { FLOW, RESULT } from "@/lib/copy";
 import { localeFor, type Language } from "@/lib/i18n";
 import type { ServiceWord } from "@/lib/nlp/timing";
 import { MODEL_CARD } from "@/lib/scoring/model";
@@ -30,6 +30,7 @@ import { useI18n } from "./I18nProvider";
 import Icon from "./Icon";
 import KitchenScene from "./scene/KitchenScene";
 import SceneFigure from "./scene/SceneFigure";
+import ScoreGauge from "./ScoreGauge";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
@@ -379,6 +380,7 @@ export default function ScreenView() {
   const { lang } = useI18n();
   const c = COPY[lang];
   const r = RESULT[lang];
+  const flow = FLOW[lang];
   const query = useSearchParams();
   const sessions = useSyncExternalStore(subscribeSessions, readSessions, readOnServer);
   const profiles = useSyncExternalStore(subscribeProfiles, readProfiles, readProfilesOnServer);
@@ -962,6 +964,7 @@ export default function ScreenView() {
     new Intl.NumberFormat(localeFor[lang], { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
 
   // Without a usable transcript there is no score: the summary explains why and offers the editor right there.
+  const pace = result?.measures.find((m) => m.key === "wpm");
   const needsTranscript = Boolean(result && (result.insufficientWords || result.mode === "acoustic-only"));
   const gateMessage = !result
     ? ""
@@ -1049,6 +1052,7 @@ export default function ScreenView() {
     <>
       <SiteHeader cta={false} />
       <main className="container screen-main">
+        <Stepper label={flow.progress} steps={flow.steps} at={state === "idle" ? 0 : state === "result" ? 2 : 1} />
         {state !== "result" && (
           <div className="screen-layout" data-state={state}>
             <h1 className="screen-title">{c.title}</h1>
@@ -1079,13 +1083,11 @@ export default function ScreenView() {
             <section className="record-panel">
               {state === "recording" ? (
                 <div className="recording-layout">
-                  <div>
-                    <Dial elapsed={recordingSec} />
-                  </div>
+                  <span className="live-pill">
+                    <i /> {c.recordingNow}
+                  </span>
+                  <Countdown elapsed={recordingSec} />
                   <div className="live-stack">
-                    <span className="live-pill">
-                      <i /> {c.recordingNow}
-                    </span>
                     <LiveVisualizer stream={liveStream} />
                     <p className="record-help encourage" aria-live="polite">
                       {c.encourage[recordingSec < 6 ? 0 : recordingSec < 20 ? 1 : recordingSec < 45 ? 2 : 3]}
@@ -1095,9 +1097,11 @@ export default function ScreenView() {
                       {String((60 - recordingSec) % 60).padStart(2, "0")}
                     </p>
                   </div>
-                  <button type="button" className="button stop record-action" onClick={stopRecording}>
-                    <Icon name="stop" />
-                    {c.stop}
+                  <button type="button" className="stop record-action record-round" onClick={stopRecording}>
+                    <span className="record-disc">
+                      <Icon name="stop" size={32} />
+                    </span>
+                    <span className="record-label">{c.stop}</span>
                   </button>
                 </div>
               ) : state === "analyzing" ? (
@@ -1170,11 +1174,11 @@ export default function ScreenView() {
                 <>
                   <div className="instructions">
                     {speakingHelp ? (
-                      <button type="button" className="button outline listen-btn" onClick={stopInstructions}>
+                      <button type="button" className="button tint listen-btn" onClick={stopInstructions}>
                         <Icon name="stop" /> {c.stopListen}
                       </button>
                     ) : (
-                      <button type="button" className="button outline listen-btn" onClick={playInstructions}>
+                      <button type="button" className="button tint listen-btn" onClick={playInstructions}>
                         <Icon name={instructionsEnded ? "replay" : "speaker"} /> {instructionsEnded ? c.replay : c.listen}
                       </button>
                     )}
@@ -1207,9 +1211,13 @@ export default function ScreenView() {
                         {err}
                       </p>
                     )}
-                    <button type="button" className="button primary record-action" onClick={() => void startRecording()}>
-                      <Icon name="mic" size={26} /> {c.record}
+                    <button type="button" className="record-action record-round" onClick={() => void startRecording()}>
+                      <span className="record-disc">
+                        <Icon name="mic" size={40} />
+                      </span>
+                      <span className="record-label">{c.record}</span>
                     </button>
+                    <p className="record-limit">{flow.upTo}</p>
                   </div>
 
                   <details className="disclosure" open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>
@@ -1294,509 +1302,548 @@ export default function ScreenView() {
               })}
             </div>
 
-            <div className="result-overview sheet">
-              <div>
-                <Gauge score={result.score} band={result.band} lang={lang} />
-                <div className="band-chips screen-hide">
-                  {[c.low, c.moderate, c.elevated].map((label, i) => (
-                    <span
-                      key={label}
-                      className={`band-chip ${result.band !== "inconclusive" && i === (result.band === "low" ? 0 : result.band === "moderate" ? 1 : 2) ? "current" : ""}`}
-                    >
-                      {label}
-                      <br />
-                      {i === 0 ? "< 37.39" : i === 1 ? "37.39–64" : "65–100"}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <h2>{bandLabel}</h2>
-                <div className="meta-badges screen-hide">
-                  <span className="meta-badge mono">SNR {fmt(result.quality.snrDb, 1)} dB</span>
-                  <span className="meta-badge mono">{result.algorithmVersion}</span>
-                  {result.mode === "acoustic-only" && <span className="meta-badge warn">{c.acousticOnlyBadge}</span>}
-                </div>
-                {baseline && baseline.count > 0 && result.source === "mic" && (
-                  <p className="baseline-note screen-hide">
-                    {lang === "pt" ? "Linha de base pessoal" : lang === "es" ? "Línea base personal" : "Personal baseline"}:{" "}
-                    <strong>{baseline.meanScore}/100</strong> ({baseline.count}{" "}
-                    {lang === "pt" ? "sessões" : lang === "es" ? "sesiones" : "sessions"}) · Δ{" "}
-                    <strong>
-                      {baseline.latestDelta !== null && baseline.latestDelta >= 0 ? "+" : ""}
-                      {baseline.latestDelta ?? 0} pts
-                    </strong>
-                  </p>
-                )}
-                <p className="result-summary screen-only">
-                  {result.band === "inconclusive" ? `${gateMessage} ${r.inconclusiveNote}` : r.summary[result.band]}
-                </p>
-                <p className="ethics-note">{c.disclaimer}</p>
-                {r.experimental && <p className="ethics-note screen-only">{r.experimental}</p>}
-              </div>
-            </div>
-
-            <div className="result-next screen-only">
-              {result.band !== "inconclusive" && (
+            <div className="result-grid">
+              <div className="result-overview sheet">
                 <div>
-                  <h2>{r.nextTitle}</h2>
-                  <ul className="next-list">
-                    {r.next[result.band].map((step) => (
-                      <li key={step}>{step}</li>
+                  <ScoreGauge score={result.score} band={result.band} lang={lang} />
+                  <div className="band-chips screen-hide">
+                    {[c.low, c.moderate, c.elevated].map((label, i) => (
+                      <span
+                        key={label}
+                        className={`band-chip ${result.band !== "inconclusive" && i === (result.band === "low" ? 0 : result.band === "moderate" ? 1 : 2) ? "current" : ""}`}
+                      >
+                        {label}
+                        <br />
+                        {i === 0 ? "< 37.39" : i === 1 ? "37.39–64" : "65–100"}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
                 </div>
-              )}
-              {needsTranscript && transcriptEditor}
-              <div className="button-row">
-                {needsTranscript ? (
-                  !editingTranscript && (
-                    <button type="button" className="button primary" onClick={openEditor}>
-                      {editLabel}
-                    </button>
-                  )
-                ) : (
-                  <button type="button" className="button primary" onClick={() => window.print()}>
-                    {r.saveReport}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="button outline"
-                  onClick={() => {
-                    setResult(null);
-                    setState("idle");
-                    setErr("");
-                  }}
-                >
-                  {c.new}
-                </button>
-                {result.source === "demo" && (
-                  <button type="button" className="text-link" onClick={() => void runSample(result.sample === 1 ? 2 : 1)}>
-                    {c.other}
-                  </button>
-                )}
-                {needsTranscript && (
-                  <button type="button" className="text-link" onClick={() => window.print()}>
-                    {r.saveReport}
-                  </button>
-                )}
+                <div>
+                  <h2 className="band-title" data-band={result.band}>
+                    {bandLabel}
+                  </h2>
+                  <div className="meta-badges screen-hide">
+                    <span className="meta-badge mono">SNR {fmt(result.quality.snrDb, 1)} dB</span>
+                    <span className="meta-badge mono">{result.algorithmVersion}</span>
+                    {result.mode === "acoustic-only" && <span className="meta-badge warn">{c.acousticOnlyBadge}</span>}
+                  </div>
+                  {baseline && baseline.count > 0 && result.source === "mic" && (
+                    <p className="baseline-note screen-hide">
+                      {lang === "pt" ? "Linha de base pessoal" : lang === "es" ? "Línea base personal" : "Personal baseline"}:{" "}
+                      <strong>{baseline.meanScore}/100</strong> ({baseline.count}{" "}
+                      {lang === "pt" ? "sessões" : lang === "es" ? "sesiones" : "sessions"}) · Δ{" "}
+                      <strong>
+                        {baseline.latestDelta !== null && baseline.latestDelta >= 0 ? "+" : ""}
+                        {baseline.latestDelta ?? 0} pts
+                      </strong>
+                    </p>
+                  )}
+                  <p className="result-summary screen-only">
+                    {result.band === "inconclusive" ? `${gateMessage} ${r.inconclusiveNote}` : r.summary[result.band]}
+                  </p>
+                  <p className="ethics-note">{c.disclaimer}</p>
+                  {r.experimental && <p className="ethics-note screen-only">{r.experimental}</p>}
+                </div>
               </div>
-            </div>
 
-            <button
-              type="button"
-              className="clinician-toggle screen-only"
-              data-clinician-toggle
-              aria-expanded={clinicianOpen}
-              aria-controls="clinician-view"
-              onClick={() => setClinicianOpen((open) => !open)}
-            >
-              <span>
-                <strong>{r.clinicianTitle}</strong>
-                <span>{r.clinicianBody}</span>
-              </span>
-              <span className="toggle-state">
-                {clinicianOpen ? r.hide : r.show} <Icon name="chevron" />
-              </span>
-            </button>
-
-            {/* Everything below stays mounted so the PDF report always prints in full, whichever tab is open. */}
-            <div id="clinician-view" className={clinicianOpen ? "clinician-view" : "clinician-view screen-hide"}>
-              <dl className="facts screen-only">
-                <div>
-                  <dt>{r.facts.signal}</dt>
-                  <dd>SNR {fmt(result.quality.snrDb, 1)} dB</dd>
-                </div>
-                <div>
-                  <dt>{r.facts.speech}</dt>
-                  <dd>
-                    {fmt(result.quality.speechDurationSec, 1)} / {fmt(result.durationSec, 1)} s
-                  </dd>
-                </div>
-                {baseline && baseline.count > 0 && result.source === "mic" && (
+              <div className="result-next sheet screen-only">
+                {result.band !== "inconclusive" && (
                   <div>
-                    <dt>{r.facts.baseline}</dt>
-                    <dd>
-                      {baseline.meanScore}/100 ({baseline.count} {r.sessions}) · Δ {(baseline.latestDelta ?? 0) >= 0 ? "+" : ""}
-                      {baseline.latestDelta ?? 0} pts
-                    </dd>
+                    <h2>{r.nextTitle}</h2>
+                    <ul className="next-list">
+                      {r.next[result.band].map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ul>
                   </div>
                 )}
-                <div>
-                  <dt>{r.facts.bands}</dt>
-                  <dd>
-                    {c.low} &lt; {fmt(MODEL_CARD.highSensThreshold * 100, 2)} · {c.moderate} {fmt(MODEL_CARD.highSensThreshold * 100, 2)}–64
-                    · {c.elevated} 65–100
-                  </dd>
-                </div>
-                <div>
-                  <dt>{r.facts.version}</dt>
-                  <dd>{result.algorithmVersion}</dd>
-                </div>
-              </dl>
-
-              <section className="result-section sheet next-steps-card">
-                <h2>{c.nextStepsTitle}</h2>
-                <p>
-                  {result.band === "inconclusive" && result.transcriptGateReason === "off_topic"
-                    ? lang === "pt"
-                      ? "Desta vez não geramos um resultado, porque a descrição parece não ser sobre a cena da cozinha. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo ou edite a transcrição contando o que está acontecendo na cozinha."
-                      : lang === "es"
-                        ? "Esta vez no generamos un resultado, porque la descripción parece no tratar de la escena de la cocina. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo o edita la transcripción contando lo que sucede en la cocina."
-                        : "This time we didn't generate a result, because the description doesn't seem to be about the kitchen scene. This says nothing about your memory. Whenever you like, record again or edit the transcript to tell what is happening in the kitchen."
-                    : c.nextSteps[result.band]}
-                </p>
-              </section>
-
-              <div className="tabs screen-only" role="tablist" aria-label={r.clinicianTitle} onKeyDown={onTabKey}>
-                {CLINICIAN_TABS.map((name) => (
+                {needsTranscript && transcriptEditor}
+                <div className="button-row">
+                  {needsTranscript ? (
+                    !editingTranscript && (
+                      <button type="button" className="button primary" onClick={openEditor}>
+                        {editLabel}
+                      </button>
+                    )
+                  ) : (
+                    <button type="button" className="button primary" onClick={() => window.print()}>
+                      <Icon name="download" /> {r.saveReport}
+                    </button>
+                  )}
                   <button
-                    key={name}
-                    id={`tab-${name}`}
                     type="button"
-                    role="tab"
-                    aria-selected={tab === name}
-                    aria-controls={`panel-${name}`}
-                    tabIndex={tab === name ? 0 : -1}
-                    onClick={(e) => {
-                      setTab(name);
-                      e.currentTarget.scrollIntoView({ block: "nearest", inline: "center" });
+                    className="button outline"
+                    onClick={() => {
+                      setResult(null);
+                      setState("idle");
+                      setErr("");
                     }}
                   >
-                    {r.tabs[name]}
+                    {c.new}
                   </button>
-                ))}
+                  {result.source === "demo" && (
+                    <button type="button" className="text-link" onClick={() => void runSample(result.sample === 1 ? 2 : 1)}>
+                      {c.other}
+                    </button>
+                  )}
+                  {needsTranscript && (
+                    <button type="button" className="text-link" onClick={() => window.print()}>
+                      {r.saveReport}
+                    </button>
+                  )}
+                </div>
               </div>
+            </div>
 
-              <div {...panel("scene")}>
-                {result.icu && (
-                  <section className="result-section sheet icu-panel">
-                    <div className="icu-header">
-                      <h2>{c.icuTitle}</h2>
-                      <strong className="mono">
-                        {result.icu.icuCount} / {result.icu.icuTotal} ({Math.round(result.icu.icuCoverage * 100)}%) ·{" "}
-                        {fmt(result.icu.icuPerMinute, 1)} /min
-                      </strong>
+            <dl className="glance screen-only" aria-label={flow.glance}>
+              {result.icu && result.mode !== "acoustic-only" && (
+                <div>
+                  <dt>{flow.tiles.scene}</dt>
+                  <dd>
+                    {result.icu.icuCount}{" "}
+                    <small>
+                      {flow.of} {result.icu.icuTotal}
+                    </small>
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>{flow.tiles.speech}</dt>
+                <dd>
+                  {fmt(result.quality.speechDurationSec, 0)} <small>s</small>
+                </dd>
+              </div>
+              <div>
+                <dt>{flow.tiles.pauses}</dt>
+                <dd>{fmt(result.acoustic.pausesPerMin, 1)}</dd>
+              </div>
+              {pace?.measured && (
+                <div>
+                  <dt>{flow.tiles.pace}</dt>
+                  <dd>{fmt(pace.value, 0)}</dd>
+                </div>
+              )}
+            </dl>
+
+            <div className="clinician sheet">
+              <button
+                type="button"
+                className="clinician-toggle screen-only"
+                data-clinician-toggle
+                aria-expanded={clinicianOpen}
+                aria-controls="clinician-view"
+                onClick={() => setClinicianOpen((open) => !open)}
+              >
+                <span className="icon-tile">
+                  <Icon name="clinic" size={24} />
+                </span>
+                <span className="toggle-copy">
+                  <strong>{r.clinicianTitle}</strong>
+                  <span>{r.clinicianBody}</span>
+                </span>
+                <span className="toggle-state">
+                  {clinicianOpen ? r.hide : r.show} <Icon name="chevron" />
+                </span>
+              </button>
+
+              {/* Everything below stays mounted so the PDF report always prints in full, whichever tab is open. */}
+              <div id="clinician-view" className={clinicianOpen ? "clinician-view" : "clinician-view screen-hide"}>
+                <dl className="facts screen-only">
+                  <div>
+                    <dt>{r.facts.signal}</dt>
+                    <dd>SNR {fmt(result.quality.snrDb, 1)} dB</dd>
+                  </div>
+                  <div>
+                    <dt>{r.facts.speech}</dt>
+                    <dd>
+                      {fmt(result.quality.speechDurationSec, 1)} / {fmt(result.durationSec, 1)} s
+                    </dd>
+                  </div>
+                  {baseline && baseline.count > 0 && result.source === "mic" && (
+                    <div>
+                      <dt>{r.facts.baseline}</dt>
+                      <dd>
+                        {baseline.meanScore}/100 ({baseline.count} {r.sessions}) · Δ {(baseline.latestDelta ?? 0) >= 0 ? "+" : ""}
+                        {baseline.latestDelta ?? 0} pts
+                      </dd>
                     </div>
-                    <div className="icu-groups">
-                      <div>
-                        <span className="eyebrow">{c.icuMentioned}</span>
-                        <div className="icu-chips">
-                          {result.icu.mentioned.map((item) => (
-                            <span key={item.id} className="icu-chip hit">
-                              ✓ {item.label[lang]}
-                            </span>
-                          ))}
-                        </div>
+                  )}
+                  <div>
+                    <dt>{r.facts.bands}</dt>
+                    <dd>
+                      {c.low} &lt; {fmt(MODEL_CARD.highSensThreshold * 100, 2)} · {c.moderate} {fmt(MODEL_CARD.highSensThreshold * 100, 2)}
+                      –64 · {c.elevated} 65–100
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{r.facts.version}</dt>
+                    <dd>{result.algorithmVersion}</dd>
+                  </div>
+                </dl>
+
+                <section className="result-section sheet next-steps-card">
+                  <h2>{c.nextStepsTitle}</h2>
+                  <p>
+                    {result.band === "inconclusive" && result.transcriptGateReason === "off_topic"
+                      ? lang === "pt"
+                        ? "Desta vez não geramos um resultado, porque a descrição parece não ser sobre a cena da cozinha. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo ou edite a transcrição contando o que está acontecendo na cozinha."
+                        : lang === "es"
+                          ? "Esta vez no generamos un resultado, porque la descripción parece no tratar de la escena de la cocina. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo o edita la transcripción contando lo que sucede en la cocina."
+                          : "This time we didn't generate a result, because the description doesn't seem to be about the kitchen scene. This says nothing about your memory. Whenever you like, record again or edit the transcript to tell what is happening in the kitchen."
+                      : c.nextSteps[result.band]}
+                  </p>
+                </section>
+
+                <div className="tabs screen-only" role="tablist" aria-label={r.clinicianTitle} onKeyDown={onTabKey}>
+                  {CLINICIAN_TABS.map((name) => (
+                    <button
+                      key={name}
+                      id={`tab-${name}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={tab === name}
+                      aria-controls={`panel-${name}`}
+                      tabIndex={tab === name ? 0 : -1}
+                      onClick={(e) => {
+                        setTab(name);
+                        e.currentTarget.scrollIntoView({ block: "nearest", inline: "center" });
+                      }}
+                    >
+                      {r.tabs[name]}
+                    </button>
+                  ))}
+                </div>
+
+                <div {...panel("scene")}>
+                  {result.icu && (
+                    <section className="result-section sheet icu-panel">
+                      <div className="icu-header">
+                        <h2>{c.icuTitle}</h2>
+                        <strong className="mono">
+                          {result.icu.icuCount} / {result.icu.icuTotal} ({Math.round(result.icu.icuCoverage * 100)}%) ·{" "}
+                          {fmt(result.icu.icuPerMinute, 1)} /min
+                        </strong>
                       </div>
-                      {result.icu.missed.length > 0 && (
+                      <div className="icu-groups">
                         <div>
-                          <span className="eyebrow">{c.icuMissed}</span>
+                          <span className="eyebrow">{c.icuMentioned}</span>
                           <div className="icu-chips">
-                            {result.icu.missed.map((item) => (
-                              <span key={item.id} className="icu-chip miss">
-                                {item.label[lang]}
+                            {result.icu.mentioned.map((item) => (
+                              <span key={item.id} className="icu-chip hit">
+                                ✓ {item.label[lang]}
                               </span>
                             ))}
                           </div>
                         </div>
-                      )}
-                    </div>
-                  </section>
-                )}
-              </div>
-
-              <div {...panel("model")}>
-                <section className="result-section sheet model-card-panel">
-                  <div className="icu-header">
-                    <h2>{c.modelCardTitle}</h2>
-                    <span className="meta-badge mono">
-                      {result.ml
-                        ? `ONNX: ${result.ml.score}/100 · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
-                        : lang === "pt"
-                          ? "Inconclusivo (ONNX não executado)"
-                          : lang === "es"
-                            ? "Inconcluso (ONNX no ejecutado)"
-                            : "Inconclusive (ONNX not run)"}
-                    </span>
-                  </div>
-                  {result.ml?.fallbackReason && (
-                    <p className="record-help" role="status">
-                      Engine note: {result.ml.fallbackReason} (exact linear parity ≤ 1.2×10⁻⁷).
-                    </p>
-                  )}
-                  <div className="acoustic-complement">
-                    <span>
-                      {lang === "pt"
-                        ? "Painel complementar · Biomarcadores Acústicos & Qualidade"
-                        : lang === "es"
-                          ? "Panel complementario · Biomarcadores Acústicos y Calidad"
-                          : "Complementary Panel · Acoustic Biomarkers & Quality"}
-                    </span>
-                    <strong className="mono">
-                      {lang === "pt" ? "Índice Acústico" : lang === "es" ? "Índice Acústico" : "Acoustic Index"}: {result.acousticScore}/100
-                      · {lang === "pt" ? "Pausas" : lang === "es" ? "Pausas" : "Pauses"}: {fmt(result.acoustic.pausesPerMin, 1)}/min · SNR:{" "}
-                      {fmt(result.quality.snrDb, 1)} dB · F0 CV: {fmt(result.acoustic.f0Cv, 2)}
-                    </strong>
-                  </div>
-                  <div className="model-metrics-grid">
-                    <div>
-                      <small>Dataset (EN)</small>
-                      <strong>DementiaBank Pitt (n={MODEL_CARD.samples})</strong>
-                    </div>
-                    <div>
-                      <small>5-fold CV AUC-ROC</small>
-                      <strong>
-                        {MODEL_CARD.auc.toFixed(4)} (95% CI {MODEL_CARD.aucCi95[0].toFixed(4)}–{MODEL_CARD.aucCi95[1].toFixed(4)})
-                      </strong>
-                    </div>
-                    <div>
-                      <small>Default @0.50 (Sens / Spec)</small>
-                      <strong>
-                        {(MODEL_CARD.sensitivity * 100).toFixed(1)}% / {(MODEL_CARD.specificity * 100).toFixed(1)}%
-                      </strong>
-                    </div>
-                    <div>
-                      <small>Primary Care High-Sens @{MODEL_CARD.highSensThreshold.toFixed(4)}</small>
-                      <strong>
-                        {(MODEL_CARD.highSensSensitivity * 100).toFixed(1)}% Sens / {(MODEL_CARD.highSensSpecificity * 100).toFixed(1)}%
-                        Spec
-                      </strong>
-                    </div>
-                    <div>
-                      <small>F1 / Brier / ICU ΔAUC</small>
-                      <strong>
-                        {MODEL_CARD.f1.toFixed(3)} / {MODEL_CARD.brier.toFixed(4)} / +{MODEL_CARD.icuAucGain.toFixed(4)}
-                      </strong>
-                    </div>
-                  </div>
-                  {result.ml && (
-                    <div className="ml-contrib-list">
-                      <span className="eyebrow">
-                        {lang === "pt"
-                          ? "Principais contribuições do modelo (log-odds)"
-                          : lang === "es"
-                            ? "Principales contribuciones del modelo (log-odds)"
-                            : "Top model feature contributions (log-odds)"}
-                      </span>
-                      <div className="icu-chips">
-                        {result.ml.contributions.slice(0, 6).map((item) => (
-                          <span key={item.name} className={`icu-chip ${item.contribution > 0 ? "contrib-up" : "hit"}`}>
-                            {item.name}: {item.contribution >= 0 ? "+" : ""}
-                            {item.contribution.toFixed(2)}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {lang !== "en" && (
-                    <p className="quality-warn-banner" role="note">
-                      {lang === "pt"
-                        ? "Aviso cross-lingual (PT-BR): o modelo ONNX foi avaliado por validação cruzada em transcrições clínicas em inglês (DementiaBank Pitt Corpus, n=497). O uso em português é uma adaptação experimental ainda sem validação clínica prospectiva."
-                        : "Aviso cross-lingual (ES): el modelo ONNX fue evaluado mediante validación cruzada en transcripciones clínicas en inglés (DementiaBank Pitt Corpus, n=497). El uso en español es una adaptación experimental aún sin validación clínica prospectiva."}
-                    </p>
-                  )}
-                  <p className="record-help">{MODEL_CARD.scope}</p>
-                </section>
-              </div>
-
-              <div {...panel("speech")}>
-                <section className="result-section">
-                  <h2>{c.insights}</h2>
-                  <div className="sheet insights-sheet">
-                    {result.insights.map((x) => (
-                      <article className="insight" key={x.family}>
-                        <h3>{fam(x.family, c)}</h3>
-                        <strong>{x.withinRange ? c.within : `${Math.round(x.share * 100)}%`}</strong>
-                        {!x.withinRange && (
-                          <div className="meter">
-                            <i style={{ width: `${Math.max(2, x.share * 100)}%` }} />
+                        {result.icu.missed.length > 0 && (
+                          <div>
+                            <span className="eyebrow">{c.icuMissed}</span>
+                            <div className="icu-chips">
+                              {result.icu.missed.map((item) => (
+                                <span key={item.id} className="icu-chip miss">
+                                  {item.label[lang]}
+                                </span>
+                              ))}
+                            </div>
                           </div>
                         )}
-                        <p>
-                          {x.withinRange
-                            ? lang === "pt"
-                              ? "As medidas desta categoria ficaram dentro das faixas de referência."
-                              : lang === "es"
-                                ? "Las medidas de esta categoría quedaron dentro de las referencias."
-                                : "Measures in this group fell within reference ranges."
-                            : lang === "pt"
-                              ? "Esta categoria teve maior contribuição para o índice desta gravação."
-                              : lang === "es"
-                                ? "Esta categoría contribuyó más al índice de esta grabación."
-                                : "This group contributed more to the index in this recording."}
-                        </p>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-
-                <section className="result-section sheet timeline-box">
-                  <h2>{c.timeline}</h2>
-                  <audio
-                    ref={audioRef}
-                    preload="none"
-                    onTimeUpdate={(e) => setPlayTime(e.currentTarget.currentTime)}
-                    onEnded={() => setPlaying(false)}
-                  />
-                  <div className="player">
-                    <button type="button" aria-label={playing ? c.pause : c.play} onClick={togglePlay}>
-                      <Icon name={playing ? "pause" : "play"} />
-                    </button>
-                    <span className="mono">
-                      {fmt(playTime, 1)} / {fmt(result.durationSec, 1)} s
-                    </span>
-                    <input
-                      aria-label={c.timeline}
-                      type="range"
-                      min="0"
-                      max={result.durationSec}
-                      step="0.05"
-                      value={Math.min(playTime, result.durationSec)}
-                      onChange={(e) => seek(+e.target.value)}
-                    />
-                  </div>
-                  <div className="timeline-scroll">
-                    <Timeline result={result} seek={seek} current={playTime} />
-                  </div>
-                  <p className="record-help">
-                    {lang === "pt"
-                      ? "Verde: fala. Linha âmbar: pausa acima de 0,5 s. Linha vermelha: pausa acima de 1 s."
-                      : lang === "es"
-                        ? "Verde: habla. Línea ámbar: pausa superior a 0,5 s. Línea roja: pausa superior a 1 s."
-                        : "Green: speech. Amber line: pause over 0.5 s. Red line: pause over 1 s."}
-                  </p>
-                  <details className="disclosure">
-                    <summary>
-                      {lang === "en" ? "View pauses as a list" : "Ver pausas como lista"}
-                      <Icon name="chevron" />
-                    </summary>
-                    <ul className="history-list">
-                      {result.pauses
-                        .filter((x) => x.durationMs > 500)
-                        .map((p, i) => (
-                          <li key={i}>
-                            <span>{fmt(p.startSec, 1)} s</span>
-                            <b>
-                              {c.paused} · {fmt(p.durationMs / 1000, 1)} s
-                            </b>
-                            <button type="button" className="button outline compact" onClick={() => seek(Math.max(0, p.startSec - 1))}>
-                              {c.play}
-                            </button>
-                          </li>
-                        ))}
-                    </ul>
-                  </details>
-
-                  {needsTranscript && (
-                    <div className="transcript-warning screen-hide">
-                      <strong>{gateMessage}</strong> <span>{editLabel}</span>
-                    </div>
-                  )}
-
-                  {!needsTranscript && transcriptEditor}
-
-                  {result.words.length > 0 && (
-                    <>
-                      <div className="icu-header">
-                        <h3>{c.transcript}</h3>
-                        {!editingTranscript && !needsTranscript && (
-                          <button type="button" className="button outline compact screen-only" onClick={openEditor}>
-                            {lang === "pt"
-                              ? "Editar transcrição e reavaliar"
-                              : lang === "es"
-                                ? "Editar transcripción y reevaluar"
-                                : "Edit transcript & re-score"}
-                          </button>
-                        )}
                       </div>
-                      <p className="transcript-text">
-                        {result.words.map((w) => (
-                          <button
-                            key={w.index}
-                            type="button"
-                            className={`word-btn ${w.filler ? "word-filler" : ""} ${w.repeat !== null ? "word-repeat" : ""}`}
-                            lang={lang}
-                            onClick={() => seek(w.startSec)}
-                          >
-                            {w.text}
-                          </button>
-                        ))}
-                      </p>
-                      <p className="record-help">
-                        {lang === "pt"
-                          ? "Roxo: hesitação. Sublinhado azul duplo: repetição. Clique ou pressione Enter em qualquer palavra para ouvir."
-                          : lang === "es"
-                            ? "Morado: vacilación. Subrayado azul doble: repetición. Haz clic o pulsa Enter en cualquier palabra para escuchar."
-                            : "Purple: hesitation. Double blue underline: repetition. Click or press Enter on any word to listen."}
-                      </p>
-                    </>
+                    </section>
                   )}
-                </section>
-              </div>
+                </div>
 
-              <div {...panel("measures")}>
-                <section className="result-section">
-                  <h2>{c.measures}</h2>
-                  <div className="sheet pad table-scroll">
-                    <table className="metric-table">
-                      <thead>
-                        <tr>
-                          <th>{lang === "pt" ? "Medida" : lang === "es" ? "Medida" : "Measure"}</th>
-                          <th>{lang === "pt" ? "Valor" : lang === "es" ? "Valor" : "Value"}</th>
-                          <th>{c.range}</th>
-                          <th>{lang === "pt" ? "Situação" : lang === "es" ? "Estado" : "Status"}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {result.measures.map((m) => {
-                          const statusLabel = !m.measured
-                            ? c.notMeasured
-                            : m.status === "below_range"
-                              ? c.below
-                              : m.status === "above_range"
-                                ? c.above
-                                : c.within;
-                          return (
-                            <tr key={m.key}>
-                              <td>{measureNames[m.key] ?? m.key}</td>
-                              <td>
-                                {m.measured ? `${fmt(m.value, m.unit === "%" || m.unit === "wpm" ? 0 : 2)} ${m.unit}` : c.notMeasured}
-                              </td>
-                              <td>
-                                <div className="metric-track">
-                                  <span
-                                    className="ref"
-                                    style={{
-                                      left: `${((m.referenceMin - m.axisMin) / (m.axisMax - m.axisMin)) * 100}%`,
-                                      width: `${((m.referenceMax - m.referenceMin) / (m.axisMax - m.axisMin)) * 100}%`,
-                                    }}
-                                  />
-                                  {m.measured && (
-                                    <i
-                                      className="value"
+                <div {...panel("model")}>
+                  <section className="result-section sheet model-card-panel">
+                    <div className="icu-header">
+                      <h2>{c.modelCardTitle}</h2>
+                      <span className="meta-badge mono">
+                        {result.ml
+                          ? `ONNX: ${result.ml.score}/100 · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
+                          : lang === "pt"
+                            ? "Inconclusivo (ONNX não executado)"
+                            : lang === "es"
+                              ? "Inconcluso (ONNX no ejecutado)"
+                              : "Inconclusive (ONNX not run)"}
+                      </span>
+                    </div>
+                    {result.ml?.fallbackReason && (
+                      <p className="record-help" role="status">
+                        Engine note: {result.ml.fallbackReason} (exact linear parity ≤ 1.2×10⁻⁷).
+                      </p>
+                    )}
+                    <div className="acoustic-complement">
+                      <span>
+                        {lang === "pt"
+                          ? "Painel complementar · Biomarcadores Acústicos & Qualidade"
+                          : lang === "es"
+                            ? "Panel complementario · Biomarcadores Acústicos y Calidad"
+                            : "Complementary Panel · Acoustic Biomarkers & Quality"}
+                      </span>
+                      <strong className="mono">
+                        {lang === "pt" ? "Índice Acústico" : lang === "es" ? "Índice Acústico" : "Acoustic Index"}: {result.acousticScore}
+                        /100 · {lang === "pt" ? "Pausas" : lang === "es" ? "Pausas" : "Pauses"}: {fmt(result.acoustic.pausesPerMin, 1)}/min
+                        · SNR: {fmt(result.quality.snrDb, 1)} dB · F0 CV: {fmt(result.acoustic.f0Cv, 2)}
+                      </strong>
+                    </div>
+                    <div className="model-metrics-grid">
+                      <div>
+                        <small>Dataset (EN)</small>
+                        <strong>DementiaBank Pitt (n={MODEL_CARD.samples})</strong>
+                      </div>
+                      <div>
+                        <small>5-fold CV AUC-ROC</small>
+                        <strong>
+                          {MODEL_CARD.auc.toFixed(4)} (95% CI {MODEL_CARD.aucCi95[0].toFixed(4)}–{MODEL_CARD.aucCi95[1].toFixed(4)})
+                        </strong>
+                      </div>
+                      <div>
+                        <small>Default @0.50 (Sens / Spec)</small>
+                        <strong>
+                          {(MODEL_CARD.sensitivity * 100).toFixed(1)}% / {(MODEL_CARD.specificity * 100).toFixed(1)}%
+                        </strong>
+                      </div>
+                      <div>
+                        <small>Primary Care High-Sens @{MODEL_CARD.highSensThreshold.toFixed(4)}</small>
+                        <strong>
+                          {(MODEL_CARD.highSensSensitivity * 100).toFixed(1)}% Sens / {(MODEL_CARD.highSensSpecificity * 100).toFixed(1)}%
+                          Spec
+                        </strong>
+                      </div>
+                      <div>
+                        <small>F1 / Brier / ICU ΔAUC</small>
+                        <strong>
+                          {MODEL_CARD.f1.toFixed(3)} / {MODEL_CARD.brier.toFixed(4)} / +{MODEL_CARD.icuAucGain.toFixed(4)}
+                        </strong>
+                      </div>
+                    </div>
+                    {result.ml && (
+                      <div className="ml-contrib-list">
+                        <span className="eyebrow">
+                          {lang === "pt"
+                            ? "Principais contribuições do modelo (log-odds)"
+                            : lang === "es"
+                              ? "Principales contribuciones del modelo (log-odds)"
+                              : "Top model feature contributions (log-odds)"}
+                        </span>
+                        <div className="icu-chips">
+                          {result.ml.contributions.slice(0, 6).map((item) => (
+                            <span key={item.name} className={`icu-chip ${item.contribution > 0 ? "contrib-up" : "hit"}`}>
+                              {item.name}: {item.contribution >= 0 ? "+" : ""}
+                              {item.contribution.toFixed(2)}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {lang !== "en" && (
+                      <p className="quality-warn-banner" role="note">
+                        {lang === "pt"
+                          ? "Aviso cross-lingual (PT-BR): o modelo ONNX foi avaliado por validação cruzada em transcrições clínicas em inglês (DementiaBank Pitt Corpus, n=497). O uso em português é uma adaptação experimental ainda sem validação clínica prospectiva."
+                          : "Aviso cross-lingual (ES): el modelo ONNX fue evaluado mediante validación cruzada en transcripciones clínicas en inglés (DementiaBank Pitt Corpus, n=497). El uso en español es una adaptación experimental aún sin validación clínica prospectiva."}
+                      </p>
+                    )}
+                    <p className="record-help">{MODEL_CARD.scope}</p>
+                  </section>
+                </div>
+
+                <div {...panel("speech")}>
+                  <section className="result-section">
+                    <h2>{c.insights}</h2>
+                    <div className="sheet insights-sheet">
+                      {result.insights.map((x) => (
+                        <article className="insight" key={x.family}>
+                          <h3>{fam(x.family, c)}</h3>
+                          <strong>{x.withinRange ? c.within : `${Math.round(x.share * 100)}%`}</strong>
+                          {!x.withinRange && (
+                            <div className="meter">
+                              <i style={{ width: `${Math.max(2, x.share * 100)}%` }} />
+                            </div>
+                          )}
+                          <p>
+                            {x.withinRange
+                              ? lang === "pt"
+                                ? "As medidas desta categoria ficaram dentro das faixas de referência."
+                                : lang === "es"
+                                  ? "Las medidas de esta categoría quedaron dentro de las referencias."
+                                  : "Measures in this group fell within reference ranges."
+                              : lang === "pt"
+                                ? "Esta categoria teve maior contribuição para o índice desta gravação."
+                                : lang === "es"
+                                  ? "Esta categoría contribuyó más al índice de esta grabación."
+                                  : "This group contributed more to the index in this recording."}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="result-section sheet timeline-box">
+                    <h2>{c.timeline}</h2>
+                    <audio
+                      ref={audioRef}
+                      preload="none"
+                      onTimeUpdate={(e) => setPlayTime(e.currentTarget.currentTime)}
+                      onEnded={() => setPlaying(false)}
+                    />
+                    <div className="player">
+                      <button type="button" aria-label={playing ? c.pause : c.play} onClick={togglePlay}>
+                        <Icon name={playing ? "pause" : "play"} />
+                      </button>
+                      <span className="mono">
+                        {fmt(playTime, 1)} / {fmt(result.durationSec, 1)} s
+                      </span>
+                      <input
+                        aria-label={c.timeline}
+                        type="range"
+                        min="0"
+                        max={result.durationSec}
+                        step="0.05"
+                        value={Math.min(playTime, result.durationSec)}
+                        onChange={(e) => seek(+e.target.value)}
+                      />
+                    </div>
+                    <div className="timeline-scroll">
+                      <Timeline result={result} seek={seek} current={playTime} />
+                    </div>
+                    <p className="record-help">
+                      {lang === "pt"
+                        ? "Verde: fala. Linha âmbar: pausa acima de 0,5 s. Linha vermelha: pausa acima de 1 s."
+                        : lang === "es"
+                          ? "Verde: habla. Línea ámbar: pausa superior a 0,5 s. Línea roja: pausa superior a 1 s."
+                          : "Green: speech. Amber line: pause over 0.5 s. Red line: pause over 1 s."}
+                    </p>
+                    <details className="disclosure">
+                      <summary>
+                        {lang === "en" ? "View pauses as a list" : "Ver pausas como lista"}
+                        <Icon name="chevron" />
+                      </summary>
+                      <ul className="history-list">
+                        {result.pauses
+                          .filter((x) => x.durationMs > 500)
+                          .map((p, i) => (
+                            <li key={i}>
+                              <span>{fmt(p.startSec, 1)} s</span>
+                              <b>
+                                {c.paused} · {fmt(p.durationMs / 1000, 1)} s
+                              </b>
+                              <button type="button" className="button outline compact" onClick={() => seek(Math.max(0, p.startSec - 1))}>
+                                {c.play}
+                              </button>
+                            </li>
+                          ))}
+                      </ul>
+                    </details>
+
+                    {needsTranscript && (
+                      <div className="transcript-warning screen-hide">
+                        <strong>{gateMessage}</strong> <span>{editLabel}</span>
+                      </div>
+                    )}
+
+                    {!needsTranscript && transcriptEditor}
+
+                    {result.words.length > 0 && (
+                      <>
+                        <div className="icu-header">
+                          <h3>{c.transcript}</h3>
+                          {!editingTranscript && !needsTranscript && (
+                            <button type="button" className="button outline compact screen-only" onClick={openEditor}>
+                              {lang === "pt"
+                                ? "Editar transcrição e reavaliar"
+                                : lang === "es"
+                                  ? "Editar transcripción y reevaluar"
+                                  : "Edit transcript & re-score"}
+                            </button>
+                          )}
+                        </div>
+                        <p className="transcript-text">
+                          {result.words.map((w) => (
+                            <button
+                              key={w.index}
+                              type="button"
+                              className={`word-btn ${w.filler ? "word-filler" : ""} ${w.repeat !== null ? "word-repeat" : ""}`}
+                              lang={lang}
+                              onClick={() => seek(w.startSec)}
+                            >
+                              {w.text}
+                            </button>
+                          ))}
+                        </p>
+                        <p className="record-help">
+                          {lang === "pt"
+                            ? "Roxo: hesitação. Sublinhado azul duplo: repetição. Clique ou pressione Enter em qualquer palavra para ouvir."
+                            : lang === "es"
+                              ? "Morado: vacilación. Subrayado azul doble: repetición. Haz clic o pulsa Enter en cualquier palabra para escuchar."
+                              : "Purple: hesitation. Double blue underline: repetition. Click or press Enter on any word to listen."}
+                        </p>
+                      </>
+                    )}
+                  </section>
+                </div>
+
+                <div {...panel("measures")}>
+                  <section className="result-section">
+                    <h2>{c.measures}</h2>
+                    <div className="sheet pad table-scroll">
+                      <table className="metric-table">
+                        <thead>
+                          <tr>
+                            <th>{lang === "pt" ? "Medida" : lang === "es" ? "Medida" : "Measure"}</th>
+                            <th>{lang === "pt" ? "Valor" : lang === "es" ? "Valor" : "Value"}</th>
+                            <th>{c.range}</th>
+                            <th>{lang === "pt" ? "Situação" : lang === "es" ? "Estado" : "Status"}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {result.measures.map((m) => {
+                            const statusLabel = !m.measured
+                              ? c.notMeasured
+                              : m.status === "below_range"
+                                ? c.below
+                                : m.status === "above_range"
+                                  ? c.above
+                                  : c.within;
+                            return (
+                              <tr key={m.key}>
+                                <td>{measureNames[m.key] ?? m.key}</td>
+                                <td>
+                                  {m.measured ? `${fmt(m.value, m.unit === "%" || m.unit === "wpm" ? 0 : 2)} ${m.unit}` : c.notMeasured}
+                                </td>
+                                <td>
+                                  <div className="metric-track">
+                                    <span
+                                      className="ref"
                                       style={{
-                                        left: `${Math.max(0, Math.min(100, ((m.value - m.axisMin) / (m.axisMax - m.axisMin)) * 100))}%`,
+                                        left: `${((m.referenceMin - m.axisMin) / (m.axisMax - m.axisMin)) * 100}%`,
+                                        width: `${((m.referenceMax - m.referenceMin) / (m.axisMax - m.axisMin)) * 100}%`,
                                       }}
                                     />
-                                  )}
-                                </div>
-                              </td>
-                              <td>{statusLabel}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              </div>
+                                    {m.measured && (
+                                      <i
+                                        className="value"
+                                        style={{
+                                          left: `${Math.max(0, Math.min(100, ((m.value - m.axisMin) / (m.axisMax - m.axisMin)) * 100))}%`,
+                                        }}
+                                      />
+                                    )}
+                                  </div>
+                                </td>
+                                <td>{statusLabel}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                </div>
 
-              <div {...panel("history")}>
-                <section className="result-section sheet pad screen-only">
-                  <HistoryPanel hideBaseline />
-                </section>
+                <div {...panel("history")}>
+                  <section className="result-section sheet pad screen-only">
+                    <HistoryPanel hideBaseline />
+                  </section>
+                </div>
               </div>
             </div>
           </section>
@@ -1807,69 +1854,32 @@ export default function ScreenView() {
   );
 }
 
-function Dial({ elapsed }: { elapsed: number }) {
-  const ticks = Array.from({ length: 90 }, (_, i) => {
-    const angle = ((-162 + (i * 324) / 89) * Math.PI) / 180;
-    const r1 = 58;
-    const r2 = (elapsed / 60) * 89 > i ? 70 + (i % 5 === 0 ? 7 : 0) : 64;
-    return (
-      <line
-        key={i}
-        x1={110 + Math.cos(angle) * r1}
-        y1={110 + Math.sin(angle) * r1}
-        x2={110 + Math.cos(angle) * r2}
-        y2={110 + Math.sin(angle) * r2}
-        stroke={(elapsed / 60) * 89 > i ? "#177B5C" : "#B9B19E"}
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    );
-  });
+function Stepper({ label, steps, at }: { label: string; steps: readonly string[]; at: number }) {
   return (
-    <svg className="dial" viewBox="0 0 220 220" aria-hidden="true">
-      {ticks}
-      <text x="110" y="116" textAnchor="middle" className="dial-text">
-        {String(Math.floor((60 - elapsed) / 60)).padStart(2, "0")}:{String((60 - elapsed) % 60).padStart(2, "0")}
-      </text>
-    </svg>
+    <ol className="stepper screen-only" aria-label={label}>
+      {steps.map((step, i) => (
+        <li key={step} data-done={i < at || undefined} aria-current={i === at ? "step" : undefined}>
+          <span className="step-dot" aria-hidden="true">
+            {i < at ? <Icon name="check" size={16} /> : i + 1}
+          </span>
+          {step}
+        </li>
+      ))}
+    </ol>
   );
 }
 
-function Gauge({ score, band, lang }: { score: number; band: string; lang: Language }) {
-  const isInc = band === "inconclusive";
-  const angle = Math.PI * (1 + score / 100);
-  const x = 220 + 172 * Math.cos(angle);
-  const y = 212 + 172 * Math.sin(angle);
-  // Track segments follow the published band limits (37.39 and 65).
-  const at = (value: number) => {
-    const a = Math.PI * (1 + value / 100);
-    return `${(220 + 172 * Math.cos(a)).toFixed(1)} ${(212 + 172 * Math.sin(a)).toFixed(1)}`;
-  };
-  const low = MODEL_CARD.highSensThreshold * 100;
-  const color = isInc ? "#6B7280" : band === "low" ? "#177B5C" : band === "moderate" ? "#BF7D12" : "#97241C";
+function Countdown({ elapsed }: { elapsed: number }) {
+  const left = 60 - elapsed;
   return (
-    <svg className="gauge" viewBox="0 0 440 262" role="img" aria-label={isInc ? "Inconclusive" : `${score} / 100`}>
-      <path d={`M${at(0)} A172 172 0 0 1 ${at(low - 0.8)}`} fill="none" stroke="#A9CCBB" strokeWidth="18" />
-      <path d={`M${at(low + 0.8)} A172 172 0 0 1 ${at(64.2)}`} fill="none" stroke="#EBCB92" strokeWidth="18" />
-      <path d={`M${at(65.8)} A172 172 0 0 1 ${at(100)}`} fill="none" stroke="#DDB0A8" strokeWidth="18" />
-      {!isInc && <circle cx={x} cy={y} r="14" fill={color} stroke="#F6F3EC" strokeWidth="4" />}
-      <text className="gauge-number" x="220" y="196" textAnchor="middle">
-        {isInc ? "—" : score}
-      </text>
-      <text x="220" y="232" textAnchor="middle" fontSize="21" fill="#39423E">
-        {isInc
-          ? lang === "pt"
-            ? "resultado inconclusivo"
-            : lang === "es"
-              ? "resultado inconcluso"
-              : "inconclusive result"
-          : lang === "pt"
-            ? "índice de 0 a 100"
-            : lang === "es"
-              ? "índice de 0 a 100"
-              : "index from 0 to 100"}
-      </text>
-    </svg>
+    <div className="countdown" aria-hidden="true">
+      <span>
+        {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+      </span>
+      <div className="countdown-bar">
+        <i style={{ width: `${(elapsed / 60) * 100}%` }} />
+      </div>
+    </div>
   );
 }
 
@@ -1923,12 +1933,12 @@ function Timeline({ result, seek, current }: { result: AnalysisResult; seek: (x:
         ))}
       <polygon points={`${upper} ${lower}`} className="thread-area" />
       <polyline points={pts.map(([x, y]) => `${x},${y}`).join(" ")} className="thread-inner" />
-      <line x1={(current / duration) * W} x2={(current / duration) * W} y1="16" y2="132" stroke="#141A18" strokeWidth="2" />
+      <line x1={(current / duration) * W} x2={(current / duration) * W} y1="16" y2="132" stroke="#0B1033" strokeWidth="2" />
       {Array.from({ length: Math.min(13, Math.ceil(duration / 5) + 1) }, (_, i) => {
         const sec = i * 5;
         if (sec > duration) return null;
         return (
-          <text key={sec} x={(sec / duration) * W} y="158" fontSize="13" fill="#39423E" fontFamily="var(--font-jetbrains)">
+          <text key={sec} x={(sec / duration) * W} y="158" fontSize="13" fill="#4A5170">
             {sec}s
           </text>
         );
@@ -1950,47 +1960,35 @@ function LiveVisualizer({ stream }: { stream: MediaStream | null }) {
       const source = context.createMediaStreamSource(stream);
       const analyser = context.createAnalyser();
       analyser.fftSize = 2048;
-      analyser.smoothingTimeConstant = 0;
-      analyser.minDecibels = -90;
-      analyser.maxDecibels = -25;
       source.connect(analyser);
-      const freq = new Uint8Array(analyser.frequencyBinCount);
       const wave = new Float32Array(analyser.fftSize);
       const g = canvas.getContext("2d");
       if (!g) return;
-      const draw = () => {
+      const bars = 48;
+      const levels: number[] = Array(bars).fill(0);
+      let peak = 0;
+      let last = 0;
+      // Newest sound enters on the right. Silence is drawn as a dot, like the pause in the logo.
+      const draw = (now = 0) => {
         frame = requestAnimationFrame(draw);
-        analyser.getByteFrequencyData(freq);
         analyser.getFloatTimeDomainData(wave);
+        peak = Math.max(peak, Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length));
+        if (now - last < 70) return;
+        last = now;
+        levels.push(Math.min(1, peak * 6));
+        levels.shift();
+        peak = 0;
         const w = canvas.width;
         const h = canvas.height;
+        const step = w / bars;
         g.clearRect(0, 0, w, h);
-        const bars = 28;
-        for (let i = 0; i < bars; i++) {
-          const bin = Math.min(
-            freq.length - 1,
-            Math.floor(2 * Math.pow(80 * 50 ** (i / (bars - 1)), Math.log2(8000 / 80) / Math.log2(context!.sampleRate / 2))),
-          );
-          const height = Math.max(2, (freq[bin] / 255) * h * 0.7);
-          g.fillStyle = "rgba(23,123,92,.22)";
+        levels.forEach((level, i) => {
+          const height = Math.max(8, level * h);
+          g.fillStyle = level < 0.06 ? "#A9B4F5" : "#2A3FE0";
           g.beginPath();
-          g.roundRect(i * (w / bars) + 2, h - height, w / bars - 5, height, 4);
+          g.roundRect(i * step + step / 2 - 4, (h - height) / 2, 8, height, 4);
           g.fill();
-        }
-        g.beginPath();
-        g.strokeStyle = "#1B4D3E";
-        g.lineWidth = 2;
-        wave.forEach((v, i) => {
-          const x = (i / (wave.length - 1)) * w;
-          const y = h * 0.52 - v * h * 0.28;
-          if (i) g.lineTo(x, y);
-          else g.moveTo(x, y);
         });
-        g.stroke();
-        g.fillStyle = "#C86432";
-        g.beginPath();
-        g.arc(w - 13, h * 0.52, 4, 0, Math.PI * 2);
-        g.fill();
       };
       draw();
       return () => {
@@ -2005,5 +2003,5 @@ function LiveVisualizer({ stream }: { stream: MediaStream | null }) {
       };
     }
   }, [stream]);
-  return <canvas ref={ref} className="visualizer" width={432} height={90} aria-hidden="true" />;
+  return <canvas ref={ref} className="visualizer" width={864} height={192} aria-hidden="true" />;
 }

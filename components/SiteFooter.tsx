@@ -13,21 +13,29 @@ export default function SiteFooter() {
   const c = CHROME[lang];
   return (
     <footer className="site-footer">
-      <div className="container footer-row">
+      <div className="container footer-grid">
         <div className="footer-about">
-          <div className="footer-brand">
-            <Link className="brand" href="/" aria-label="VoxScreen">
-              <BrandMark />
-              <span>VoxScreen</span>
-            </Link>
-            <span className="proto-badge">{c.badge}</span>
-          </div>
+          <Link className="brand" href="/" aria-label="VoxScreen">
+            <BrandMark />
+            <span>VoxScreen</span>
+          </Link>
           <p>{c.disclaimer}</p>
+          <span className="proto-badge">{c.badge}</span>
         </div>
-        <div className="footer-links">
+        <nav className="footer-col" aria-label={c.product}>
+          <h2>{c.product}</h2>
+          <Link href="/screen">{c.start}</Link>
+          <Link href="/#how">{c.how}</Link>
           <Link href="/history">{c.history}</Link>
+        </nav>
+        <nav className="footer-col" aria-label={c.resources}>
+          <h2>{c.resources}</h2>
+          <Link href="/#evidence">{c.evidence}</Link>
           <a href={`${REPO}/blob/main/ml/MODEL_CARD.md`}>{c.modelCard}</a>
           <a href={REPO}>{c.source}</a>
+        </nav>
+        <div className="footer-col">
+          <h2>{c.settings}</h2>
           <button type="button" onClick={() => setMotion(!moving)}>
             {moving ? c.pauseMotion : c.resumeMotion}
           </button>

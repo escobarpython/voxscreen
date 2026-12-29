@@ -18,6 +18,10 @@ export const CHROME = {
     modelCard: "Ficha do modelo",
     pauseMotion: "Pausar movimento",
     resumeMotion: "Retomar movimento",
+    faq: "Perguntas",
+    product: "Produto",
+    resources: "Recursos",
+    settings: "Preferências",
   },
   en: {
     badge: "Research prototype",
@@ -35,6 +39,10 @@ export const CHROME = {
     modelCard: "Model card",
     pauseMotion: "Pause motion",
     resumeMotion: "Resume motion",
+    faq: "FAQ",
+    product: "Product",
+    resources: "Resources",
+    settings: "Preferences",
   },
   es: {
     badge: "Prototipo de investigación",
@@ -51,6 +59,10 @@ export const CHROME = {
     modelCard: "Ficha del modelo",
     pauseMotion: "Pausar movimiento",
     resumeMotion: "Reanudar movimiento",
+    faq: "Preguntas",
+    product: "Producto",
+    resources: "Recursos",
+    settings: "Preferencias",
   },
 } as const satisfies Record<Language, unknown>;
 
@@ -69,24 +81,30 @@ export const HISTORY_PAGE = {
   },
 } as const satisfies Record<Language, unknown>;
 
+/** What the app returns for sample 1 in each language, shown in the landing page example. */
+export const EXAMPLE_SCORE: Record<Language, number> = { pt: 10, en: 4, es: 17 };
+
 export const HOME = {
   pt: {
-    title: "Um minuto de conversa, com calma, sobre uma cena de cozinha.",
-    body: "Olhe a cena e conte, do seu jeito, o que está acontecendo. O VoxScreen observa como foi a sua fala e mostra um índice de apoio à triagem cognitiva.",
-    start: "Começar com calma",
+    title: "Um minuto de fala. Um sinal claro para cuidar da memória.",
+    body: "Olhe uma cena de cozinha e conte, do seu jeito, o que está acontecendo. O VoxScreen observa como foi a sua fala e mostra um índice de apoio à triagem cognitiva.",
+    start: "Começar triagem",
     demo: "Ver um resultado de exemplo",
     note: "Não existe resposta certa ou errada. Não é um diagnóstico.",
-    caption: "Na cozinha, uma criança tenta alcançar o pote de biscoitos…",
     scene: "Ilustração de uma cozinha movimentada, usada na triagem",
-    values: [
-      ["Simples para quem fala", "Uma cena, uma gravação de até um minuto e instruções em voz alta. Sem cadastro."],
-      ["Privado por padrão", "O índice é calculado no seu navegador. O áudio só vai para a transcrição na nuvem se você concordar."],
-      ["Claro para quem cuida", "Um resultado em linguagem simples, com os detalhes clínicos e um relatório em PDF para levar à consulta."],
-    ],
+    mock: {
+      label: "Exemplo do VoxScreen em uso: a cena da cozinha ao lado de um resultado de exemplo",
+      steps: ["Instruções", "Gravação", "Resultado"],
+      heard: "O que ouvimos",
+      quote: "Na cozinha, um menino subiu num banquinho para pegar biscoitos no armário…",
+      result: "Resultado de exemplo",
+      synthetic: "Amostra sintética",
+    },
     howTitle: "Três passos, um minuto",
+    howBody: "Sem cadastro, sem instalar nada. Só uma conversa sobre uma imagem.",
     steps: [
-      ["Observe a cena", "Olhe a cozinha com calma, no seu tempo."],
-      ["Conte o que vê", "Fale por até 60 segundos. Você pode parar quando quiser."],
+      ["Observe a cena", "Olhe a cozinha com calma, no seu tempo. As instruções também podem ser ouvidas em voz alta."],
+      ["Conte o que vê", "Fale por até 60 segundos, com suas palavras. Você pode parar quando quiser."],
       ["Veja o resultado", "Entenda o que apareceu na sua fala e quais são os próximos passos."],
     ],
     evidenceTitle: "Avaliado com transcrições clínicas reais",
@@ -94,14 +112,24 @@ export const HOME = {
       "de AUC em validação cruzada de 5 partes",
       "de sensibilidade no limiar para atenção primária",
       "transcrições clínicas do DementiaBank Pitt Corpus",
+      "do cálculo do índice acontece no seu navegador",
     ],
-    browserStat: "No navegador",
-    browserBody: "O modelo roda no próprio dispositivo",
     evidenceNote:
       "Validação interna em transcrições em inglês. No limiar para atenção primária, a especificidade é de 65,1%. O uso em português e espanhol é experimental, ainda sem validação clínica prospectiva.",
     evidenceLink: "Ler a ficha do modelo",
-    moreTitle: "Para cuidadores e profissionais",
-    moreBody: "Os detalhes, para quando você precisar deles.",
+    builtTitle: "Feito para quem cuida, em casa e na clínica",
+    built: [
+      [
+        "Atenção primária",
+        "Um primeiro passo rápido, com faixas ligadas ao limiar de alta sensibilidade. Ajuda a decidir quem se beneficia de uma avaliação mais completa.",
+      ],
+      ["Cuidadores e famílias", "Linguagem simples, texto grande e instruções em voz alta. Acompanhe cada pessoa ao longo do tempo, só neste dispositivo."],
+      ["Profissionais de saúde", "Linha do tempo, transcrição, medidas e contribuições do modelo, com um relatório em PDF para a consulta."],
+    ],
+    bandsLabel: "Faixas do índice",
+    bands: ["Baixa", "Moderada", "Elevada"],
+    clinicalItems: ["Linha do tempo", "Transcrição anotada", "Medidas e referências", "Relatório em PDF"],
+    careItems: ["Texto grande", "Instruções em voz alta", "Histórico local"],
     measuresTitle: "O que é observado na fala",
     markers: [
       ["Pausas", "O espaço entre trechos de fala e a duração de cada um."],
@@ -110,33 +138,58 @@ export const HOME = {
       ["Hesitações", "Sons de preenchimento e palavras repetidas, destacados na transcrição."],
     ],
     markersNote: "As medidas descrevem uma gravação e não determinam uma condição de saúde.",
-    samplesTitle: "Comparar duas amostras",
+    samplesTitle: "Compare duas amostras",
     samplesBody: "Dois exemplos sintéticos, que passam pela mesma análise de áudio, ICUs e modelo ONNX.",
     samples: [
       ["Fala contínua", "Fluxo contínuo e poucas pausas longas.", "Abrir amostra 1"],
       ["Pausas e hesitações", "Mais pausas, hesitações e repetições.", "Abrir amostra 2"],
     ],
-    aboutTitle: "O que é e o que não é",
+    faqTitle: "Perguntas frequentes",
+    faqBody: "O essencial antes de começar.",
+    faq: [
+      [
+        "O VoxScreen dá um diagnóstico?",
+        "Não. É uma triagem vocal indicativa: aponta se vale a pena conversar com um profissional de saúde. Não constitui diagnóstico médico nem substitui avaliação clínica.",
+      ],
+      [
+        "Para onde vai a minha gravação?",
+        "O índice é calculado no seu navegador. O áudio só vai para a transcrição na nuvem (Groq) se você concordar, e o VoxScreen não armazena gravações em servidor. O histórico fica salvo apenas neste dispositivo.",
+      ],
+      [
+        "E se o resultado ficar elevado?",
+        "Não se assuste: cansaço, barulho e muitos outros motivos podem mudar a fala. Não se baseie em uma única gravação. Salve o relatório em PDF e converse com a UBS, um geriatra ou um neurologista.",
+      ],
+      [
+        "Funciona em português?",
+        "Você pode usar em português, inglês e espanhol. O modelo foi avaliado em transcrições em inglês, então o uso em português e espanhol é experimental, ainda sem validação clínica prospectiva.",
+      ],
+    ],
+    aboutTitle: "O que é e o que não é?",
     aboutBody:
       "VoxScreen é uma ferramenta de pesquisa para triagem vocal indicativa e acompanhamento longitudinal. O modelo ONNX foi treinado em 497 transcrições clínicas em inglês do DementiaBank Pitt Corpus (AUC 0,8498 em 5-fold CV), acompanhado de painel complementar de biomarcadores acústicos. Inspirado em Dopke et al., PUCRS (ERAMIA-RS 2025). Não substitui avaliação clínica nem fornece diagnóstico.",
+    closingTitle: "Quando quiser, é só começar.",
+    closingBody: "Leva cerca de um minuto. Vá no seu tempo.",
   },
   en: {
-    title: "A calm, one-minute conversation about a kitchen scene.",
-    body: "Look at the scene and tell, in your own words, what is happening. VoxScreen listens to how you describe it and shows an index that supports cognitive screening.",
-    start: "Start when you are ready",
+    title: "One minute of speech. A clearer signal for memory care.",
+    body: "Look at a kitchen scene and tell, in your own words, what is happening. VoxScreen listens to how you describe it and shows an index that supports cognitive screening.",
+    start: "Start screening",
     demo: "See an example result",
     note: "There is no right or wrong answer. This is not a diagnosis.",
-    caption: "In the kitchen, a child reaches for the cookie jar…",
     scene: "Illustration of a busy kitchen, used in the screening",
-    values: [
-      ["Simple for the person speaking", "One scene, one recording of up to a minute, and spoken instructions. No account needed."],
-      ["Private by default", "The index is calculated in your browser. Audio goes to cloud transcription only if you agree."],
-      ["Clear for caregivers and clinicians", "A result in plain language, with the clinical detail and a PDF report to take to an appointment."],
-    ],
+    mock: {
+      label: "Example of VoxScreen in use: the kitchen scene next to an example result",
+      steps: ["Instructions", "Record", "Result"],
+      heard: "What we heard",
+      quote: "In the kitchen, a boy has climbed onto a stool to get cookies from the cupboard…",
+      result: "Example result",
+      synthetic: "Synthetic sample",
+    },
     howTitle: "Three steps, one minute",
+    howBody: "No account and nothing to install. Just a conversation about a picture.",
     steps: [
-      ["Look at the scene", "Take in the kitchen calmly, in your own time."],
-      ["Say what you see", "Speak for up to 60 seconds. You can stop whenever you like."],
+      ["Look at the scene", "Take in the kitchen calmly, in your own time. You can also hear the instructions read aloud."],
+      ["Say what you see", "Speak for up to 60 seconds, in your own words. You can stop whenever you like."],
       ["See your result", "Understand what stood out in your speech and what to do next."],
     ],
     evidenceTitle: "Evaluated on real clinical transcripts",
@@ -144,14 +197,24 @@ export const HOME = {
       "AUC in 5-fold cross-validation",
       "sensitivity at the primary-care threshold",
       "clinical transcripts from the DementiaBank Pitt Corpus",
+      "of the index calculation runs in your browser",
     ],
-    browserStat: "In the browser",
-    browserBody: "The model runs on your own device",
     evidenceNote:
       "Internal validation on English transcripts. Specificity at the primary-care threshold is 65.1%. Use in Portuguese and Spanish is experimental and not yet clinically validated.",
     evidenceLink: "Read the model card",
-    moreTitle: "For caregivers and clinicians",
-    moreBody: "The detail, for when you need it.",
+    builtTitle: "Built for the people who care, at home and in the clinic",
+    built: [
+      [
+        "Primary care",
+        "A quick first step, with bands tied to the high-sensitivity threshold. It helps you decide who would benefit from a fuller assessment.",
+      ],
+      ["Caregivers and families", "Plain language, large text and spoken instructions. Follow each person over time, on this device only."],
+      ["Clinicians", "Timeline, transcript, measures and model contributions, with a PDF report to take to the appointment."],
+    ],
+    bandsLabel: "Index bands",
+    bands: ["Low", "Moderate", "Elevated"],
+    clinicalItems: ["Speech timeline", "Annotated transcript", "Measures and ranges", "PDF report"],
+    careItems: ["Large text", "Spoken instructions", "On-device history"],
     measuresTitle: "What we look at in speech",
     markers: [
       ["Pauses", "The space between stretches of speech, and how long each one lasts."],
@@ -166,30 +229,52 @@ export const HOME = {
       ["Continuous speech", "A steady flow with few long pauses.", "Open sample 1"],
       ["Pauses and hesitations", "More pauses, hesitations and repetitions.", "Open sample 2"],
     ],
-    aboutTitle: "What it is and what it is not",
-    aboutBody:
-      "VoxScreen is a research tool for indicative vocal screening and longitudinal monitoring. Its ONNX classifier was trained on 497 English clinical transcripts from the DementiaBank Pitt Corpus (5-fold CV AUC 0.8498), paired with a complementary acoustic biomarkers and quality panel. Inspired by Dopke et al., PUCRS (ERAMIA-RS 2025). It does not replace clinical evaluation and is not a diagnosis.",
-  },
-  es: {
-    title: "Un minuto de conversación, con calma, sobre una escena de cocina.",
-    body: "Mira la escena y cuenta, a tu manera, lo que sucede. VoxScreen observa cómo fue tu habla y muestra un índice de apoyo al cribado cognitivo.",
-    start: "Comenzar con calma",
-    demo: "Ver un resultado de ejemplo",
-    note: "No hay respuestas correctas ni incorrectas. No es un diagnóstico.",
-    caption: "En la cocina, un niño intenta alcanzar el tarro de galletas…",
-    scene: "Ilustración de una cocina ajetreada, usada en el cribado",
-    values: [
-      ["Sencillo para quien habla", "Una escena, una grabación de hasta un minuto e instrucciones en voz alta. Sin registro."],
-      ["Privado por defecto", "El índice se calcula en tu navegador. El audio solo va a la transcripción en la nube si aceptas."],
+    faqTitle: "Frequently asked questions",
+    faqBody: "The essentials before you start.",
+    faq: [
       [
-        "Claro para quien cuida",
-        "Un resultado en lenguaje sencillo, con los detalles clínicos y un informe en PDF para llevar a la consulta.",
+        "Does VoxScreen give a diagnosis?",
+        "No. It is an indicative vocal screening: it suggests whether it is worth talking to a health professional. It is not a medical diagnosis and does not replace clinical evaluation.",
+      ],
+      [
+        "Where does my recording go?",
+        "The index is calculated in your browser. Audio goes to cloud transcription (Groq) only if you agree, and VoxScreen does not store recordings on any server. Your history is saved on this device only.",
+      ],
+      [
+        "What if the result is elevated?",
+        "Try not to worry: tiredness, noise and many other things can change how we speak. Never rely on a single recording alone. Save the PDF report and talk to primary care, geriatrics or neurology.",
+      ],
+      [
+        "Which languages does it work in?",
+        "You can use it in English, Portuguese and Spanish. The model was evaluated on English transcripts, so use in Portuguese and Spanish is experimental and not yet clinically validated.",
       ],
     ],
+    aboutTitle: "What is it, and what is it not?",
+    aboutBody:
+      "VoxScreen is a research tool for indicative vocal screening and longitudinal monitoring. Its ONNX classifier was trained on 497 English clinical transcripts from the DementiaBank Pitt Corpus (5-fold CV AUC 0.8498), paired with a complementary acoustic biomarkers and quality panel. Inspired by Dopke et al., PUCRS (ERAMIA-RS 2025). It does not replace clinical evaluation and is not a diagnosis.",
+    closingTitle: "Start whenever you are ready.",
+    closingBody: "It takes about a minute. Go at your own pace.",
+  },
+  es: {
+    title: "Un minuto de habla. Una señal clara para cuidar la memoria.",
+    body: "Mira una escena de cocina y cuenta, a tu manera, lo que sucede. VoxScreen observa cómo fue tu habla y muestra un índice de apoyo al cribado cognitivo.",
+    start: "Comenzar cribado",
+    demo: "Ver un resultado de ejemplo",
+    note: "No hay respuestas correctas ni incorrectas. No es un diagnóstico.",
+    scene: "Ilustración de una cocina ajetreada, usada en el cribado",
+    mock: {
+      label: "Ejemplo de VoxScreen en uso: la escena de la cocina junto a un resultado de ejemplo",
+      steps: ["Instrucciones", "Grabación", "Resultado"],
+      heard: "Lo que escuchamos",
+      quote: "En la cocina, un niño se subió a un taburete para sacar galletas del armario…",
+      result: "Resultado de ejemplo",
+      synthetic: "Muestra sintética",
+    },
     howTitle: "Tres pasos, un minuto",
+    howBody: "Sin registro y sin instalar nada. Solo una conversación sobre una imagen.",
     steps: [
-      ["Observa la escena", "Mira la cocina con calma, a tu ritmo."],
-      ["Cuenta lo que ves", "Habla hasta 60 segundos. Puedes parar cuando quieras."],
+      ["Observa la escena", "Mira la cocina con calma, a tu ritmo. También puedes escuchar las instrucciones en voz alta."],
+      ["Cuenta lo que ves", "Habla hasta 60 segundos, con tus palabras. Puedes parar cuando quieras."],
       ["Mira tu resultado", "Entiende qué se notó en tu habla y cuáles son los próximos pasos."],
     ],
     evidenceTitle: "Evaluado con transcripciones clínicas reales",
@@ -197,14 +282,24 @@ export const HOME = {
       "de AUC en validación cruzada de 5 partes",
       "de sensibilidad en el umbral de atención primaria",
       "transcripciones clínicas del DementiaBank Pitt Corpus",
+      "del cálculo del índice ocurre en tu navegador",
     ],
-    browserStat: "En el navegador",
-    browserBody: "El modelo se ejecuta en tu propio dispositivo",
     evidenceNote:
       "Validación interna con transcripciones en inglés. En el umbral de atención primaria, la especificidad es del 65,1%. El uso en español y portugués es experimental, aún sin validación clínica prospectiva.",
     evidenceLink: "Leer la ficha del modelo",
-    moreTitle: "Para cuidadores y profesionales",
-    moreBody: "Los detalles, para cuando los necesites.",
+    builtTitle: "Hecho para quienes cuidan, en casa y en la clínica",
+    built: [
+      [
+        "Atención primaria",
+        "Un primer paso rápido, con rangos ligados al umbral de alta sensibilidad. Ayuda a decidir quién se beneficia de una evaluación más completa.",
+      ],
+      ["Cuidadores y familias", "Lenguaje sencillo, texto grande e instrucciones en voz alta. Sigue a cada persona a lo largo del tiempo, solo en este dispositivo."],
+      ["Profesionales de salud", "Línea de tiempo, transcripción, medidas y contribuciones del modelo, con un informe en PDF para la consulta."],
+    ],
+    bandsLabel: "Rangos del índice",
+    bands: ["Baja", "Moderada", "Elevada"],
+    clinicalItems: ["Línea de tiempo", "Transcripción anotada", "Medidas y referencias", "Informe en PDF"],
+    careItems: ["Texto grande", "Instrucciones en voz alta", "Historial local"],
     measuresTitle: "Qué se observa en el habla",
     markers: [
       ["Pausas", "El espacio entre tramos de habla y cuánto dura cada uno."],
@@ -213,15 +308,65 @@ export const HOME = {
       ["Vacilaciones", "Muletillas y palabras repetidas, destacadas en la transcripción."],
     ],
     markersNote: "Estas medidas describen una grabación y no determinan una condición de salud.",
-    samplesTitle: "Comparar dos muestras",
+    samplesTitle: "Compara dos muestras",
     samplesBody: "Dos ejemplos sintéticos que pasan por el mismo análisis de audio, ICUs y modelo ONNX.",
     samples: [
       ["Habla fluida", "Un flujo continuo con pocas pausas largas.", "Abrir muestra 1"],
       ["Pausas y vacilaciones", "Más pausas, vacilaciones y repeticiones.", "Abrir muestra 2"],
     ],
-    aboutTitle: "Qué es y qué no es",
+    faqTitle: "Preguntas frecuentes",
+    faqBody: "Lo esencial antes de empezar.",
+    faq: [
+      [
+        "¿VoxScreen da un diagnóstico?",
+        "No. Es un cribado vocal indicativo: sugiere si vale la pena hablar con un profesional de salud. No es un diagnóstico médico ni sustituye una evaluación clínica.",
+      ],
+      [
+        "¿A dónde va mi grabación?",
+        "El índice se calcula en tu navegador. El audio solo va a la transcripción en la nube (Groq) si aceptas, y VoxScreen no guarda grabaciones en servidores. El historial se guarda solo en este dispositivo.",
+      ],
+      [
+        "¿Y si el resultado sale elevado?",
+        "No te asustes: el cansancio, el ruido y muchos otros motivos pueden cambiar el habla. Nunca te bases en una sola grabación. Guarda el informe en PDF y habla con atención primaria, geriatría o neurología.",
+      ],
+      [
+        "¿Funciona en español?",
+        "Puedes usarlo en español, portugués e inglés. El modelo se evaluó con transcripciones en inglés, así que el uso en español y portugués es experimental, aún sin validación clínica prospectiva.",
+      ],
+    ],
+    aboutTitle: "¿Qué es y qué no es?",
     aboutBody:
       "VoxScreen es una herramienta de investigación para cribado vocal indicativo y seguimiento longitudinal. Su modelo ONNX fue evaluado por validación cruzada en 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus (AUC 0,8498 en 5-fold CV). El uso en español y portugués es una adaptación cross-lingual experimental aún sin validación clínica prospectiva. Inspirado en Dopke et al., PUCRS (ERAMIA-RS 2025). No sustituye una evaluación profesional ni constituye un diagnóstico.",
+    closingTitle: "Cuando quieras, empezamos.",
+    closingBody: "Toma cerca de un minuto. Ve a tu ritmo.",
+  },
+} as const satisfies Record<Language, unknown>;
+
+/** Labels for the screening app: progress steps and the plain-language summary tiles. */
+export const FLOW = {
+  pt: {
+    progress: "Etapas da triagem",
+    steps: ["Instruções", "Gravação", "Resultado"],
+    upTo: "Até 60 segundos",
+    glance: "Resumo desta gravação",
+    tiles: { scene: "Elementos da cena citados", pauses: "Pausas por minuto", pace: "Palavras por minuto", speech: "Tempo de fala" },
+    of: "de",
+  },
+  en: {
+    progress: "Screening steps",
+    steps: ["Instructions", "Record", "Result"],
+    upTo: "Up to 60 seconds",
+    glance: "This recording at a glance",
+    tiles: { scene: "Scene details mentioned", pauses: "Pauses per minute", pace: "Words per minute", speech: "Speech time" },
+    of: "of",
+  },
+  es: {
+    progress: "Etapas del cribado",
+    steps: ["Instrucciones", "Grabación", "Resultado"],
+    upTo: "Hasta 60 segundos",
+    glance: "Resumen de esta grabación",
+    tiles: { scene: "Elementos de la escena citados", pauses: "Pausas por minuto", pace: "Palabras por minuto", speech: "Tiempo de habla" },
+    of: "de",
   },
 } as const satisfies Record<Language, unknown>;
 
