@@ -73,17 +73,32 @@ const sampleText = (lang: Language, k: 1 | 2) =>
 
 const COPY = {
   pt: {
-    title: "Conte o que você vê acontecendo na cozinha",
+    title: "Vamos conversar sobre esta cozinha",
     scene: "Ilustração de cozinha para descrever em voz alta",
     enlarge: "Ampliar imagem",
     close: "Fechar imagem",
-    record: "Gravar por até 1 minuto",
+    record: "Começar a gravar (até 1 minuto)",
     stop: "Parar gravação",
-    hint: "Fale naturalmente por pelo menos 15 segundos. Você pode parar quando terminar.",
-    listen: "Ouvir instruções",
+    hint: "Fale do seu jeito, com calma, por pelo menos 15 segundos. Não há pressa: pare quando terminar.",
+    listen: "Ouvir as instruções",
     stopListen: "Parar áudio",
     spokenInstructions:
-      "Observe a cena da cozinha com calma. Quando estiver pronto, toque em gravar e conte em voz alta tudo o que está acontecendo na imagem, por até um minuto. Não existe resposta certa ou errada.",
+      "Olá! Que bom ter você aqui. Olhe a cena da cozinha com calma, no seu tempo. Quando quiser, toque em gravar e conte, com suas palavras, tudo o que está acontecendo na imagem. Você tem até um minuto e pode parar quando terminar. Não existe resposta certa ou errada. Fique à vontade.",
+    replay: "Ouvir de novo",
+    listenError: "Não conseguimos tocar o áudio agora. Você pode ler as instruções abaixo.",
+    instructionsText:
+      "Olá! Que bom ter você aqui. Olhe a cena da cozinha com calma, no seu tempo. Quando quiser, toque em gravar e conte, com suas palavras, tudo o que está acontecendo na imagem. Você tem até um minuto e pode parar quando terminar. Não existe resposta certa ou errada. Fique à vontade.",
+    recordingNow: "Estamos ouvindo você",
+    encourage: [
+      "Pode começar quando quiser. Sem pressa.",
+      "Isso, continue contando o que você vê.",
+      "Você está indo muito bem. Fale com calma.",
+      "Quando terminar, é só tocar em parar.",
+    ],
+    timeLeft: "Tempo restante",
+    analyzingTitle: "Obrigado! Estamos preparando o seu resultado…",
+    analyzingSteps: ["Organizando o áudio", "Observando as pausas e o ritmo da sua fala", "Lendo com atenção o que você contou", "Juntando tudo no seu resultado"],
+    technicalDetails: "Detalhes técnicos",
     modeLabel: "Modo de transcrição",
     modeCloud: "Whisper na nuvem (Groq)",
     modeLocal: "Fala do Navegador (sem Groq)",
@@ -93,20 +108,20 @@ const COPY = {
       "Usa a Web Speech API do navegador sem enviar áudio à Groq (o navegador pode usar o serviço de voz do fabricante/SO). Para não usar nenhum serviço de voz, edite ou digite a transcrição manualmente após gravar.",
     try1: "Testar amostra 1",
     try2: "Testar amostra 2",
-    partial: "Não foi possível transcrever automaticamente",
-    partialBody: "Você pode revisar/digitar o que disse ou continuar somente com os biomarcadores acústicos da voz.",
+    partial: "Não conseguimos escrever automaticamente o que você disse",
+    partialBody: "Tudo bem, isso acontece. Você pode escrever ou corrigir o que disse, ou continuar só com a análise do som da sua voz.",
     textLabel: "O que você disse",
-    textHint: "A pontuação e os elementos da cena ativam o modelo ONNX e o painel de ICUs.",
+    textHint: "Com o texto, conseguimos ver também quais partes da cena você mencionou.",
     analyzeText: "Analisar com o texto",
-    voiceOnly: "Continuar só com voz (acústico)",
-    acousticOnlyBadge: "Sem escore — modelo ONNX lexical não executado",
+    voiceOnly: "Continuar só com o som da voz",
+    acousticOnlyBadge: "Só o som da voz — sem análise das palavras",
     new: "Nova gravação",
     print: "Exportar / Imprimir PDF clínico",
     other: "Ver a outra amostra",
     low: "Baixa atenção",
     moderate: "Atenção moderada",
     elevated: "Atenção elevada",
-    inconclusive: "Inconclusivo — Regrave ou edite a transcrição",
+    inconclusive: "Ainda não deu para concluir",
     disclaimer:
       "Triagem vocal indicativa e monitoramento longitudinal. Não constitui diagnóstico médico nem substitui avaliação clínica.",
     insights: "O que mais pesou nesta gravação",
@@ -132,35 +147,50 @@ const COPY = {
     pace: "Ritmo",
     vocabulary: "Vocabulário & ICUs",
     voice: "Estabilidade vocal",
-    qualityBlocked: "Áudio bloqueado pelo controle de qualidade",
-    qualityWarn: "Aviso de qualidade do áudio: resultado pode ter maior variação.",
-    startOver: "Gravar novamente",
+    qualityBlocked: "Vamos tentar mais uma vez?",
+    qualityWarn: "O som desta gravação ficou um pouco difícil de ouvir, então o resultado pode variar um pouco mais.",
+    startOver: "Tentar gravar de novo",
     reasons: {
-      silence: "Silêncio absoluto ou microfone mudo detectado.",
-      low_snr: "Ruído de fundo muito alto em relação à voz (SNR baixo).",
-      too_short: "Gravação curta demais (mínimo de 10 segundos).",
-      low_speech: "Tempo de fala insuficiente (fale por pelo menos 6 segundos).",
-      clipping: "Áudio severamente saturado/distorcido (afaste um pouco o microfone).",
+      silence: "Não ouvimos nenhum som. Veja se o microfone está ligado e tente de novo.",
+      low_snr: "O ambiente estava barulhento e ficou difícil ouvir a sua voz. Se puder, tente de novo em um lugar mais quieto.",
+      too_short: "A gravação ficou curtinha. Conte a cena por pelo menos 10 segundos.",
+      low_speech: "Ouvimos pouca fala. Conte o que está acontecendo na cena por um pouco mais de tempo.",
+      clipping: "O som ficou distorcido. Afaste um pouco o microfone e tente de novo.",
     } as Record<AudioQualityReason, string>,
     nextSteps: {
-      low: "Padrão de fala dentro das faixas esperadas nesta sessão. Repita a triagem em 3–6 meses no mesmo perfil para construir sua linha de base longitudinal.",
+      low: "Nesta gravação, sua fala ficou dentro das faixas esperadas. Para acompanhar ao longo do tempo, repita a triagem em 3–6 meses no mesmo perfil e assim construa sua linha de base pessoal.",
       moderate: "Acima do limiar de alta sensibilidade da atenção primária (p ≥ 0,3739 · 85,9% sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
       elevated: "Desvio consistente em múltiplos marcadores de fala/conteúdo (p ≥ 0,65). Exporte o relatório clínico em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
-      inconclusive: "A transcrição estava vazia, curta, repetitiva, fora do tema ou não foi reconhecida no idioma selecionado, impedindo a execução do modelo ONNX. Regrave em ambiente silencioso falando naturalmente por 30–60 s, ou clique em 'Editar / completar transcrição' abaixo.",
+      inconclusive: "Desta vez não conseguimos gerar um resultado, porque o texto ficou vazio, curto, muito repetitivo, fora do tema ou não foi reconhecido no idioma escolhido. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo em um lugar tranquilo, falando naturalmente por 30 a 60 segundos, ou toque em “Editar / completar transcrição” abaixo.",
     },
   },
   en: {
-    title: "Describe what you see happening in the kitchen",
+    title: "Let's talk about this kitchen",
     scene: "Kitchen illustration to describe aloud",
     enlarge: "Enlarge image",
     close: "Close image",
-    record: "Record up to 1 minute",
+    record: "Start recording (up to 1 minute)",
     stop: "Stop recording",
-    hint: "Speak naturally for at least 15 seconds. You may stop whenever you finish.",
+    hint: "Speak in your own way, calmly, for at least 15 seconds. There is no rush: stop whenever you finish.",
     listen: "Listen to instructions",
     stopListen: "Stop audio",
     spokenInstructions:
-      "Take your time looking at the kitchen picture. When you are ready, press record and describe everything you see happening aloud for up to one minute. There is no right or wrong answer.",
+      "Hello, and welcome. Take your time looking at the kitchen picture. When you are ready, press record and tell us, in your own words, everything you see happening. You have up to one minute, and you can stop whenever you finish. There is no right or wrong answer. Just relax and speak naturally.",
+    replay: "Listen again",
+    listenError: "We couldn't play the audio just now. You can read the instructions below.",
+    instructionsText:
+      "Hello, and welcome. Take your time looking at the kitchen picture. When you are ready, press record and tell us, in your own words, everything you see happening. You have up to one minute, and you can stop whenever you finish. There is no right or wrong answer. Just relax and speak naturally.",
+    recordingNow: "We're listening",
+    encourage: [
+      "Start whenever you are ready. Take your time.",
+      "That's it, keep telling us what you see.",
+      "You are doing well. Speak calmly.",
+      "When you finish, just press stop.",
+    ],
+    timeLeft: "Time left",
+    analyzingTitle: "Thank you! We're preparing your result…",
+    analyzingSteps: ["Getting the audio ready", "Looking at the pauses and rhythm of your speech", "Reading carefully what you told us", "Putting it all together in your result"],
+    technicalDetails: "Technical details",
     modeLabel: "Transcription mode",
     modeCloud: "Cloud Whisper (Groq)",
     modeLocal: "Browser Speech (no Groq)",
@@ -170,20 +200,20 @@ const COPY = {
       "Uses the browser Web Speech API without sending audio to Groq (your browser may still use its OS/vendor speech service). To avoid any speech service, edit or type the transcript manually after recording.",
     try1: "Try sample 1",
     try2: "Try sample 2",
-    partial: "Automatic transcription unavailable",
-    partialBody: "You can type or edit what you said, or continue with voice-only acoustic biomarkers.",
+    partial: "We couldn't write down what you said automatically",
+    partialBody: "That's okay, it happens. You can type or correct what you said, or continue with just the sound of your voice.",
     textLabel: "What you said",
-    textHint: "Adding the transcript unlocks the ONNX model and semantic scene coverage (ICUs).",
+    textHint: "With the text, we can also see which parts of the scene you mentioned.",
     analyzeText: "Analyze with transcript",
-    voiceOnly: "Continue acoustic-only",
-    acousticOnlyBadge: "No score — ONNX lexical model not run",
+    voiceOnly: "Continue with just the sound of my voice",
+    acousticOnlyBadge: "Voice sound only — words not analyzed",
     new: "New recording",
     print: "Export / Print Clinical PDF",
     other: "Try the other sample",
     low: "Low attention",
     moderate: "Moderate attention",
     elevated: "Elevated attention",
-    inconclusive: "Inconclusive — Re-record or edit transcript",
+    inconclusive: "Not enough to conclude yet",
     disclaimer:
       "Indicative vocal screening and longitudinal monitoring. This is not a medical diagnosis and does not replace clinical evaluation.",
     insights: "What drove this recording",
@@ -209,35 +239,50 @@ const COPY = {
     pace: "Pace",
     vocabulary: "Vocabulary & ICUs",
     voice: "Vocal stability",
-    qualityBlocked: "Audio rejected by Quality Gate",
-    qualityWarn: "Audio quality warning: score may have higher variance.",
+    qualityBlocked: "Shall we try once more?",
+    qualityWarn: "This recording was a little hard to hear, so the result may vary a bit more.",
     startOver: "Record again",
     reasons: {
-      silence: "Silence or muted microphone detected.",
-      low_snr: "High background noise relative to speech (low SNR).",
-      too_short: "Recording is too short (minimum 10 seconds).",
-      low_speech: "Not enough detected speech (speak for at least 6 seconds).",
-      clipping: "Severe audio clipping/distortion (move slightly back from microphone).",
+      silence: "We didn't hear any sound. Please check that the microphone is on and try again.",
+      low_snr: "It was noisy around you and hard to hear your voice. If you can, try again somewhere quieter.",
+      too_short: "The recording was quite short. Please describe the scene for at least 10 seconds.",
+      low_speech: "We heard only a little speech. Please talk about what is happening in the scene for a bit longer.",
+      clipping: "The sound came out distorted. Move a little farther from the microphone and try again.",
     } as Record<AudioQualityReason, string>,
     nextSteps: {
-      low: "Speech biomarkers are within expected reference ranges for this session. Repeat in 3–6 months under the same participant profile to build a personal longitudinal baseline.",
+      low: "In this recording, your speech was within the expected reference ranges. To follow it over time, repeat the screening in 3–6 months under the same profile to build your personal baseline.",
       moderate: "Above the Primary Care High-Sensitivity threshold (p ≥ 0.3739 · 85.9% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
       elevated: "Consistent deviations across multiple speech/content markers (p ≥ 0.65). Export the Clinical PDF report and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
-      inconclusive: "The transcript was empty, too short, repetitive, off-topic, or unrecognized in the selected language, so the ONNX model could not run. Please re-record clearly for 30–60 s in a quiet room, or click 'Edit / complete transcript' below.",
+      inconclusive: "This time we couldn't produce a result, because the text was empty, too short, very repetitive, off-topic, or not recognized in the selected language. This says nothing about your memory. Whenever you like, record again in a quiet place, speaking naturally for 30–60 seconds, or tap “Edit / complete transcript” below.",
     },
   },
   es: {
-    title: "Cuenta lo que ves ocurrir en la cocina",
+    title: "Vamos a conversar sobre esta cocina",
     scene: "Ilustración de cocina para describir en voz alta",
     enlarge: "Ampliar imagen",
     close: "Cerrar imagen",
-    record: "Grabar hasta 1 minuto",
+    record: "Empezar a grabar (hasta 1 minuto)",
     stop: "Detener grabación",
-    hint: "Habla con naturalidad durante al menos 15 segundos. Puedes detenerte al terminar.",
-    listen: "Escuchar instrucciones",
+    hint: "Habla a tu manera, con calma, durante al menos 15 segundos. No hay prisa: detente cuando termines.",
+    listen: "Escuchar las instrucciones",
     stopListen: "Detener audio",
     spokenInstructions:
-      "Observa la escena de la cocina con calma. Cuando estés listo, pulsa grabar y cuenta en voz alta todo lo que sucede en la imagen durante un máximo de un minuto. No hay respuestas correctas o incorrectas.",
+      "¡Hola! Qué bueno tenerte aquí. Mira la escena de la cocina con calma, a tu ritmo. Cuando quieras, pulsa grabar y cuenta, con tus palabras, todo lo que sucede en la imagen. Tienes hasta un minuto y puedes detenerte cuando termines. No hay respuestas correctas ni incorrectas. Habla con tranquilidad.",
+    replay: "Escuchar de nuevo",
+    listenError: "No pudimos reproducir el audio ahora. Puedes leer las instrucciones abajo.",
+    instructionsText:
+      "¡Hola! Qué bueno tenerte aquí. Mira la escena de la cocina con calma, a tu ritmo. Cuando quieras, pulsa grabar y cuenta, con tus palabras, todo lo que sucede en la imagen. Tienes hasta un minuto y puedes detenerte cuando termines. No hay respuestas correctas ni incorrectas. Habla con tranquilidad.",
+    recordingNow: "Te estamos escuchando",
+    encourage: [
+      "Empieza cuando quieras. Sin prisa.",
+      "Eso es, sigue contando lo que ves.",
+      "Lo estás haciendo muy bien. Habla con calma.",
+      "Cuando termines, solo pulsa detener.",
+    ],
+    timeLeft: "Tiempo restante",
+    analyzingTitle: "¡Gracias! Estamos preparando tu resultado…",
+    analyzingSteps: ["Organizando el audio", "Observando las pausas y el ritmo de tu habla", "Leyendo con atención lo que contaste", "Reuniendo todo en tu resultado"],
+    technicalDetails: "Detalles técnicos",
     modeLabel: "Modo de transcripción",
     modeCloud: "Whisper en la nube (Groq)",
     modeLocal: "Voz del Navegador (sin Groq)",
@@ -247,20 +292,20 @@ const COPY = {
       "Usa la Web Speech API del navegador sin enviar audio a Groq (el navegador puede usar el servicio de voz del sistema/fabricante). Para no usar ningún servicio de voz, edita o escribe la transcripción manualmente tras grabar.",
     try1: "Probar muestra 1",
     try2: "Probar muestra 2",
-    partial: "Transcripción automática no disponible",
-    partialBody: "Puedes escribir lo que dijiste o continuar solo con los biomarcadores acústicos de voz.",
+    partial: "No pudimos escribir automáticamente lo que dijiste",
+    partialBody: "No pasa nada, a veces ocurre. Puedes escribir o corregir lo que dijiste, o continuar solo con el sonido de tu voz.",
     textLabel: "Lo que dijiste",
-    textHint: "Incluir la transcripción activa el modelo ONNX y la cobertura semántica (ICUs).",
+    textHint: "Con el texto, también podemos ver qué partes de la escena mencionaste.",
     analyzeText: "Analizar con texto",
-    voiceOnly: "Continuar solo con voz (acústico)",
-    acousticOnlyBadge: "Sin puntuación — modelo ONNX lexical no ejecutado",
+    voiceOnly: "Continuar solo con el sonido de la voz",
+    acousticOnlyBadge: "Solo el sonido de la voz — sin análisis de las palabras",
     new: "Nueva grabación",
     print: "Exportar / Imprimir PDF clínico",
     other: "Probar la otra muestra",
     low: "Atención baja",
     moderate: "Atención moderada",
     elevated: "Atención elevada",
-    inconclusive: "Inconcluso — Graba de nuevo o edita la transcripción",
+    inconclusive: "Todavía no se pudo concluir",
     disclaimer:
       "Cribado vocal indicativo y seguimiento longitudinal. No es un diagnóstico médico ni sustituye una evaluación clínica.",
     insights: "Qué impulsó esta grabación",
@@ -286,21 +331,21 @@ const COPY = {
     pace: "Ritmo",
     vocabulary: "Vocabulario e ICUs",
     voice: "Estabilidad vocal",
-    qualityBlocked: "Audio rechazado por el control de calidad",
-    qualityWarn: "Aviso de calidad de audio: el resultado puede variar más.",
+    qualityBlocked: "¿Lo intentamos otra vez?",
+    qualityWarn: "El sonido de esta grabación fue un poco difícil de oír, así que el resultado puede variar un poco más.",
     startOver: "Grabar de nuevo",
     reasons: {
-      silence: "Se detectó silencio o micrófono silenciado.",
-      low_snr: "Ruido de fondo demasiado alto respecto a la voz (SNR bajo).",
-      too_short: "Grabación demasiado corta (mínimo 10 segundos).",
-      low_speech: "Tiempo de habla insuficiente (habla al menos 6 segundos).",
-      clipping: "Audio saturado o distorsionado (aléjate un poco del micrófono).",
+      silence: "No escuchamos ningún sonido. Revisa que el micrófono esté encendido e inténtalo de nuevo.",
+      low_snr: "Había mucho ruido alrededor y costó escuchar tu voz. Si puedes, inténtalo de nuevo en un lugar más tranquilo.",
+      too_short: "La grabación quedó muy corta. Cuenta la escena durante al menos 10 segundos.",
+      low_speech: "Escuchamos poca habla. Cuenta lo que sucede en la escena durante un poco más de tiempo.",
+      clipping: "El sonido salió distorsionado. Aléjate un poco del micrófono e inténtalo de nuevo.",
     } as Record<AudioQualityReason, string>,
     nextSteps: {
-      low: "Los marcadores se encuentran dentro del rango esperado. Repite en 3–6 meses en el mismo perfil para construir tu línea base longitudinal.",
+      low: "En esta grabación, tu habla quedó dentro de los rangos esperados. Para seguirla a lo largo del tiempo, repite el cribado en 3–6 meses en el mismo perfil y así construye tu línea base personal.",
       moderate: "Por encima del umbral de alta sensibilidad de atención primaria (p ≥ 0,3739 · 85,9% sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
       elevated: "Desviación consistente en múltiples marcadores de habla/contenido (p ≥ 0,65). Exporta el informe clínico en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
-      inconclusive: "La transcripción estaba vacía, era demasiado corta, repetitiva, fuera de tema o no reconocida en el idioma seleccionado, por lo que no se ejecutó el modelo ONNX. Graba de nuevo durante 30–60 s en un lugar silencioso o pulsa 'Editar / completar transcripción' abajo.",
+      inconclusive: "Esta vez no pudimos generar un resultado, porque el texto quedó vacío, demasiado corto, muy repetitivo, fuera de tema o no se reconoció en el idioma elegido. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo en un lugar tranquilo, hablando con naturalidad durante 30–60 segundos, o pulsa “Editar / completar transcripción” abajo.",
     },
   },
 } as const;
@@ -327,12 +372,17 @@ export default function ScreenView() {
   const [editedTranscript, setEditedTranscript] = useState("");
   const [rescoring, setRescoring] = useState(false);
   const [speakingHelp, setSpeakingHelp] = useState(false);
+  const [instructionsEnded, setInstructionsEnded] = useState(false);
+  const [instructionsFailed, setInstructionsFailed] = useState(false);
   const [err, setErr] = useState("");
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [playTime, setPlayTime] = useState(0);
   const [playing, setPlaying] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement>(null);
+  const instructionsRef = useRef<HTMLAudioElement>(null);
+  const fallbackTokenRef = useRef(-1);
+  const instructionsTokenRef = useRef(0);
   const recRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -351,17 +401,36 @@ export default function ScreenView() {
 
   // Cleanup microphone tracks, AudioContext, and speech synthesis on unmount
   useEffect(() => {
+    const instructions = instructionsRef.current;
     return () => {
       streamRef.current?.getTracks().forEach((t) => t.stop());
       try {
         speechRecRef.current?.stop();
       } catch {}
       void audioCtxRef.current?.close();
+      instructions?.pause();
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
     };
   }, []);
+
+  // Stop the spoken instructions if the interface language changes mid-playback
+  const [instructionsLang, setInstructionsLang] = useState(lang);
+  if (instructionsLang !== lang) {
+    setInstructionsLang(lang);
+    setSpeakingHelp(false);
+    setInstructionsEnded(false);
+    setInstructionsFailed(false);
+  }
+  useEffect(() => {
+    instructionsTokenRef.current += 1;
+    const audio = instructionsRef.current;
+    if (audio && !audio.paused) audio.pause();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, [lang]);
 
   const audioUrl = useMemo(() => {
     if (!result?.audio) return "";
@@ -445,10 +514,10 @@ export default function ScreenView() {
       } catch {
         setErr(
           lang === "pt"
-            ? "Não foi possível gerar a amostra neste navegador."
+            ? "Não conseguimos preparar a amostra neste navegador. Você pode tentar de novo."
             : lang === "es"
-              ? "No se pudo generar la muestra en este navegador."
-              : "Could not generate the sample in this browser."
+              ? "No pudimos preparar la muestra en este navegador. Puedes intentarlo de nuevo."
+              : "We couldn't prepare the sample in this browser. You can try again."
         );
         setState("idle");
       }
@@ -522,31 +591,81 @@ export default function ScreenView() {
         setState("idle");
         setErr(
           lang === "pt"
-            ? "Falha ao analisar o áudio. Tente gravar novamente."
+            ? "Não conseguimos analisar esta gravação. Vamos tentar gravar de novo?"
             : lang === "es"
-              ? "Error al analizar el audio. Inténtalo de nuevo."
-              : "Audio analysis failed. Please try recording again."
+              ? "No pudimos analizar esta grabación. ¿Lo intentamos de nuevo?"
+              : "We couldn't analyze this recording. Shall we try recording again?"
         );
       }
     },
     [lang, activeProfileId, finish]
   );
 
-  const toggleSpeakInstructions = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    if (speakingHelp) {
+  const stopInstructions = () => {
+    instructionsTokenRef.current += 1;
+    const audio = instructionsRef.current;
+    if (audio) {
+      audio.pause();
+      try {
+        audio.currentTime = 0;
+      } catch {}
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
+    }
+    setSpeakingHelp(false);
+  };
+
+  // Last-resort fallback: only used when the recorded neural voice cannot be played.
+  const speakInstructionsFallback = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       setSpeakingHelp(false);
+      setInstructionsFailed(true);
       return;
     }
+    // The play() rejection and the element's error event can both report the same failure.
+    if (fallbackTokenRef.current === instructionsTokenRef.current) return;
+    fallbackTokenRef.current = instructionsTokenRef.current;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(c.spokenInstructions);
     utter.lang = localeFor[lang];
-    utter.rate = 0.94;
-    utter.onend = () => setSpeakingHelp(false);
-    utter.onerror = () => setSpeakingHelp(false);
+    utter.rate = 0.9;
+    utter.onend = () => {
+      setSpeakingHelp(false);
+      setInstructionsEnded(true);
+    };
+    utter.onerror = () => {
+      setSpeakingHelp(false);
+      setInstructionsFailed(true);
+    };
     setSpeakingHelp(true);
     window.speechSynthesis.speak(utter);
+  };
+
+  const playInstructions = () => {
+    const audio = instructionsRef.current;
+    if (!audio) {
+      speakInstructionsFallback();
+      return;
+    }
+    const token = ++instructionsTokenRef.current;
+    setInstructionsFailed(false);
+    setInstructionsEnded(false);
+    const expected = `/audio/instructions-${lang}.mp3`;
+    if (!audio.getAttribute("src") || !audio.src.endsWith(expected) || audio.error) {
+      audio.src = expected;
+      audio.load();
+    }
+    try {
+      audio.currentTime = 0;
+    } catch {}
+    setSpeakingHelp(true);
+    audio.play().catch((error: unknown) => {
+      // A stopped or replaced playback rejects with AbortError; that is not a load failure.
+      if (instructionsTokenRef.current !== token) return;
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      speakInstructionsFallback();
+    });
   };
 
   async function startRecording() {
@@ -554,14 +673,15 @@ export default function ScreenView() {
     if (transcribeMode === "groq" && !cloudConsent) {
       setErr(
         lang === "pt"
-          ? "Confirme o consentimento de envio à Groq ou alterne para Fala do Navegador (sem Groq)."
+          ? "Antes de gravar, marque a opção de consentimento para enviar o áudio à Groq, ou escolha Fala do Navegador (sem Groq)."
           : lang === "es"
-            ? "Confirma el consentimiento para Groq o cambia a Voz del Navegador (sin Groq)."
-            : "Please confirm Groq transcription consent or switch to Browser Speech (no Groq)."
+            ? "Antes de grabar, marca la opción de consentimiento para enviar el audio a Groq, o elige Voz del Navegador (sin Groq)."
+            : "Before recording, please tick the consent option to send the audio to Groq, or choose Browser Speech (no Groq)."
       );
       return;
     }
     startingRef.current = true;
+    stopInstructions();
     setErr("");
     setRejectedQuality(null);
     localTranscriptRef.current = "";
@@ -689,10 +809,10 @@ export default function ScreenView() {
           setState("idle");
           setErr(
             lang === "pt"
-              ? "Não foi possível ler o áudio. Tente novamente ou escolha uma amostra."
+              ? "Não conseguimos abrir esta gravação. Tente de novo ou veja uma das amostras."
               : lang === "es"
-                ? "No se pudo leer el audio. Inténtalo de nuevo o elige una muestra."
-                : "Could not read the audio. Try again or choose a sample."
+                ? "No pudimos abrir esta grabación. Inténtalo de nuevo o mira una de las muestras."
+                : "We couldn't open this recording. Try again, or look at one of the samples."
           );
         }
       };
@@ -707,10 +827,10 @@ export default function ScreenView() {
       setLiveStream(null);
       setErr(
         lang === "pt"
-          ? "Não foi possível acessar o microfone. Confira a permissão ou use uma amostra."
+          ? "Não conseguimos usar o microfone. Veja se o navegador tem permissão para usá-lo, ou experimente uma das amostras."
           : lang === "es"
-            ? "No se pudo acceder al micrófono. Revisa el permiso o usa una muestra."
-            : "Could not access the microphone. Check permission or use a sample."
+            ? "No pudimos usar el micrófono. Revisa si el navegador tiene permiso para usarlo, o prueba una de las muestras."
+            : "We couldn't use the microphone. Please check that the browser is allowed to use it, or try one of the samples."
       );
     } finally {
       startingRef.current = false;
@@ -817,9 +937,42 @@ export default function ScreenView() {
         <section className="screen-title">
           <h1>{c.title}</h1>
           {state !== "result" && (
-            <button type="button" className="button quiet listen-btn" onClick={toggleSpeakInstructions}>
-              {speakingHelp ? "■ " + c.stopListen : "🔊 " + c.listen}
-            </button>
+            <div className="listen-controls screen-only">
+              <audio
+                ref={instructionsRef}
+                src={`/audio/instructions-${lang}.mp3`}
+                preload="auto"
+                onEnded={() => {
+                  setSpeakingHelp(false);
+                  setInstructionsEnded(true);
+                }}
+                onError={() => {
+                  // Only react while this recording is the active playback (not after stop or a language switch).
+                  const audio = instructionsRef.current;
+                  if (speakingHelp && audio && !audio.paused) speakInstructionsFallback();
+                }}
+              />
+              {speakingHelp ? (
+                <button type="button" className="button outline listen-btn" onClick={stopInstructions}>
+                  ■ {c.stopListen}
+                </button>
+              ) : (
+                <button type="button" className="button outline listen-btn" onClick={playInstructions}>
+                  {instructionsEnded ? "↻ " + c.replay : "🔊 " + c.listen}
+                </button>
+              )}
+            </div>
+          )}
+          {state !== "result" && (
+            <details className="instructions-text screen-only">
+              <summary>{lang === "pt" ? "Ler as instruções" : lang === "es" ? "Leer las instrucciones" : "Read the instructions"}</summary>
+              <p>{c.instructionsText}</p>
+            </details>
+          )}
+          {instructionsFailed && (
+            <p className="record-help" role="status">
+              {c.listenError}
+            </p>
           )}
         </section>
 
@@ -835,10 +988,10 @@ export default function ScreenView() {
               </div>
               <p className="record-help">
                 {lang === "pt"
-                  ? "Esta atividade depende de observar a imagem. Você também pode ouvir as instruções ou explorar as amostras."
+                  ? "Olhe a imagem com calma. Se preferir, ouça as instruções em voz alta ou veja uma amostra antes de começar."
                   : lang === "es"
-                    ? "Esta actividad requiere observar la imagen. También puedes escuchar las instrucciones o explorar las muestras."
-                    : "This activity depends on seeing the image. You can also listen to the instructions or explore the samples."}
+                    ? "Mira la imagen con calma. Si lo prefieres, escucha las instrucciones en voz alta o mira una muestra antes de empezar."
+                    : "Look at the picture calmly. If you prefer, listen to the instructions aloud or look at a sample before you begin."}
               </p>
             </div>
 
@@ -850,10 +1003,16 @@ export default function ScreenView() {
                   </div>
                   <div className="live-stack">
                     <span className="live-pill">
-                      <i /> {lang === "pt" ? "AO VIVO · REC" : lang === "es" ? "EN VIVO · REC" : "LIVE · REC"}
+                      <i /> {c.recordingNow}
                     </span>
                     <LiveVisualizer stream={liveStream} />
-                    <p className="record-help">{c.hint}</p>
+                    <p className="record-help encourage" aria-live="polite">
+                      {c.encourage[recordingSec < 6 ? 0 : recordingSec < 20 ? 1 : recordingSec < 45 ? 2 : 3]}
+                    </p>
+                    <p className="record-help time-left">
+                      {c.timeLeft}: {String(Math.floor((60 - recordingSec) / 60)).padStart(2, "0")}:
+                      {String((60 - recordingSec) % 60).padStart(2, "0")}
+                    </p>
                   </div>
                   <button type="button" className="button stop record-action" onClick={stopRecording}>
                     {c.stop}
@@ -861,20 +1020,9 @@ export default function ScreenView() {
                 </div>
               ) : state === "analyzing" ? (
                 <>
-                  <h2>
-                    {lang === "pt"
-                      ? "Analisando voz, pausas e modelo ONNX"
-                      : lang === "es"
-                        ? "Analizando voz, pausas y modelo ONNX"
-                        : "Analyzing voice, pauses, and ONNX model"}
-                  </h2>
+                  <h2 aria-live="polite">{c.analyzingTitle}</h2>
                   <ul className="analyzing-list">
-                    {(lang === "pt"
-                      ? ["Normalizando volume e SNR", "Medindo pausas/min e estabilidade tonal", "Transcrevendo e detectando 12 ICUs", "Executando modelo ONNX (DementiaBank)"]
-                      : lang === "es"
-                        ? ["Normalizando volumen y SNR", "Midiendo pausas/min y tono", "Transcribiendo y detectando 12 ICUs", "Ejecutando modelo ONNX (DementiaBank)"]
-                        : ["Normalizing loudness & SNR", "Measuring pauses/min & pitch stability", "Transcribing & detecting 12 ICUs", "Running ONNX model (DementiaBank)"]
-                    ).map((step) => (
+                    {c.analyzingSteps.map((step) => (
                       <li key={step}>◌ &nbsp;{step}</li>
                     ))}
                   </ul>
@@ -882,14 +1030,17 @@ export default function ScreenView() {
               ) : state === "rejected" && rejectedQuality ? (
                 <div className="quality-reject-card" role="alert">
                   <h2>{c.qualityBlocked}</h2>
-                  <p className="mono" style={{ fontSize: 13 }}>
-                    SNR: {fmt(rejectedQuality.snrDb, 1)} dB · {fmt(rejectedQuality.speechDurationSec, 1)} s / {fmt(rejectedQuality.durationSec, 1)} s
-                  </p>
                   <ul className="quality-reasons">
                     {rejectedQuality.reasons.map((reason) => (
                       <li key={reason}>{c.reasons[reason]}</li>
                     ))}
                   </ul>
+                  <details className="technical-details">
+                    <summary>{c.technicalDetails}</summary>
+                    <p className="mono">
+                      SNR: {fmt(rejectedQuality.snrDb, 1)} dB · {fmt(rejectedQuality.speechDurationSec, 1)} s / {fmt(rejectedQuality.durationSec, 1)} s
+                    </p>
+                  </details>
                   <button
                     type="button"
                     className="button primary record-action"
@@ -1103,10 +1254,10 @@ export default function ScreenView() {
               <p>
                 {result.band === "inconclusive" && result.transcriptGateReason === "off_topic"
                   ? lang === "pt"
-                    ? "Inconclusivo — possível descrição fora do tema. Nenhum escore foi gerado. Regrave ou edite a transcrição descrevendo o que está acontecendo na cena da cozinha."
+                    ? "Desta vez não geramos um resultado, porque a descrição parece não ser sobre a cena da cozinha. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo ou edite a transcrição contando o que está acontecendo na cozinha."
                     : lang === "es"
-                      ? "Inconcluso — posible descripción fuera de tema. No se generó ninguna puntuación. Graba de nuevo o edita la transcripción describiendo lo que ocurre en la escena de la cocina."
-                      : "Inconclusive — possible off-topic description. No score was generated. Re-record or edit the transcript to describe what is happening in the kitchen scene."
+                      ? "Esta vez no generamos un resultado, porque la descripción parece no tratar de la escena de la cocina. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo o edita la transcripción contando lo que sucede en la cocina."
+                      : "This time we didn't generate a result, because the description doesn't seem to be about the kitchen scene. This says nothing about your memory. Whenever you like, record again or edit the transcript to tell what is happening in the kitchen."
                   : c.nextSteps[result.band]}
               </p>
             </section>
@@ -1291,27 +1442,27 @@ export default function ScreenView() {
                   <strong>
                     {result.transcriptGateReason === "unrecognized_language"
                       ? lang === "pt"
-                        ? "Texto não reconhecido no idioma selecionado — resultado inconclusivo (modelo ONNX não executado)."
+                        ? "Não reconhecemos o texto no idioma selecionado, então ainda não há resultado. Confira o idioma ou grave de novo."
                         : lang === "es"
-                          ? "Texto no reconocido en el idioma seleccionado — resultado inconcluso (modelo ONNX no ejecutado)."
-                          : "Transcript text was not recognized in the selected language — inconclusive result (ONNX model not run)."
+                          ? "No reconocimos el texto en el idioma seleccionado, así que todavía no hay resultado. Revisa el idioma o graba de nuevo."
+                          : "We didn't recognize the text in the selected language, so there is no result yet. Check the language or record again."
                       : result.transcriptGateReason === "degenerate_transcript"
                       ? lang === "pt"
-                        ? "Transcrição com poucas palavras únicas ou excesso de repetições/hesitações — resultado inconclusivo (modelo ONNX não executado)."
+                        ? "O texto ficou com poucas palavras diferentes ou muitas repetições, então ainda não há resultado. Você pode gravar de novo ou completar a transcrição."
                         : lang === "es"
-                          ? "Transcripción con pocas palabras únicas o exceso de repeticiones/vacilaciones — resultado inconcluso (modelo ONNX no ejecutado)."
-                          : "Degenerate or overly repetitive transcript detected — inconclusive result (ONNX model not run)."
+                          ? "El texto quedó con pocas palabras distintas o muchas repeticiones, así que todavía no hay resultado. Puedes grabar de nuevo o completar la transcripción."
+                          : "The text had very few different words or many repetitions, so there is no result yet. You can record again or complete the transcript."
                       : result.transcriptGateReason === "off_topic"
                       ? lang === "pt"
-                        ? "Inconclusivo — possível descrição fora do tema. Descreva a cena da cozinha para gerar um resultado (modelo ONNX não executado)."
+                        ? "A descrição parece não ser sobre a cena da cozinha, então ainda não há resultado. Conte o que está acontecendo na cozinha."
                         : lang === "es"
-                          ? "Inconcluso — posible descripción fuera de tema. Describe la escena de la cocina para generar un resultado (modelo ONNX no ejecutado)."
-                          : "Inconclusive — possible off-topic description. Describe the kitchen scene to generate a result (ONNX model not run)."
+                          ? "La descripción parece no tratar de la escena de la cocina, así que todavía no hay resultado. Cuenta lo que sucede en la cocina."
+                          : "The description doesn't seem to be about the kitchen scene, so there is no result yet. Please tell what is happening in the kitchen."
                       : lang === "pt"
-                        ? "Transcrição vazia ou com menos de 15 palavras — resultado inconclusivo (modelo ONNX lexical não executado)."
+                        ? "Ouvimos poucas palavras (menos de 15), então ainda não há resultado completo. Você pode gravar de novo falando um pouco mais, ou completar a transcrição."
                         : lang === "es"
-                          ? "Transcripción vacía o con menos de 15 palabras — resultado inconcluso (modelo ONNX lexical no ejecutado)."
-                          : "Transcript is empty or has fewer than 15 words — inconclusive result (ONNX lexical model was not run)."}
+                          ? "Escuchamos pocas palabras (menos de 15), así que todavía no hay un resultado completo. Puedes grabar de nuevo hablando un poco más, o completar la transcripción."
+                          : "We heard only a few words (fewer than 15), so there is no full result yet. You can record again and speak a little longer, or complete the transcript."}
                   </strong>{" "}
                   <button
                     type="button"
@@ -1329,7 +1480,7 @@ export default function ScreenView() {
               {editingTranscript && (
                 <div className="transcript-edit-box">
                   <label htmlFor="edit-transcript-area" className="eyebrow">
-                    {lang === "pt" ? "Corrigir ou completar transcrição (mín. 15 palavras para ONNX)" : lang === "es" ? "Corregir o completar transcripción (mín. 15 palabras para ONNX)" : "Edit or complete transcript (min 15 words for ONNX)"}
+                    {lang === "pt" ? "Corrigir ou completar o que foi dito (pelo menos 15 palavras)" : lang === "es" ? "Corregir o completar lo que se dijo (al menos 15 palabras)" : "Correct or complete what was said (at least 15 words)"}
                   </label>
                   <textarea
                     id="edit-transcript-area"
@@ -1347,10 +1498,10 @@ export default function ScreenView() {
                       {rescoring
                         ? "..."
                         : lang === "pt"
-                          ? "Reavaliar com ONNX"
+                          ? "Analisar de novo"
                           : lang === "es"
-                            ? "Reevaluar con ONNX"
-                            : "Re-score with ONNX"}
+                            ? "Analizar de nuevo"
+                            : "Analyze again"}
                     </button>
                     <button
                       type="button"

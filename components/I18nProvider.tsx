@@ -43,9 +43,9 @@ function subscribeLang(notify: () => void) {
 
 function readClientFontScale(): FontScale {
   try {
-    return localStorage.getItem(FONT_KEY) === "large" ? "large" : "normal";
+    return localStorage.getItem(FONT_KEY) === "normal" ? "normal" : "large";
   } catch {
-    return "normal";
+    return "large";
   }
 }
 

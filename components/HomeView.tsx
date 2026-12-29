@@ -88,9 +88,9 @@ export default function HomeView() {
 
   const c = {
     pt: {
-      title: "Triagem cognitiva pela voz em um minuto.",
-      body: "Ferramenta de apoio à triagem cognitiva pela voz: descreva uma cena de cozinha e veja pausas, cobertura semântica (ICUs) e escore de modelo ONNX avaliado por validação cruzada (Pitt Corpus, EN; adaptação experimental em PT/ES).",
-      start: "Começar triagem",
+      title: "Um minuto de conversa, com calma, sobre uma cena de cozinha.",
+      body: "Que bom ter você aqui. Olhe uma cena de cozinha e conte, do seu jeito, o que está acontecendo. Em cerca de um minuto, o VoxScreen mostra como foi a sua fala: as pausas, os detalhes da cena que você mencionou e um índice de apoio à triagem. Não existe resposta certa ou errada.",
+      start: "Começar com calma",
       demo: "Ver uma amostra",
       ethics: "Triagem indicativa e monitoramento longitudinal. Não é um diagnóstico.",
       how: "Três passos, um minuto.",
@@ -118,9 +118,9 @@ export default function HomeView() {
       footer: "Triagem vocal de pesquisa · Não diagnóstico",
     },
     en: {
-      title: "One-minute cognitive speech screening.",
-      body: "A supportive tool for cognitive speech screening: describe a kitchen scene aloud to inspect pauses, semantic scene coverage (ICUs), and a cross-validated ONNX model score (Pitt Corpus, EN; experimental adaptation for PT/ES).",
-      start: "Start screening",
+      title: "A calm, one-minute conversation about a kitchen scene.",
+      body: "Welcome. Look at a kitchen scene and tell, in your own words, what is happening. In about a minute, VoxScreen shows how your speech went: the pauses, the details of the scene you mentioned, and an index that supports screening. There is no right or wrong answer.",
+      start: "Start when you are ready",
       demo: "View a sample",
       ethics: "Indicative screening & longitudinal monitoring. Not a diagnosis.",
       how: "Three steps, one minute.",
@@ -148,9 +148,9 @@ export default function HomeView() {
       footer: "Research vocal screening · Not a diagnosis",
     },
     es: {
-      title: "Cribado cognitivo por voz en un minuto.",
-      body: "Herramienta de apoyo para el cribado cognitivo por voz: describe una escena de cocina en voz alta para ver pausas, cobertura semántica (ICUs) y una puntuación del modelo ONNX evaluado por validación cruzada (Pitt Corpus, EN; adaptación experimental en PT/ES).",
-      start: "Comenzar cribado",
+      title: "Un minuto de conversación, con calma, sobre una escena de cocina.",
+      body: "Qué bueno tenerte aquí. Mira una escena de cocina y cuenta, a tu manera, lo que sucede. En alrededor de un minuto, VoxScreen muestra cómo fue tu habla: las pausas, los detalles de la escena que mencionaste y un índice de apoyo al cribado. No hay respuestas correctas ni incorrectas.",
+      start: "Comenzar con calma",
       demo: "Ver una muestra",
       ethics: "Cribado indicativo y seguimiento longitudinal. No es un diagnóstico.",
       how: "Tres pasos, un minuto.",
