@@ -22,6 +22,7 @@ import {
 import { localeFor } from "@/lib/i18n";
 import { CURRENT_MODEL_VERSION } from "@/lib/scoring/model";
 import { useI18n } from "./I18nProvider";
+import Icon from "./Icon";
 
 function triggerDownload(filename: string, content: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -153,10 +154,10 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
   const slug = profileLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "participant";
 
   return (
-    <section>
+    <section className="history-panel">
       <div className="history-actions">
         <div>
-          <h2 style={{ fontSize: 28, marginBottom: 4 }}>{c.title}</h2>
+          <h2>{c.title}</h2>
           <p>
             {realItems.length} {realItems.length === 1 ? c.session : c.sessions}
             {!hideBaseline && baseline.count > 0 && (
@@ -182,7 +183,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
             <>
               <button
                 type="button"
-                className="button quiet"
+                className="button quiet compact"
                 onClick={() =>
                   triggerDownload(
                     `voxscreen-${slug}.json`,
@@ -195,7 +196,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
               </button>
               <button
                 type="button"
-                className="button quiet"
+                className="button quiet compact"
                 onClick={() =>
                   triggerDownload(
                     `voxscreen-${slug}.csv`,
@@ -209,7 +210,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
             </>
           )}
           {items.length > 0 && (
-            <button type="button" className="button outline" onClick={handleClear}>
+            <button type="button" className="button outline compact" onClick={handleClear}>
               {c.clear}
             </button>
           )}
@@ -234,7 +235,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
             ))}
           </select>
           {!adding ? (
-            <button type="button" className="button quiet" onClick={() => setAdding(true)}>
+            <button type="button" className="button quiet compact" onClick={() => setAdding(true)}>
               {c.addProfile}
             </button>
           ) : (
@@ -243,12 +244,13 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
                 type="text"
                 value={newName}
                 placeholder={c.placeholder}
+                aria-label={c.placeholder}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleAddProfile();
                 }}
               />
-              <button type="button" className="button primary" onClick={handleAddProfile}>
+              <button type="button" className="button primary compact" onClick={handleAddProfile}>
                 {c.save}
               </button>
             </div>
@@ -297,7 +299,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
                     aria-label={c.del}
                     onClick={() => deleteSession(s.id)}
                   >
-                    ×
+                    <Icon name="close" size={18} />
                   </button>
                 </span>
               </li>

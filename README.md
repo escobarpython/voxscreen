@@ -61,7 +61,8 @@ Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `m
 - **Audio Quality Gate & Inconclusive Transcript Guard:** Automatically rejects silence, constant noise, short clips (<10s), and severe clipping before scoring; blocks empty, short (<15 words), repetitive, non-language gibberish, or possibly off-topic transcripts with an explicit **Inconclusive** state (never a reassuring "low attention" message) and lets the user **edit & re-score the transcript** live.
 - **Explicit LGPD/Privacy Opt-In:** Cloud transcription (`/api/transcribe` via Groq Whisper Large v3 Turbo) is **unchecked by default** and enforced server-side (HTTP 403 without explicit `consent=true`). Users can also choose **Browser Speech (no Groq)** (uses browser Web Speech API without Groq) or edit/type the transcript manually.
 - **Longitudinal Caregiver / UBS Workflow:** Multi-participant profiles in `localStorage`, personal baseline (`Δ` vs. prior real sessions strictly filtered by **same language, same engine mode, and same model version**, currently voxscreen-pitt-onnx-v2.3, excluding demos, inconclusive runs, and sessions from earlier versions), **JSON & CSV export** (with formula-injection escaping), and printable A4 summary locked to the session's own participant.
-- **Security Headers & Accessibility:** Full security headers including **Content-Security-Policy** (compatible with Next.js + ONNX WASM + Web Workers), spoken instructions (Web Speech Synthesis), `A / A+` typography toggle, and EN / PT-BR / ES UI (with translated experimental cross-lingual notices for PT/ES).
+- **Two Levels of Detail:** The person sees one scene, one record button and a plain-language result with next steps. A collapsible **Clinician view** holds the speech timeline, pause list, annotated transcript and editor, ICU coverage, all measures, the model card with feature contributions, and longitudinal history with exports. The PDF report always prints in full, whichever section is open.
+- **Security Headers & Accessibility:** Full security headers including **Content-Security-Policy** (compatible with Next.js + ONNX WASM + Web Workers), recorded spoken instructions (with Web Speech Synthesis as fallback), large text by default with a toggle, and EN / PT-BR / ES UI (with translated experimental cross-lingual notices for PT/ES).
 
 ---
 
@@ -72,7 +73,7 @@ Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `m
 npm ci
 npm run dev
 
-# 2. Run full verification suite (TypeScript, ESLint, 37 Vitest unit + synthetic parity tests, Production build)
+# 2. Run full verification suite (TypeScript, ESLint, 45 Vitest unit + synthetic parity tests, Production build)
 npx tsc --noEmit
 npm run lint
 npm test

@@ -20,15 +20,17 @@ import {
   subscribeProfiles,
   subscribeSessions,
 } from "@/lib/history/sessions";
+import { RESULT } from "@/lib/copy";
 import { localeFor, type Language } from "@/lib/i18n";
-import { setMotion } from "@/lib/motion/motion";
 import type { ServiceWord } from "@/lib/nlp/timing";
 import { MODEL_CARD } from "@/lib/scoring/model";
 import { preloadOnnxSession } from "@/lib/scoring/onnx";
 import HistoryPanel from "./HistoryPanel";
 import { useI18n } from "./I18nProvider";
+import Icon from "./Icon";
 import KitchenScene from "./scene/KitchenScene";
 import SceneFigure from "./scene/SceneFigure";
+import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
 type SpeechRecognitionLike = {
@@ -77,9 +79,9 @@ const COPY = {
     scene: "Ilustração de cozinha para descrever em voz alta",
     enlarge: "Ampliar imagem",
     close: "Fechar imagem",
-    record: "Começar a gravar (até 1 minuto)",
+    record: "Começar a gravar",
     stop: "Parar gravação",
-    hint: "Fale do seu jeito, com calma, por pelo menos 15 segundos. Não há pressa: pare quando terminar.",
+    hint: "Fale do seu jeito, com calma, por pelo menos 15 segundos. Você tem até um minuto e pode parar quando terminar.",
     listen: "Ouvir as instruções",
     stopListen: "Parar áudio",
     spokenInstructions:
@@ -97,7 +99,12 @@ const COPY = {
     ],
     timeLeft: "Tempo restante",
     analyzingTitle: "Obrigado! Estamos preparando o seu resultado…",
-    analyzingSteps: ["Organizando o áudio", "Observando as pausas e o ritmo da sua fala", "Lendo com atenção o que você contou", "Juntando tudo no seu resultado"],
+    analyzingSteps: [
+      "Organizando o áudio",
+      "Observando as pausas e o ritmo da sua fala",
+      "Lendo com atenção o que você contou",
+      "Juntando tudo no seu resultado",
+    ],
     technicalDetails: "Detalhes técnicos",
     modeLabel: "Modo de transcrição",
     modeCloud: "Whisper na nuvem (Groq)",
@@ -106,8 +113,8 @@ const COPY = {
       "Concordo em enviar apenas este áudio para a API da Groq para transcrição. O VoxScreen não armazena gravações em servidor.",
     localNote:
       "Usa a Web Speech API do navegador sem enviar áudio à Groq (o navegador pode usar o serviço de voz do fabricante/SO). Para não usar nenhum serviço de voz, edite ou digite a transcrição manualmente após gravar.",
-    try1: "Testar amostra 1",
-    try2: "Testar amostra 2",
+    try1: "Amostra 1",
+    try2: "Amostra 2",
     partial: "Não conseguimos escrever automaticamente o que você disse",
     partialBody: "Tudo bem, isso acontece. Você pode escrever ou corrigir o que disse, ou continuar só com a análise do som da sua voz.",
     textLabel: "O que você disse",
@@ -116,14 +123,12 @@ const COPY = {
     voiceOnly: "Continuar só com o som da voz",
     acousticOnlyBadge: "Só o som da voz — sem análise das palavras",
     new: "Nova gravação",
-    print: "Exportar / Imprimir PDF clínico",
     other: "Ver a outra amostra",
     low: "Baixa atenção",
     moderate: "Atenção moderada",
     elevated: "Atenção elevada",
     inconclusive: "Ainda não deu para concluir",
-    disclaimer:
-      "Triagem vocal indicativa e monitoramento longitudinal. Não constitui diagnóstico médico nem substitui avaliação clínica.",
+    disclaimer: "Triagem vocal indicativa e monitoramento longitudinal. Não constitui diagnóstico médico nem substitui avaliação clínica.",
     insights: "O que mais pesou nesta gravação",
     icuTitle: "Cobertura semântica da cena (ICUs)",
     icuMentioned: "Mencionados",
@@ -159,9 +164,12 @@ const COPY = {
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "Nesta gravação, sua fala ficou dentro das faixas esperadas. Para acompanhar ao longo do tempo, repita a triagem em 3–6 meses no mesmo perfil e assim construa sua linha de base pessoal.",
-      moderate: "Acima do limiar de alta sensibilidade da atenção primária (p ≥ 0,3739 · 85,9% sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
-      elevated: "Desvio consistente em múltiplos marcadores de fala/conteúdo (p ≥ 0,65). Exporte o relatório clínico em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
-      inconclusive: "Desta vez não conseguimos gerar um resultado, porque o texto ficou vazio, curto, muito repetitivo, fora do tema ou não foi reconhecido no idioma escolhido. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo em um lugar tranquilo, falando naturalmente por 30 a 60 segundos, ou toque em “Editar / completar transcrição” abaixo.",
+      moderate:
+        "Acima do limiar de alta sensibilidade da atenção primária (p ≥ 0,3739 · 85,9% sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
+      elevated:
+        "Desvio consistente em múltiplos marcadores de fala/conteúdo (p ≥ 0,65). Exporte o relatório clínico em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
+      inconclusive:
+        "Desta vez não conseguimos gerar um resultado, porque o texto ficou vazio, curto, muito repetitivo, fora do tema ou não foi reconhecido no idioma escolhido. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo em um lugar tranquilo, falando naturalmente por 30 a 60 segundos, ou toque em “Editar / completar transcrição” abaixo.",
     },
   },
   en: {
@@ -169,9 +177,9 @@ const COPY = {
     scene: "Kitchen illustration to describe aloud",
     enlarge: "Enlarge image",
     close: "Close image",
-    record: "Start recording (up to 1 minute)",
+    record: "Start recording",
     stop: "Stop recording",
-    hint: "Speak in your own way, calmly, for at least 15 seconds. There is no rush: stop whenever you finish.",
+    hint: "Speak in your own way, calmly, for at least 15 seconds. You have up to one minute and can stop whenever you finish.",
     listen: "Listen to instructions",
     stopListen: "Stop audio",
     spokenInstructions:
@@ -189,17 +197,21 @@ const COPY = {
     ],
     timeLeft: "Time left",
     analyzingTitle: "Thank you! We're preparing your result…",
-    analyzingSteps: ["Getting the audio ready", "Looking at the pauses and rhythm of your speech", "Reading carefully what you told us", "Putting it all together in your result"],
+    analyzingSteps: [
+      "Getting the audio ready",
+      "Looking at the pauses and rhythm of your speech",
+      "Reading carefully what you told us",
+      "Putting it all together in your result",
+    ],
     technicalDetails: "Technical details",
     modeLabel: "Transcription mode",
     modeCloud: "Cloud Whisper (Groq)",
     modeLocal: "Browser Speech (no Groq)",
-    consentText:
-      "I consent to send this audio clip to Groq API for transcription. VoxScreen does not store recordings on any server.",
+    consentText: "I consent to send this audio clip to Groq API for transcription. VoxScreen does not store recordings on any server.",
     localNote:
       "Uses the browser Web Speech API without sending audio to Groq (your browser may still use its OS/vendor speech service). To avoid any speech service, edit or type the transcript manually after recording.",
-    try1: "Try sample 1",
-    try2: "Try sample 2",
+    try1: "Sample 1",
+    try2: "Sample 2",
     partial: "We couldn't write down what you said automatically",
     partialBody: "That's okay, it happens. You can type or correct what you said, or continue with just the sound of your voice.",
     textLabel: "What you said",
@@ -208,7 +220,6 @@ const COPY = {
     voiceOnly: "Continue with just the sound of my voice",
     acousticOnlyBadge: "Voice sound only — words not analyzed",
     new: "New recording",
-    print: "Export / Print Clinical PDF",
     other: "Try the other sample",
     low: "Low attention",
     moderate: "Moderate attention",
@@ -251,9 +262,12 @@ const COPY = {
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "In this recording, your speech was within the expected reference ranges. To follow it over time, repeat the screening in 3–6 months under the same profile to build your personal baseline.",
-      moderate: "Above the Primary Care High-Sensitivity threshold (p ≥ 0.3739 · 85.9% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
-      elevated: "Consistent deviations across multiple speech/content markers (p ≥ 0.65). Export the Clinical PDF report and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
-      inconclusive: "This time we couldn't produce a result, because the text was empty, too short, very repetitive, off-topic, or not recognized in the selected language. This says nothing about your memory. Whenever you like, record again in a quiet place, speaking naturally for 30–60 seconds, or tap “Edit / complete transcript” below.",
+      moderate:
+        "Above the Primary Care High-Sensitivity threshold (p ≥ 0.3739 · 85.9% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
+      elevated:
+        "Consistent deviations across multiple speech/content markers (p ≥ 0.65). Export the Clinical PDF report and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
+      inconclusive:
+        "This time we couldn't produce a result, because the text was empty, too short, very repetitive, off-topic, or not recognized in the selected language. This says nothing about your memory. Whenever you like, record again in a quiet place, speaking naturally for 30–60 seconds, or tap “Edit / complete transcript” below.",
     },
   },
   es: {
@@ -261,9 +275,9 @@ const COPY = {
     scene: "Ilustración de cocina para describir en voz alta",
     enlarge: "Ampliar imagen",
     close: "Cerrar imagen",
-    record: "Empezar a grabar (hasta 1 minuto)",
+    record: "Empezar a grabar",
     stop: "Detener grabación",
-    hint: "Habla a tu manera, con calma, durante al menos 15 segundos. No hay prisa: detente cuando termines.",
+    hint: "Habla a tu manera, con calma, durante al menos 15 segundos. Tienes hasta un minuto y puedes detenerte cuando termines.",
     listen: "Escuchar las instrucciones",
     stopListen: "Detener audio",
     spokenInstructions:
@@ -281,17 +295,21 @@ const COPY = {
     ],
     timeLeft: "Tiempo restante",
     analyzingTitle: "¡Gracias! Estamos preparando tu resultado…",
-    analyzingSteps: ["Organizando el audio", "Observando las pausas y el ritmo de tu habla", "Leyendo con atención lo que contaste", "Reuniendo todo en tu resultado"],
+    analyzingSteps: [
+      "Organizando el audio",
+      "Observando las pausas y el ritmo de tu habla",
+      "Leyendo con atención lo que contaste",
+      "Reuniendo todo en tu resultado",
+    ],
     technicalDetails: "Detalles técnicos",
     modeLabel: "Modo de transcripción",
     modeCloud: "Whisper en la nube (Groq)",
     modeLocal: "Voz del Navegador (sin Groq)",
-    consentText:
-      "Acepto enviar este audio a la API de Groq para su transcripción. VoxScreen no guarda grabaciones en servidores.",
+    consentText: "Acepto enviar este audio a la API de Groq para su transcripción. VoxScreen no guarda grabaciones en servidores.",
     localNote:
       "Usa la Web Speech API del navegador sin enviar audio a Groq (el navegador puede usar el servicio de voz del sistema/fabricante). Para no usar ningún servicio de voz, edita o escribe la transcripción manualmente tras grabar.",
-    try1: "Probar muestra 1",
-    try2: "Probar muestra 2",
+    try1: "Muestra 1",
+    try2: "Muestra 2",
     partial: "No pudimos escribir automáticamente lo que dijiste",
     partialBody: "No pasa nada, a veces ocurre. Puedes escribir o corregir lo que dijiste, o continuar solo con el sonido de tu voz.",
     textLabel: "Lo que dijiste",
@@ -300,14 +318,12 @@ const COPY = {
     voiceOnly: "Continuar solo con el sonido de la voz",
     acousticOnlyBadge: "Solo el sonido de la voz — sin análisis de las palabras",
     new: "Nueva grabación",
-    print: "Exportar / Imprimir PDF clínico",
     other: "Probar la otra muestra",
     low: "Atención baja",
     moderate: "Atención moderada",
     elevated: "Atención elevada",
     inconclusive: "Todavía no se pudo concluir",
-    disclaimer:
-      "Cribado vocal indicativo y seguimiento longitudinal. No es un diagnóstico médico ni sustituye una evaluación clínica.",
+    disclaimer: "Cribado vocal indicativo y seguimiento longitudinal. No es un diagnóstico médico ni sustituye una evaluación clínica.",
     insights: "Qué impulsó esta grabación",
     icuTitle: "Cobertura semántica de la escena (ICUs)",
     icuMentioned: "Mencionados",
@@ -343,9 +359,12 @@ const COPY = {
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "En esta grabación, tu habla quedó dentro de los rangos esperados. Para seguirla a lo largo del tiempo, repite el cribado en 3–6 meses en el mismo perfil y así construye tu línea base personal.",
-      moderate: "Por encima del umbral de alta sensibilidad de atención primaria (p ≥ 0,3739 · 85,9% sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
-      elevated: "Desviación consistente en múltiples marcadores de habla/contenido (p ≥ 0,65). Exporta el informe clínico en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
-      inconclusive: "Esta vez no pudimos generar un resultado, porque el texto quedó vacío, demasiado corto, muy repetitivo, fuera de tema o no se reconoció en el idioma elegido. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo en un lugar tranquilo, hablando con naturalidad durante 30–60 segundos, o pulsa “Editar / completar transcripción” abajo.",
+      moderate:
+        "Por encima del umbral de alta sensibilidad de atención primaria (p ≥ 0,3739 · 85,9% sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
+      elevated:
+        "Desviación consistente en múltiples marcadores de habla/contenido (p ≥ 0,65). Exporta el informe clínico en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
+      inconclusive:
+        "Esta vez no pudimos generar un resultado, porque el texto quedó vacío, demasiado corto, muy repetitivo, fuera de tema o no se reconoció en el idioma elegido. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo en un lugar tranquilo, hablando con naturalidad durante 30–60 segundos, o pulsa “Editar / completar transcripción” abajo.",
     },
   },
 } as const;
@@ -353,9 +372,13 @@ const COPY = {
 const fam = (f: string, c: { paused: string; hesitations: string; pace: string; vocabulary: string; voice: string }) =>
   ({ pauses: c.paused, hesitation: c.hesitations, pace: c.pace, vocabulary: c.vocabulary, voice: c.voice })[f] ?? f;
 
+const CLINICIAN_TABS = ["speech", "scene", "measures", "model", "history"] as const;
+type ClinicianTab = (typeof CLINICIAN_TABS)[number];
+
 export default function ScreenView() {
   const { lang } = useI18n();
   const c = COPY[lang];
+  const r = RESULT[lang];
   const query = useSearchParams();
   const sessions = useSyncExternalStore(subscribeSessions, readSessions, readOnServer);
   const profiles = useSyncExternalStore(subscribeProfiles, readProfiles, readProfilesOnServer);
@@ -378,6 +401,9 @@ export default function ScreenView() {
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [playTime, setPlayTime] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [clinicianOpen, setClinicianOpen] = useState(false);
+  const [tab, setTab] = useState<ClinicianTab>("speech");
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const instructionsRef = useRef<HTMLAudioElement>(null);
@@ -475,6 +501,9 @@ export default function ScreenView() {
   const finish = useCallback((r: AnalysisResult) => {
     setResult(r);
     setRejectedQuality(null);
+    setEditingTranscript(false);
+    setPlaying(false);
+    setPlayTime(0);
     setState("result");
     if (r.band !== "inconclusive") {
       saveSession(toSession(r));
@@ -497,7 +526,7 @@ export default function ScreenView() {
         const ctx = new AudioCtx({ sampleRate: data.sampleRate });
         const audio = ctx.createBuffer(1, data.mono.length, data.sampleRate);
         audio.copyToChannel(data.mono, 0);
-        const r = await assembleResultAsync({
+        const analysis = await assembleResultAsync({
           id: crypto.randomUUID(),
           createdAt: new Date().toISOString(),
           source: "demo",
@@ -510,19 +539,19 @@ export default function ScreenView() {
           audio,
         });
         await ctx.close();
-        finish(r);
+        finish(analysis);
       } catch {
         setErr(
           lang === "pt"
             ? "Não conseguimos preparar a amostra neste navegador. Você pode tentar de novo."
             : lang === "es"
               ? "No pudimos preparar la muestra en este navegador. Puedes intentarlo de nuevo."
-              : "We couldn't prepare the sample in this browser. You can try again."
+              : "We couldn't prepare the sample in this browser. You can try again.",
         );
         setState("idle");
       }
     },
-    [lang, activeProfileId, finish]
+    [lang, activeProfileId, finish],
   );
 
   useEffect(() => {
@@ -573,7 +602,7 @@ export default function ScreenView() {
           setState("rejected");
           return;
         }
-        const r = await assembleResultAsync({
+        const analysis = await assembleResultAsync({
           id: crypto.randomUUID(),
           createdAt: new Date().toISOString(),
           source: "mic",
@@ -586,7 +615,7 @@ export default function ScreenView() {
           audio: buffer,
         });
         pendingAudioRef.current = null;
-        finish(r);
+        finish(analysis);
       } catch {
         setState("idle");
         setErr(
@@ -594,11 +623,11 @@ export default function ScreenView() {
             ? "Não conseguimos analisar esta gravação. Vamos tentar gravar de novo?"
             : lang === "es"
               ? "No pudimos analizar esta grabación. ¿Lo intentamos de nuevo?"
-              : "We couldn't analyze this recording. Shall we try recording again?"
+              : "We couldn't analyze this recording. Shall we try recording again?",
         );
       }
     },
-    [lang, activeProfileId, finish]
+    [lang, activeProfileId, finish],
   );
 
   const stopInstructions = () => {
@@ -671,12 +700,13 @@ export default function ScreenView() {
   async function startRecording() {
     if (startingRef.current || state === "recording" || state === "analyzing") return;
     if (transcribeMode === "groq" && !cloudConsent) {
+      setOptionsOpen(true);
       setErr(
         lang === "pt"
           ? "Antes de gravar, marque a opção de consentimento para enviar o áudio à Groq, ou escolha Fala do Navegador (sem Groq)."
           : lang === "es"
             ? "Antes de grabar, marca la opción de consentimiento para enviar el audio a Groq, o elige Voz del Navegador (sin Groq)."
-            : "Before recording, please tick the consent option to send the audio to Groq, or choose Browser Speech (no Groq)."
+            : "Before recording, please tick the consent option to send the audio to Groq, or choose Browser Speech (no Groq).",
       );
       return;
     }
@@ -756,7 +786,7 @@ export default function ScreenView() {
           if (transcribeMode === "local") {
             const localText = localTranscriptRef.current.trim();
             if (localText.split(/\s+/).filter(Boolean).length >= 15) {
-              const r = await assembleResultAsync({
+              const analysis = await assembleResultAsync({
                 id: crypto.randomUUID(),
                 createdAt: new Date().toISOString(),
                 source: "mic",
@@ -767,7 +797,7 @@ export default function ScreenView() {
                 transcript: localText,
                 audio: buffer,
               });
-              finish(r);
+              finish(analysis);
               return;
             }
             pendingAudioRef.current = buffer;
@@ -785,7 +815,7 @@ export default function ScreenView() {
             const response = await fetch("/api/transcribe", { method: "POST", body: form });
             const d = (await response.json()) as { text?: string; words?: ServiceWord[]; fallback?: boolean };
             if (d.text?.trim()) {
-              const r = await assembleResultAsync({
+              const analysis = await assembleResultAsync({
                 id: crypto.randomUUID(),
                 createdAt: new Date().toISOString(),
                 source: "mic",
@@ -797,7 +827,7 @@ export default function ScreenView() {
                 serviceWords: d.words,
                 audio: buffer,
               });
-              finish(r);
+              finish(analysis);
               return;
             }
           } catch {}
@@ -812,7 +842,7 @@ export default function ScreenView() {
               ? "Não conseguimos abrir esta gravação. Tente de novo ou veja uma das amostras."
               : lang === "es"
                 ? "No pudimos abrir esta grabación. Inténtalo de nuevo o mira una de las muestras."
-                : "We couldn't open this recording. Try again, or look at one of the samples."
+                : "We couldn't open this recording. Try again, or look at one of the samples.",
           );
         }
       };
@@ -830,7 +860,7 @@ export default function ScreenView() {
           ? "Não conseguimos usar o microfone. Veja se o navegador tem permissão para usá-lo, ou experimente uma das amostras."
           : lang === "es"
             ? "No pudimos usar el micrófono. Revisa si el navegador tiene permiso para usarlo, o prueba una de las muestras."
-            : "We couldn't use the microphone. Please check that the browser is allowed to use it, or try one of the samples."
+            : "We couldn't use the microphone. Please check that the browser is allowed to use it, or try one of the samples.",
       );
     } finally {
       startingRef.current = false;
@@ -892,13 +922,14 @@ export default function ScreenView() {
   const resultProfileName = result
     ? resolveSessionProfileName(profiles, result.profileId, lang)
     : resolveSessionProfileName(profiles, activeProfileId, lang);
-  const baseline = result && result.band !== "inconclusive"
-    ? computeBaseline(sessions, result.profileId, result.id, result.score, {
-        lang: result.lang,
-        mode: result.mode,
-        algorithmVersion: result.algorithmVersion,
-      })
-    : null;
+  const baseline =
+    result && result.band !== "inconclusive"
+      ? computeBaseline(sessions, result.profileId, result.id, result.score, {
+          lang: result.lang,
+          mode: result.mode,
+          algorithmVersion: result.algorithmVersion,
+        })
+      : null;
 
   const bandLabel =
     result?.band === "inconclusive"
@@ -930,55 +961,112 @@ export default function ScreenView() {
   const fmt = (n: number, d = 1) =>
     new Intl.NumberFormat(localeFor[lang], { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
 
+  // Without a usable transcript there is no score: the summary explains why and offers the editor right there.
+  const needsTranscript = Boolean(result && (result.insufficientWords || result.mode === "acoustic-only"));
+  const gateMessage = !result
+    ? ""
+    : result.transcriptGateReason === "unrecognized_language"
+      ? lang === "pt"
+        ? "Não reconhecemos o texto no idioma selecionado, então ainda não há resultado. Confira o idioma ou grave de novo."
+        : lang === "es"
+          ? "No reconocimos el texto en el idioma seleccionado, así que todavía no hay resultado. Revisa el idioma o graba de nuevo."
+          : "We didn't recognize the text in the selected language, so there is no result yet. Check the language or record again."
+      : result.transcriptGateReason === "degenerate_transcript"
+        ? lang === "pt"
+          ? "O texto ficou com poucas palavras diferentes ou muitas repetições, então ainda não há resultado. Você pode gravar de novo ou completar a transcrição."
+          : lang === "es"
+            ? "El texto quedó con pocas palabras distintas o muchas repeticiones, así que todavía no hay resultado. Puedes grabar de nuevo o completar la transcripción."
+            : "The text had very few different words or many repetitions, so there is no result yet. You can record again or complete the transcript."
+        : result.transcriptGateReason === "off_topic"
+          ? lang === "pt"
+            ? "A descrição parece não ser sobre a cena da cozinha, então ainda não há resultado. Conte o que está acontecendo na cozinha."
+            : lang === "es"
+              ? "La descripción parece no tratar de la escena de la cocina, así que todavía no hay resultado. Cuenta lo que sucede en la cocina."
+              : "The description doesn't seem to be about the kitchen scene, so there is no result yet. Please tell what is happening in the kitchen."
+          : lang === "pt"
+            ? "Ouvimos poucas palavras (menos de 15), então ainda não há resultado completo. Você pode gravar de novo falando um pouco mais, ou completar a transcrição."
+            : lang === "es"
+              ? "Escuchamos pocas palabras (menos de 15), así que todavía no hay un resultado completo. Puedes grabar de nuevo hablando un poco más, o completar la transcripción."
+              : "We heard only a few words (fewer than 15), so there is no full result yet. You can record again and speak a little longer, or complete the transcript.";
+  const editLabel =
+    lang === "pt" ? "Editar / completar transcrição" : lang === "es" ? "Editar / completar transcripción" : "Edit / complete transcript";
+  const openEditor = () => {
+    if (!result) return;
+    setEditedTranscript(result.transcript);
+    setEditingTranscript(true);
+  };
+  const transcriptEditor = editingTranscript ? (
+    <div className="transcript-edit-box">
+      <label htmlFor="edit-transcript-area" className="field-label">
+        {lang === "pt"
+          ? "Corrigir ou completar o que foi dito (pelo menos 15 palavras)"
+          : lang === "es"
+            ? "Corregir o completar lo que se dijo (al menos 15 palabras)"
+            : "Correct or complete what was said (at least 15 words)"}
+      </label>
+      <textarea id="edit-transcript-area" rows={4} value={editedTranscript} onChange={(e) => setEditedTranscript(e.target.value)} />
+      <div className="button-row">
+        <button type="button" className="button primary compact" disabled={rescoring} onClick={() => void handleRescoreTranscript()}>
+          {rescoring ? "..." : lang === "pt" ? "Analisar de novo" : lang === "es" ? "Analizar de nuevo" : "Analyze again"}
+        </button>
+        <button type="button" className="button quiet compact" onClick={() => setEditingTranscript(false)}>
+          {lang === "pt" ? "Cancelar" : lang === "es" ? "Cancelar" : "Cancel"}
+        </button>
+      </div>
+    </div>
+  ) : null;
+
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const at = CLINICIAN_TABS.indexOf(tab);
+    const last = CLINICIAN_TABS.length - 1;
+    const to =
+      e.key === "ArrowRight"
+        ? at === last
+          ? 0
+          : at + 1
+        : e.key === "ArrowLeft"
+          ? at === 0
+            ? last
+            : at - 1
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? last
+              : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    setTab(CLINICIAN_TABS[to]);
+    document.getElementById(`tab-${CLINICIAN_TABS[to]}`)?.focus();
+  };
+  const panel = (name: ClinicianTab) => ({
+    id: `panel-${name}`,
+    role: "tabpanel",
+    "aria-labelledby": `tab-${name}`,
+    className: tab === name ? "tab-panel" : "tab-panel screen-hide",
+  });
+
   return (
     <>
-      <SiteHeader />
+      <SiteHeader cta={false} />
       <main className="container screen-main">
-        <section className="screen-title">
-          <h1>{c.title}</h1>
-          {state !== "result" && (
-            <div className="listen-controls screen-only">
-              <audio
-                ref={instructionsRef}
-                src={`/audio/instructions-${lang}.mp3`}
-                preload="auto"
-                onEnded={() => {
-                  setSpeakingHelp(false);
-                  setInstructionsEnded(true);
-                }}
-                onError={() => {
-                  // Only react while this recording is the active playback (not after stop or a language switch).
-                  const audio = instructionsRef.current;
-                  if (speakingHelp && audio && !audio.paused) speakInstructionsFallback();
-                }}
-              />
-              {speakingHelp ? (
-                <button type="button" className="button outline listen-btn" onClick={stopInstructions}>
-                  ■ {c.stopListen}
-                </button>
-              ) : (
-                <button type="button" className="button outline listen-btn" onClick={playInstructions}>
-                  {instructionsEnded ? "↻ " + c.replay : "🔊 " + c.listen}
-                </button>
-              )}
-            </div>
-          )}
-          {state !== "result" && (
-            <details className="instructions-text screen-only">
-              <summary>{lang === "pt" ? "Ler as instruções" : lang === "es" ? "Leer las instrucciones" : "Read the instructions"}</summary>
-              <p>{c.instructionsText}</p>
-            </details>
-          )}
-          {instructionsFailed && (
-            <p className="record-help" role="status">
-              {c.listenError}
-            </p>
-          )}
-        </section>
-
         {state !== "result" && (
-          <div className="screen-layout">
-            <div>
+          <div className="screen-layout" data-state={state}>
+            <h1 className="screen-title">{c.title}</h1>
+            <audio
+              ref={instructionsRef}
+              src={`/audio/instructions-${lang}.mp3`}
+              preload="auto"
+              onEnded={() => {
+                setSpeakingHelp(false);
+                setInstructionsEnded(true);
+              }}
+              onError={() => {
+                // Only react while this recording is the active playback (not after stop or a language switch).
+                const audio = instructionsRef.current;
+                if (speakingHelp && audio && !audio.paused) speakInstructionsFallback();
+              }}
+            />
+            <div className="scene-column">
               <div className="scene-plate">
                 <div className="scene-frame">
                   <SceneFigure label={c.scene} openLabel={c.enlarge} closeLabel={c.close}>
@@ -986,20 +1074,13 @@ export default function ScreenView() {
                   </SceneFigure>
                 </div>
               </div>
-              <p className="record-help">
-                {lang === "pt"
-                  ? "Olhe a imagem com calma. Se preferir, ouça as instruções em voz alta ou veja uma amostra antes de começar."
-                  : lang === "es"
-                    ? "Mira la imagen con calma. Si lo prefieres, escucha las instrucciones en voz alta o mira una muestra antes de empezar."
-                    : "Look at the picture calmly. If you prefer, listen to the instructions aloud or look at a sample before you begin."}
-              </p>
             </div>
 
             <section className="record-panel">
               {state === "recording" ? (
                 <div className="recording-layout">
                   <div>
-                    <Dial elapsed={recordingSec} lang={lang} />
+                    <Dial elapsed={recordingSec} />
                   </div>
                   <div className="live-stack">
                     <span className="live-pill">
@@ -1009,12 +1090,13 @@ export default function ScreenView() {
                     <p className="record-help encourage" aria-live="polite">
                       {c.encourage[recordingSec < 6 ? 0 : recordingSec < 20 ? 1 : recordingSec < 45 ? 2 : 3]}
                     </p>
-                    <p className="record-help time-left">
+                    <p className="visually-hidden">
                       {c.timeLeft}: {String(Math.floor((60 - recordingSec) / 60)).padStart(2, "0")}:
                       {String((60 - recordingSec) % 60).padStart(2, "0")}
                     </p>
                   </div>
                   <button type="button" className="button stop record-action" onClick={stopRecording}>
+                    <Icon name="stop" />
                     {c.stop}
                   </button>
                 </div>
@@ -1023,7 +1105,7 @@ export default function ScreenView() {
                   <h2 aria-live="polite">{c.analyzingTitle}</h2>
                   <ul className="analyzing-list">
                     {c.analyzingSteps.map((step) => (
-                      <li key={step}>◌ &nbsp;{step}</li>
+                      <li key={step}>{step}</li>
                     ))}
                   </ul>
                 </>
@@ -1035,10 +1117,14 @@ export default function ScreenView() {
                       <li key={reason}>{c.reasons[reason]}</li>
                     ))}
                   </ul>
-                  <details className="technical-details">
-                    <summary>{c.technicalDetails}</summary>
+                  <details className="disclosure">
+                    <summary>
+                      {c.technicalDetails}
+                      <Icon name="chevron" />
+                    </summary>
                     <p className="mono">
-                      SNR: {fmt(rejectedQuality.snrDb, 1)} dB · {fmt(rejectedQuality.speechDurationSec, 1)} s / {fmt(rejectedQuality.durationSec, 1)} s
+                      SNR: {fmt(rejectedQuality.snrDb, 1)} dB · {fmt(rejectedQuality.speechDurationSec, 1)} s /{" "}
+                      {fmt(rejectedQuality.durationSec, 1)} s
                     </p>
                   </details>
                   <button
@@ -1056,15 +1142,10 @@ export default function ScreenView() {
                 <>
                   <h2>{c.partial}</h2>
                   <p>{c.partialBody}</p>
-                  <label htmlFor="transcript" className="eyebrow">
+                  <label htmlFor="transcript" className="field-label">
                     {c.textLabel}
                   </label>
-                  <textarea
-                    className="fallback-area"
-                    id="transcript"
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                  />
+                  <textarea className="fallback-area" id="transcript" value={draft} onChange={(e) => setDraft(e.target.value)} />
                   <p className="record-help">{c.textHint}</p>
                   <button
                     type="button"
@@ -1077,7 +1158,6 @@ export default function ScreenView() {
                   <button
                     type="button"
                     className="button outline record-action"
-                    style={{ marginTop: 12 }}
                     onClick={() => {
                       const b = pendingAudioRef.current;
                       if (b) void analyzeMicBuffer(b, "");
@@ -1088,69 +1168,92 @@ export default function ScreenView() {
                 </>
               ) : (
                 <>
-                  <Dial elapsed={0} lang={lang} />
-                  <button type="button" className="button primary record-action" onClick={() => void startRecording()}>
-                    {c.record}
-                  </button>
-                  <p className="record-help">{c.hint}</p>
+                  <div className="instructions">
+                    {speakingHelp ? (
+                      <button type="button" className="button outline listen-btn" onClick={stopInstructions}>
+                        <Icon name="stop" /> {c.stopListen}
+                      </button>
+                    ) : (
+                      <button type="button" className="button outline listen-btn" onClick={playInstructions}>
+                        <Icon name={instructionsEnded ? "replay" : "speaker"} /> {instructionsEnded ? c.replay : c.listen}
+                      </button>
+                    )}
+                    {instructionsFailed && (
+                      <p className="record-help" role="status">
+                        {c.listenError}
+                      </p>
+                    )}
+                    <details className="disclosure" open={instructionsFailed || undefined}>
+                      <summary>
+                        {lang === "pt" ? "Ler as instruções" : lang === "es" ? "Leer las instrucciones" : "Read the instructions"}
+                        <Icon name="chevron" />
+                      </summary>
+                      <p>{c.instructionsText}</p>
+                    </details>
+                  </div>
 
-                  <div className="mode-box">
-                    <span className="eyebrow">{c.modeLabel}</span>
-                    <div className="mode-pills" role="radiogroup" aria-label={c.modeLabel}>
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={transcribeMode === "groq"}
-                        className={transcribeMode === "groq" ? "mode-pill active" : "mode-pill"}
-                        onClick={() => setTranscribeMode("groq")}
-                      >
-                        {c.modeCloud}
-                      </button>
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={transcribeMode === "local"}
-                        className={transcribeMode === "local" ? "mode-pill active" : "mode-pill"}
-                        onClick={() => setTranscribeMode("local")}
-                      >
-                        {c.modeLocal}
-                      </button>
-                    </div>
+                  <div className="record-block">
+                    <p className="record-help">{c.hint}</p>
                     {transcribeMode === "groq" ? (
-                      <label className="transcribe-toggle">
-                        <input
-                          type="checkbox"
-                          checked={cloudConsent}
-                          onChange={(e) => setCloudConsent(e.target.checked)}
-                        />{" "}
-                        {c.consentText}
+                      <label className="consent">
+                        <input type="checkbox" checked={cloudConsent} onChange={(e) => setCloudConsent(e.target.checked)} />
+                        <span>{c.consentText}</span>
                       </label>
                     ) : (
-                      <p className="record-help">{c.localNote}</p>
+                      <p className="consent-note">{c.localNote}</p>
                     )}
+                    {err && (
+                      <p role="alert" className="status">
+                        {err}
+                      </p>
+                    )}
+                    <button type="button" className="button primary record-action" onClick={() => void startRecording()}>
+                      <Icon name="mic" size={26} /> {c.record}
+                    </button>
                   </div>
 
-                  <div className="sample-actions">
-                    <button type="button" className="button outline" onClick={() => void runSample(1)}>
-                      {c.try1}
-                    </button>
-                    <button type="button" className="button outline" onClick={() => void runSample(2)}>
-                      {c.try2}
-                    </button>
-                  </div>
+                  <details className="disclosure" open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>
+                    <summary>
+                      {r.options}
+                      <Icon name="chevron" />
+                    </summary>
+                    <div className="mode-pills" role="radiogroup" aria-label={c.modeLabel}>
+                      {(["groq", "local"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          role="radio"
+                          aria-checked={transcribeMode === mode}
+                          className="mode-pill"
+                          onClick={() => {
+                            setTranscribeMode(mode);
+                            setErr("");
+                          }}
+                        >
+                          {mode === "groq" ? c.modeCloud : c.modeLocal}
+                        </button>
+                      ))}
+                    </div>
+                  </details>
                 </>
               )}
-              {err && (
-                <p role="status" className="status">
-                  {err}
-                </p>
-              )}
             </section>
+            {state === "idle" && (
+              <p className="sample-row">
+                <span>{r.samplesLead}</span>
+                <button type="button" className="text-link" onClick={() => void runSample(1)}>
+                  {c.try1}
+                </button>
+                <button type="button" className="text-link" onClick={() => void runSample(2)}>
+                  {c.try2}
+                </button>
+              </p>
+            )}
           </div>
         )}
 
-        {result && (
-          <section className="result-section" id="results">
+        {state === "result" && result && (
+          <section className="results" id="results">
             <div className="print-meta">
               <h1>
                 {lang === "pt"
@@ -1166,34 +1269,16 @@ export default function ScreenView() {
               <p>
                 SNR: {fmt(result.quality.snrDb, 1)} dB ({result.quality.status}) ·{" "}
                 {lang === "pt" ? "Fala" : lang === "es" ? "Habla" : "Speech"}: {fmt(result.quality.speechDurationSec, 1)} s /{" "}
-                {fmt(result.durationSec, 1)} s
-                {result.icu ? ` · ICUs: ${result.icu.icuCount}/${result.icu.icuTotal}` : ""}
+                {fmt(result.durationSec, 1)} s{result.icu ? ` · ICUs: ${result.icu.icuCount}/${result.icu.icuTotal}` : ""}
                 {baseline && baseline.count > 0
                   ? ` · Baseline: ${baseline.meanScore}/100 (${baseline.latestDelta !== null && baseline.latestDelta >= 0 ? "+" : ""}${baseline.latestDelta ?? 0})`
                   : ""}
               </p>
             </div>
 
-            <div className="result-actions screen-only">
-              <button
-                type="button"
-                className="button primary"
-                onClick={() => {
-                  setResult(null);
-                  setState("idle");
-                  setErr("");
-                }}
-              >
-                {c.new}
-              </button>
-              <button type="button" className="button outline" onClick={() => window.print()}>
-                {c.print}
-              </button>
-              {result.source === "demo" && (
-                <button type="button" className="button outline" onClick={() => void runSample(result.sample === 1 ? 2 : 1)}>
-                  {c.other}
-                </button>
-              )}
+            <div className="page-title screen-only">
+              <h1>{result.source === "demo" ? r.demoTitle : r.title}</h1>
+              {result.source === "demo" && <p className="lede">{r.demoNote}</p>}
             </div>
 
             {result.quality.status === "warning" && (
@@ -1202,17 +1287,17 @@ export default function ScreenView() {
               </div>
             )}
 
-            <div className="minute-strip sheet" aria-hidden="true">
+            <div className="minute-strip sheet screen-hide" aria-hidden="true">
               {Array.from({ length: Math.min(120, result.track.level.length) }, (_, i) => {
                 const level = result.track.level[Math.floor((i * result.track.level.length) / 120)] ?? 0;
                 return <i key={i} style={{ height: `${5 + level * 44}px` }} />;
               })}
             </div>
 
-            <div className="result-overview">
+            <div className="result-overview sheet">
               <div>
                 <Gauge score={result.score} band={result.band} lang={lang} />
-                <div className="band-chips">
+                <div className="band-chips screen-hide">
                   {[c.low, c.moderate, c.elevated].map((label, i) => (
                     <span
                       key={label}
@@ -1227,15 +1312,13 @@ export default function ScreenView() {
               </div>
               <div>
                 <h2>{bandLabel}</h2>
-                <div className="meta-badges">
+                <div className="meta-badges screen-hide">
                   <span className="meta-badge mono">SNR {fmt(result.quality.snrDb, 1)} dB</span>
                   <span className="meta-badge mono">{result.algorithmVersion}</span>
-                  {result.mode === "acoustic-only" && (
-                    <span className="meta-badge warn">{c.acousticOnlyBadge}</span>
-                  )}
+                  {result.mode === "acoustic-only" && <span className="meta-badge warn">{c.acousticOnlyBadge}</span>}
                 </div>
                 {baseline && baseline.count > 0 && result.source === "mic" && (
-                  <p className="baseline-note">
+                  <p className="baseline-note screen-hide">
                     {lang === "pt" ? "Linha de base pessoal" : lang === "es" ? "Línea base personal" : "Personal baseline"}:{" "}
                     <strong>{baseline.meanScore}/100</strong> ({baseline.count}{" "}
                     {lang === "pt" ? "sessões" : lang === "es" ? "sesiones" : "sessions"}) · Δ{" "}
@@ -1245,390 +1328,486 @@ export default function ScreenView() {
                     </strong>
                   </p>
                 )}
+                <p className="result-summary screen-only">
+                  {result.band === "inconclusive" ? `${gateMessage} ${r.inconclusiveNote}` : r.summary[result.band]}
+                </p>
                 <p className="ethics-note">{c.disclaimer}</p>
+                {r.experimental && <p className="ethics-note screen-only">{r.experimental}</p>}
               </div>
             </div>
 
-            <section className="result-section sheet next-steps-card">
-              <h2>{c.nextStepsTitle}</h2>
-              <p>
-                {result.band === "inconclusive" && result.transcriptGateReason === "off_topic"
-                  ? lang === "pt"
-                    ? "Desta vez não geramos um resultado, porque a descrição parece não ser sobre a cena da cozinha. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo ou edite a transcrição contando o que está acontecendo na cozinha."
-                    : lang === "es"
-                      ? "Esta vez no generamos un resultado, porque la descripción parece no tratar de la escena de la cocina. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo o edita la transcripción contando lo que sucede en la cocina."
-                      : "This time we didn't generate a result, because the description doesn't seem to be about the kitchen scene. This says nothing about your memory. Whenever you like, record again or edit the transcript to tell what is happening in the kitchen."
-                  : c.nextSteps[result.band]}
-              </p>
-            </section>
-
-            {result.icu && (
-              <section className="result-section sheet icu-panel">
-                <div className="icu-header">
-                  <h2>{c.icuTitle}</h2>
-                  <strong className="mono">
-                    {result.icu.icuCount} / {result.icu.icuTotal} ({Math.round(result.icu.icuCoverage * 100)}%) ·{" "}
-                    {fmt(result.icu.icuPerMinute, 1)} /min
-                  </strong>
+            <div className="result-next screen-only">
+              {result.band !== "inconclusive" && (
+                <div>
+                  <h2>{r.nextTitle}</h2>
+                  <ul className="next-list">
+                    {r.next[result.band].map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="icu-groups">
+              )}
+              {needsTranscript && transcriptEditor}
+              <div className="button-row">
+                {needsTranscript ? (
+                  !editingTranscript && (
+                    <button type="button" className="button primary" onClick={openEditor}>
+                      {editLabel}
+                    </button>
+                  )
+                ) : (
+                  <button type="button" className="button primary" onClick={() => window.print()}>
+                    {r.saveReport}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="button outline"
+                  onClick={() => {
+                    setResult(null);
+                    setState("idle");
+                    setErr("");
+                  }}
+                >
+                  {c.new}
+                </button>
+                {result.source === "demo" && (
+                  <button type="button" className="text-link" onClick={() => void runSample(result.sample === 1 ? 2 : 1)}>
+                    {c.other}
+                  </button>
+                )}
+                {needsTranscript && (
+                  <button type="button" className="text-link" onClick={() => window.print()}>
+                    {r.saveReport}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="clinician-toggle screen-only"
+              data-clinician-toggle
+              aria-expanded={clinicianOpen}
+              aria-controls="clinician-view"
+              onClick={() => setClinicianOpen((open) => !open)}
+            >
+              <span>
+                <strong>{r.clinicianTitle}</strong>
+                <span>{r.clinicianBody}</span>
+              </span>
+              <span className="toggle-state">
+                {clinicianOpen ? r.hide : r.show} <Icon name="chevron" />
+              </span>
+            </button>
+
+            {/* Everything below stays mounted so the PDF report always prints in full, whichever tab is open. */}
+            <div id="clinician-view" className={clinicianOpen ? "clinician-view" : "clinician-view screen-hide"}>
+              <dl className="facts screen-only">
+                <div>
+                  <dt>{r.facts.signal}</dt>
+                  <dd>SNR {fmt(result.quality.snrDb, 1)} dB</dd>
+                </div>
+                <div>
+                  <dt>{r.facts.speech}</dt>
+                  <dd>
+                    {fmt(result.quality.speechDurationSec, 1)} / {fmt(result.durationSec, 1)} s
+                  </dd>
+                </div>
+                {baseline && baseline.count > 0 && result.source === "mic" && (
                   <div>
-                    <span className="eyebrow">{c.icuMentioned}</span>
-                    <div className="icu-chips">
-                      {result.icu.mentioned.map((item) => (
-                        <span key={item.id} className="icu-chip hit">
-                          ✓ {item.label[lang]}
-                        </span>
-                      ))}
+                    <dt>{r.facts.baseline}</dt>
+                    <dd>
+                      {baseline.meanScore}/100 ({baseline.count} {r.sessions}) · Δ {(baseline.latestDelta ?? 0) >= 0 ? "+" : ""}
+                      {baseline.latestDelta ?? 0} pts
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>{r.facts.bands}</dt>
+                  <dd>
+                    {c.low} &lt; {fmt(MODEL_CARD.highSensThreshold * 100, 2)} · {c.moderate} {fmt(MODEL_CARD.highSensThreshold * 100, 2)}–64
+                    · {c.elevated} 65–100
+                  </dd>
+                </div>
+                <div>
+                  <dt>{r.facts.version}</dt>
+                  <dd>{result.algorithmVersion}</dd>
+                </div>
+              </dl>
+
+              <section className="result-section sheet next-steps-card">
+                <h2>{c.nextStepsTitle}</h2>
+                <p>
+                  {result.band === "inconclusive" && result.transcriptGateReason === "off_topic"
+                    ? lang === "pt"
+                      ? "Desta vez não geramos um resultado, porque a descrição parece não ser sobre a cena da cozinha. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo ou edite a transcrição contando o que está acontecendo na cozinha."
+                      : lang === "es"
+                        ? "Esta vez no generamos un resultado, porque la descripción parece no tratar de la escena de la cocina. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo o edita la transcripción contando lo que sucede en la cocina."
+                        : "This time we didn't generate a result, because the description doesn't seem to be about the kitchen scene. This says nothing about your memory. Whenever you like, record again or edit the transcript to tell what is happening in the kitchen."
+                    : c.nextSteps[result.band]}
+                </p>
+              </section>
+
+              <div className="tabs screen-only" role="tablist" aria-label={r.clinicianTitle} onKeyDown={onTabKey}>
+                {CLINICIAN_TABS.map((name) => (
+                  <button
+                    key={name}
+                    id={`tab-${name}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === name}
+                    aria-controls={`panel-${name}`}
+                    tabIndex={tab === name ? 0 : -1}
+                    onClick={(e) => {
+                      setTab(name);
+                      e.currentTarget.scrollIntoView({ block: "nearest", inline: "center" });
+                    }}
+                  >
+                    {r.tabs[name]}
+                  </button>
+                ))}
+              </div>
+
+              <div {...panel("scene")}>
+                {result.icu && (
+                  <section className="result-section sheet icu-panel">
+                    <div className="icu-header">
+                      <h2>{c.icuTitle}</h2>
+                      <strong className="mono">
+                        {result.icu.icuCount} / {result.icu.icuTotal} ({Math.round(result.icu.icuCoverage * 100)}%) ·{" "}
+                        {fmt(result.icu.icuPerMinute, 1)} /min
+                      </strong>
+                    </div>
+                    <div className="icu-groups">
+                      <div>
+                        <span className="eyebrow">{c.icuMentioned}</span>
+                        <div className="icu-chips">
+                          {result.icu.mentioned.map((item) => (
+                            <span key={item.id} className="icu-chip hit">
+                              ✓ {item.label[lang]}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      {result.icu.missed.length > 0 && (
+                        <div>
+                          <span className="eyebrow">{c.icuMissed}</span>
+                          <div className="icu-chips">
+                            {result.icu.missed.map((item) => (
+                              <span key={item.id} className="icu-chip miss">
+                                {item.label[lang]}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+              </div>
+
+              <div {...panel("model")}>
+                <section className="result-section sheet model-card-panel">
+                  <div className="icu-header">
+                    <h2>{c.modelCardTitle}</h2>
+                    <span className="meta-badge mono">
+                      {result.ml
+                        ? `ONNX: ${result.ml.score}/100 · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
+                        : lang === "pt"
+                          ? "Inconclusivo (ONNX não executado)"
+                          : lang === "es"
+                            ? "Inconcluso (ONNX no ejecutado)"
+                            : "Inconclusive (ONNX not run)"}
+                    </span>
+                  </div>
+                  {result.ml?.fallbackReason && (
+                    <p className="record-help" role="status">
+                      Engine note: {result.ml.fallbackReason} (exact linear parity ≤ 1.2×10⁻⁷).
+                    </p>
+                  )}
+                  <div className="acoustic-complement">
+                    <span>
+                      {lang === "pt"
+                        ? "Painel complementar · Biomarcadores Acústicos & Qualidade"
+                        : lang === "es"
+                          ? "Panel complementario · Biomarcadores Acústicos y Calidad"
+                          : "Complementary Panel · Acoustic Biomarkers & Quality"}
+                    </span>
+                    <strong className="mono">
+                      {lang === "pt" ? "Índice Acústico" : lang === "es" ? "Índice Acústico" : "Acoustic Index"}: {result.acousticScore}/100
+                      · {lang === "pt" ? "Pausas" : lang === "es" ? "Pausas" : "Pauses"}: {fmt(result.acoustic.pausesPerMin, 1)}/min · SNR:{" "}
+                      {fmt(result.quality.snrDb, 1)} dB · F0 CV: {fmt(result.acoustic.f0Cv, 2)}
+                    </strong>
+                  </div>
+                  <div className="model-metrics-grid">
+                    <div>
+                      <small>Dataset (EN)</small>
+                      <strong>DementiaBank Pitt (n={MODEL_CARD.samples})</strong>
+                    </div>
+                    <div>
+                      <small>5-fold CV AUC-ROC</small>
+                      <strong>
+                        {MODEL_CARD.auc.toFixed(4)} (95% CI {MODEL_CARD.aucCi95[0].toFixed(4)}–{MODEL_CARD.aucCi95[1].toFixed(4)})
+                      </strong>
+                    </div>
+                    <div>
+                      <small>Default @0.50 (Sens / Spec)</small>
+                      <strong>
+                        {(MODEL_CARD.sensitivity * 100).toFixed(1)}% / {(MODEL_CARD.specificity * 100).toFixed(1)}%
+                      </strong>
+                    </div>
+                    <div>
+                      <small>Primary Care High-Sens @{MODEL_CARD.highSensThreshold.toFixed(4)}</small>
+                      <strong>
+                        {(MODEL_CARD.highSensSensitivity * 100).toFixed(1)}% Sens / {(MODEL_CARD.highSensSpecificity * 100).toFixed(1)}%
+                        Spec
+                      </strong>
+                    </div>
+                    <div>
+                      <small>F1 / Brier / ICU ΔAUC</small>
+                      <strong>
+                        {MODEL_CARD.f1.toFixed(3)} / {MODEL_CARD.brier.toFixed(4)} / +{MODEL_CARD.icuAucGain.toFixed(4)}
+                      </strong>
                     </div>
                   </div>
-                  {result.icu.missed.length > 0 && (
-                    <div>
-                      <span className="eyebrow">{c.icuMissed}</span>
+                  {result.ml && (
+                    <div className="ml-contrib-list">
+                      <span className="eyebrow">
+                        {lang === "pt"
+                          ? "Principais contribuições do modelo (log-odds)"
+                          : lang === "es"
+                            ? "Principales contribuciones del modelo (log-odds)"
+                            : "Top model feature contributions (log-odds)"}
+                      </span>
                       <div className="icu-chips">
-                        {result.icu.missed.map((item) => (
-                          <span key={item.id} className="icu-chip miss">
-                            {item.label[lang]}
+                        {result.ml.contributions.slice(0, 6).map((item) => (
+                          <span key={item.name} className={`icu-chip ${item.contribution > 0 ? "contrib-up" : "hit"}`}>
+                            {item.name}: {item.contribution >= 0 ? "+" : ""}
+                            {item.contribution.toFixed(2)}
                           </span>
                         ))}
                       </div>
                     </div>
                   )}
-                </div>
-              </section>
-            )}
-
-            <section className="result-section sheet model-card-panel">
-              <div className="icu-header">
-                <h2>{c.modelCardTitle}</h2>
-                <span className="meta-badge mono">
-                  {result.ml
-                    ? `ONNX: ${result.ml.score}/100 · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
-                    : lang === "pt" ? "Inconclusivo (ONNX não executado)" : lang === "es" ? "Inconcluso (ONNX no ejecutado)" : "Inconclusive (ONNX not run)"}
-                </span>
-              </div>
-              {result.ml?.fallbackReason && (
-                <p className="record-help" role="status">
-                  Engine note: {result.ml.fallbackReason} (exact linear parity ≤ 1.2×10⁻⁷).
-                </p>
-              )}
-              <div className="acoustic-complement">
-                <span>
-                  {lang === "pt"
-                    ? "Painel complementar · Biomarcadores Acústicos & Qualidade"
-                    : lang === "es"
-                      ? "Panel complementario · Biomarcadores Acústicos y Calidad"
-                      : "Complementary Panel · Acoustic Biomarkers & Quality"}
-                </span>
-                <strong className="mono">
-                  {lang === "pt" ? "Índice Acústico" : lang === "es" ? "Índice Acústico" : "Acoustic Index"}: {result.acousticScore}/100 · {lang === "pt" ? "Pausas" : lang === "es" ? "Pausas" : "Pauses"}: {fmt(result.acoustic.pausesPerMin, 1)}/min · SNR: {fmt(result.quality.snrDb, 1)} dB · F0 CV: {fmt(result.acoustic.f0Cv, 2)}
-                </strong>
-              </div>
-              <div className="model-metrics-grid">
-                <div><small>Dataset (EN)</small><strong>DementiaBank Pitt (n={MODEL_CARD.samples})</strong></div>
-                <div><small>5-fold CV AUC-ROC</small><strong>{MODEL_CARD.auc.toFixed(4)} (95% CI {MODEL_CARD.aucCi95[0].toFixed(4)}–{MODEL_CARD.aucCi95[1].toFixed(4)})</strong></div>
-                <div><small>Default @0.50 (Sens / Spec)</small><strong>{(MODEL_CARD.sensitivity * 100).toFixed(1)}% / {(MODEL_CARD.specificity * 100).toFixed(1)}%</strong></div>
-                <div><small>Primary Care High-Sens @{MODEL_CARD.highSensThreshold.toFixed(4)}</small><strong>{(MODEL_CARD.highSensSensitivity * 100).toFixed(1)}% Sens / {(MODEL_CARD.highSensSpecificity * 100).toFixed(1)}% Spec</strong></div>
-                <div><small>F1 / Brier / ICU ΔAUC</small><strong>{MODEL_CARD.f1.toFixed(3)} / {MODEL_CARD.brier.toFixed(4)} / +{MODEL_CARD.icuAucGain.toFixed(4)}</strong></div>
-              </div>
-              {result.ml && (
-                <div className="ml-contrib-list">
-                  <span className="eyebrow">
-                    {lang === "pt" ? "Principais contribuições do modelo (log-odds)" : lang === "es" ? "Principales contribuciones del modelo (log-odds)" : "Top model feature contributions (log-odds)"}
-                  </span>
-                  <div className="icu-chips">
-                    {result.ml.contributions.slice(0, 6).map((item) => (
-                      <span key={item.name} className={`icu-chip ${item.contribution > 0 ? "contrib-up" : "hit"}`}>
-                        {item.name}: {item.contribution >= 0 ? "+" : ""}{item.contribution.toFixed(2)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {lang !== "en" && (
-                <p className="quality-warn-banner" role="note" style={{ marginTop: 10 }}>
-                  {lang === "pt"
-                    ? "Aviso cross-lingual (PT-BR): o modelo ONNX foi avaliado por validação cruzada em transcrições clínicas em inglês (DementiaBank Pitt Corpus, n=497). O uso em português é uma adaptação experimental ainda sem validação clínica prospectiva."
-                    : "Aviso cross-lingual (ES): el modelo ONNX fue evaluado mediante validación cruzada en transcripciones clínicas en inglés (DementiaBank Pitt Corpus, n=497). El uso en español es una adaptación experimental aún sin validación clínica prospectiva."}
-                </p>
-              )}
-              <p className="record-help">{MODEL_CARD.scope}</p>
-            </section>
-
-            <section className="result-section">
-              <h2>{c.insights}</h2>
-              <div className="sheet insights-sheet">
-                {result.insights.map((x) => (
-                  <article className="insight" key={x.family}>
-                    <h3>{fam(x.family, c)}</h3>
-                    <strong>{x.withinRange ? c.within : `${Math.round(x.share * 100)}%`}</strong>
-                    {!x.withinRange && (
-                      <div className="meter">
-                        <i style={{ width: `${Math.max(2, x.share * 100)}%` }} />
-                      </div>
-                    )}
-                    <p>
-                      {x.withinRange
-                        ? lang === "pt"
-                          ? "As medidas desta categoria ficaram dentro das faixas de referência."
-                          : lang === "es"
-                            ? "Las medidas de esta categoría quedaron dentro de las referencias."
-                            : "Measures in this group fell within reference ranges."
-                        : lang === "pt"
-                          ? "Esta categoria teve maior contribuição para o índice desta gravação."
-                          : lang === "es"
-                            ? "Esta categoría contribuyó más al índice de esta grabación."
-                            : "This group contributed more to the index in this recording."}
+                  {lang !== "en" && (
+                    <p className="quality-warn-banner" role="note">
+                      {lang === "pt"
+                        ? "Aviso cross-lingual (PT-BR): o modelo ONNX foi avaliado por validação cruzada em transcrições clínicas em inglês (DementiaBank Pitt Corpus, n=497). O uso em português é uma adaptação experimental ainda sem validação clínica prospectiva."
+                        : "Aviso cross-lingual (ES): el modelo ONNX fue evaluado mediante validación cruzada en transcripciones clínicas en inglés (DementiaBank Pitt Corpus, n=497). El uso en español es una adaptación experimental aún sin validación clínica prospectiva."}
                     </p>
-                  </article>
-                ))}
+                  )}
+                  <p className="record-help">{MODEL_CARD.scope}</p>
+                </section>
               </div>
-            </section>
 
-            <section className="result-section sheet timeline-box">
-              <h2>{c.timeline}</h2>
-              <audio
-                ref={audioRef}
-                preload="none"
-                onTimeUpdate={(e) => setPlayTime(e.currentTarget.currentTime)}
-                onEnded={() => setPlaying(false)}
-              />
-              <div className="player">
-                <button type="button" aria-label={playing ? c.pause : c.play} onClick={togglePlay}>
-                  {playing ? "Ⅱ" : "▶"}
-                </button>
-                <span className="mono">
-                  {fmt(playTime, 1)} / {fmt(result.durationSec, 1)} s
-                </span>
-                <input
-                  aria-label={c.timeline}
-                  type="range"
-                  min="0"
-                  max={result.durationSec}
-                  step="0.05"
-                  value={Math.min(playTime, result.durationSec)}
-                  onChange={(e) => seek(+e.target.value)}
-                />
-              </div>
-              <Timeline result={result} seek={seek} current={playTime} />
-              <p className="record-help">
-                {lang === "pt"
-                  ? "Verde: fala. Linha âmbar: pausa acima de 0,5 s. Linha vermelha: pausa acima de 1 s."
-                  : lang === "es"
-                    ? "Verde: habla. Línea ámbar: pausa superior a 0,5 s. Línea roja: pausa superior a 1 s."
-                    : "Green: speech. Amber line: pause over 0.5 s. Red line: pause over 1 s."}
-              </p>
-              <details>
-                <summary>{lang === "pt" ? "Ver pausas como lista" : lang === "es" ? "Ver pausas como lista" : "View pauses as a list"}</summary>
-                <ul className="history-list">
-                  {result.pauses
-                    .filter((x) => x.durationMs > 500)
-                    .map((p, i) => (
-                      <li key={i}>
-                        <span>{fmt(p.startSec, 1)} s</span>
-                        <b>
-                          {c.paused} · {fmt(p.durationMs / 1000, 1)} s
-                        </b>
-                        <button type="button" className="button outline" onClick={() => seek(Math.max(0, p.startSec - 1))}>
-                          {c.play}
-                        </button>
-                      </li>
+              <div {...panel("speech")}>
+                <section className="result-section">
+                  <h2>{c.insights}</h2>
+                  <div className="sheet insights-sheet">
+                    {result.insights.map((x) => (
+                      <article className="insight" key={x.family}>
+                        <h3>{fam(x.family, c)}</h3>
+                        <strong>{x.withinRange ? c.within : `${Math.round(x.share * 100)}%`}</strong>
+                        {!x.withinRange && (
+                          <div className="meter">
+                            <i style={{ width: `${Math.max(2, x.share * 100)}%` }} />
+                          </div>
+                        )}
+                        <p>
+                          {x.withinRange
+                            ? lang === "pt"
+                              ? "As medidas desta categoria ficaram dentro das faixas de referência."
+                              : lang === "es"
+                                ? "Las medidas de esta categoría quedaron dentro de las referencias."
+                                : "Measures in this group fell within reference ranges."
+                            : lang === "pt"
+                              ? "Esta categoria teve maior contribuição para o índice desta gravação."
+                              : lang === "es"
+                                ? "Esta categoría contribuyó más al índice de esta grabación."
+                                : "This group contributed more to the index in this recording."}
+                        </p>
+                      </article>
                     ))}
-                </ul>
-              </details>
+                  </div>
+                </section>
 
-              {(result.insufficientWords || result.mode === "acoustic-only") && (
-                <div className="transcript-warning" role="status">
-                  <strong>
-                    {result.transcriptGateReason === "unrecognized_language"
-                      ? lang === "pt"
-                        ? "Não reconhecemos o texto no idioma selecionado, então ainda não há resultado. Confira o idioma ou grave de novo."
-                        : lang === "es"
-                          ? "No reconocimos el texto en el idioma seleccionado, así que todavía no hay resultado. Revisa el idioma o graba de nuevo."
-                          : "We didn't recognize the text in the selected language, so there is no result yet. Check the language or record again."
-                      : result.transcriptGateReason === "degenerate_transcript"
-                      ? lang === "pt"
-                        ? "O texto ficou com poucas palavras diferentes ou muitas repetições, então ainda não há resultado. Você pode gravar de novo ou completar a transcrição."
-                        : lang === "es"
-                          ? "El texto quedó con pocas palabras distintas o muchas repeticiones, así que todavía no hay resultado. Puedes grabar de nuevo o completar la transcripción."
-                          : "The text had very few different words or many repetitions, so there is no result yet. You can record again or complete the transcript."
-                      : result.transcriptGateReason === "off_topic"
-                      ? lang === "pt"
-                        ? "A descrição parece não ser sobre a cena da cozinha, então ainda não há resultado. Conte o que está acontecendo na cozinha."
-                        : lang === "es"
-                          ? "La descripción parece no tratar de la escena de la cocina, así que todavía no hay resultado. Cuenta lo que sucede en la cocina."
-                          : "The description doesn't seem to be about the kitchen scene, so there is no result yet. Please tell what is happening in the kitchen."
-                      : lang === "pt"
-                        ? "Ouvimos poucas palavras (menos de 15), então ainda não há resultado completo. Você pode gravar de novo falando um pouco mais, ou completar a transcrição."
-                        : lang === "es"
-                          ? "Escuchamos pocas palabras (menos de 15), así que todavía no hay un resultado completo. Puedes grabar de nuevo hablando un poco más, o completar la transcripción."
-                          : "We heard only a few words (fewer than 15), so there is no full result yet. You can record again and speak a little longer, or complete the transcript."}
-                  </strong>{" "}
-                  <button
-                    type="button"
-                    className="button quiet"
-                    onClick={() => {
-                      setEditedTranscript(result.transcript);
-                      setEditingTranscript(true);
-                    }}
-                  >
-                    {lang === "pt" ? "Editar / completar transcrição" : lang === "es" ? "Editar / completar transcripción" : "Edit / complete transcript"}
-                  </button>
-                </div>
-              )}
-
-              {editingTranscript && (
-                <div className="transcript-edit-box">
-                  <label htmlFor="edit-transcript-area" className="eyebrow">
-                    {lang === "pt" ? "Corrigir ou completar o que foi dito (pelo menos 15 palavras)" : lang === "es" ? "Corregir o completar lo que se dijo (al menos 15 palabras)" : "Correct or complete what was said (at least 15 words)"}
-                  </label>
-                  <textarea
-                    id="edit-transcript-area"
-                    rows={4}
-                    value={editedTranscript}
-                    onChange={(e) => setEditedTranscript(e.target.value)}
+                <section className="result-section sheet timeline-box">
+                  <h2>{c.timeline}</h2>
+                  <audio
+                    ref={audioRef}
+                    preload="none"
+                    onTimeUpdate={(e) => setPlayTime(e.currentTarget.currentTime)}
+                    onEnded={() => setPlaying(false)}
                   />
-                  <div className="export-btns">
-                    <button
-                      type="button"
-                      className="button primary"
-                      disabled={rescoring}
-                      onClick={() => void handleRescoreTranscript()}
-                    >
-                      {rescoring
-                        ? "..."
-                        : lang === "pt"
-                          ? "Analisar de novo"
-                          : lang === "es"
-                            ? "Analizar de nuevo"
-                            : "Analyze again"}
+                  <div className="player">
+                    <button type="button" aria-label={playing ? c.pause : c.play} onClick={togglePlay}>
+                      <Icon name={playing ? "pause" : "play"} />
                     </button>
-                    <button
-                      type="button"
-                      className="button quiet"
-                      onClick={() => setEditingTranscript(false)}
-                    >
-                      {lang === "pt" ? "Cancelar" : lang === "es" ? "Cancelar" : "Cancel"}
-                    </button>
+                    <span className="mono">
+                      {fmt(playTime, 1)} / {fmt(result.durationSec, 1)} s
+                    </span>
+                    <input
+                      aria-label={c.timeline}
+                      type="range"
+                      min="0"
+                      max={result.durationSec}
+                      step="0.05"
+                      value={Math.min(playTime, result.durationSec)}
+                      onChange={(e) => seek(+e.target.value)}
+                    />
                   </div>
-                </div>
-              )}
-
-              {result.words.length > 0 && (
-                <>
-                  <div className="icu-header">
-                    <h3>{c.transcript}</h3>
-                    {!editingTranscript && (
-                      <button
-                        type="button"
-                        className="button quiet screen-only"
-                        onClick={() => {
-                          setEditedTranscript(result.transcript);
-                          setEditingTranscript(true);
-                        }}
-                      >
-                        {lang === "pt" ? "Editar transcrição e reavaliar" : lang === "es" ? "Editar transcripción y reevaluar" : "Edit transcript & re-score"}
-                      </button>
-                    )}
+                  <div className="timeline-scroll">
+                    <Timeline result={result} seek={seek} current={playTime} />
                   </div>
-                  <p className="transcript-text">
-                    {result.words.map((w) => (
-                      <button
-                        key={w.index}
-                        type="button"
-                        className={`word-btn ${w.filler ? "word-filler" : ""} ${w.repeat !== null ? "word-repeat" : ""}`}
-                        lang={lang}
-                        onClick={() => seek(w.startSec)}
-                      >
-                        {w.text}
-                      </button>
-                    ))}
-                  </p>
                   <p className="record-help">
                     {lang === "pt"
-                      ? "Roxo: hesitação. Sublinhado azul duplo: repetição. Clique ou pressione Enter em qualquer palavra para ouvir."
+                      ? "Verde: fala. Linha âmbar: pausa acima de 0,5 s. Linha vermelha: pausa acima de 1 s."
                       : lang === "es"
-                        ? "Morado: vacilación. Subrayado azul doble: repetición. Haz clic o pulsa Enter en cualquier palabra para escuchar."
-                        : "Purple: hesitation. Double blue underline: repetition. Click or press Enter on any word to listen."}
+                        ? "Verde: habla. Línea ámbar: pausa superior a 0,5 s. Línea roja: pausa superior a 1 s."
+                        : "Green: speech. Amber line: pause over 0.5 s. Red line: pause over 1 s."}
                   </p>
-                </>
-              )}
-            </section>
+                  <details className="disclosure">
+                    <summary>
+                      {lang === "en" ? "View pauses as a list" : "Ver pausas como lista"}
+                      <Icon name="chevron" />
+                    </summary>
+                    <ul className="history-list">
+                      {result.pauses
+                        .filter((x) => x.durationMs > 500)
+                        .map((p, i) => (
+                          <li key={i}>
+                            <span>{fmt(p.startSec, 1)} s</span>
+                            <b>
+                              {c.paused} · {fmt(p.durationMs / 1000, 1)} s
+                            </b>
+                            <button type="button" className="button outline compact" onClick={() => seek(Math.max(0, p.startSec - 1))}>
+                              {c.play}
+                            </button>
+                          </li>
+                        ))}
+                    </ul>
+                  </details>
 
-            <section className="result-section">
-              <h2>{c.measures}</h2>
-              <div className="sheet" style={{ padding: 20, overflowX: "auto" }}>
-                <table className="metric-table">
-                  <thead>
-                    <tr>
-                      <th>{lang === "pt" ? "Medida" : lang === "es" ? "Medida" : "Measure"}</th>
-                      <th>{lang === "pt" ? "Valor" : lang === "es" ? "Valor" : "Value"}</th>
-                      <th>{c.range}</th>
-                      <th>{lang === "pt" ? "Situação" : lang === "es" ? "Estado" : "Status"}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.measures.map((m) => {
-                      const statusLabel = !m.measured
-                        ? c.notMeasured
-                        : m.status === "below_range"
-                          ? c.below
-                          : m.status === "above_range"
-                            ? c.above
-                            : c.within;
-                      return (
-                        <tr key={m.key}>
-                          <td>{measureNames[m.key] ?? m.key}</td>
-                          <td>{m.measured ? `${fmt(m.value, m.unit === "%" || m.unit === "wpm" ? 0 : 2)} ${m.unit}` : c.notMeasured}</td>
-                          <td>
-                            <div className="metric-track">
-                              <span
-                                className="ref"
-                                style={{
-                                  left: `${((m.referenceMin - m.axisMin) / (m.axisMax - m.axisMin)) * 100}%`,
-                                  width: `${((m.referenceMax - m.referenceMin) / (m.axisMax - m.axisMin)) * 100}%`,
-                                }}
-                              />
-                              {m.measured && (
-                                <i
-                                  className="value"
-                                  style={{
-                                    left: `${Math.max(0, Math.min(100, ((m.value - m.axisMin) / (m.axisMax - m.axisMin)) * 100))}%`,
-                                  }}
-                                />
-                              )}
-                            </div>
-                          </td>
-                          <td>{statusLabel}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                  {needsTranscript && (
+                    <div className="transcript-warning screen-hide">
+                      <strong>{gateMessage}</strong> <span>{editLabel}</span>
+                    </div>
+                  )}
+
+                  {!needsTranscript && transcriptEditor}
+
+                  {result.words.length > 0 && (
+                    <>
+                      <div className="icu-header">
+                        <h3>{c.transcript}</h3>
+                        {!editingTranscript && !needsTranscript && (
+                          <button type="button" className="button outline compact screen-only" onClick={openEditor}>
+                            {lang === "pt"
+                              ? "Editar transcrição e reavaliar"
+                              : lang === "es"
+                                ? "Editar transcripción y reevaluar"
+                                : "Edit transcript & re-score"}
+                          </button>
+                        )}
+                      </div>
+                      <p className="transcript-text">
+                        {result.words.map((w) => (
+                          <button
+                            key={w.index}
+                            type="button"
+                            className={`word-btn ${w.filler ? "word-filler" : ""} ${w.repeat !== null ? "word-repeat" : ""}`}
+                            lang={lang}
+                            onClick={() => seek(w.startSec)}
+                          >
+                            {w.text}
+                          </button>
+                        ))}
+                      </p>
+                      <p className="record-help">
+                        {lang === "pt"
+                          ? "Roxo: hesitação. Sublinhado azul duplo: repetição. Clique ou pressione Enter em qualquer palavra para ouvir."
+                          : lang === "es"
+                            ? "Morado: vacilación. Subrayado azul doble: repetición. Haz clic o pulsa Enter en cualquier palabra para escuchar."
+                            : "Purple: hesitation. Double blue underline: repetition. Click or press Enter on any word to listen."}
+                      </p>
+                    </>
+                  )}
+                </section>
               </div>
-            </section>
 
-            <section className="result-section screen-only history-print-hide">
-              <HistoryPanel hideBaseline />
-            </section>
+              <div {...panel("measures")}>
+                <section className="result-section">
+                  <h2>{c.measures}</h2>
+                  <div className="sheet pad table-scroll">
+                    <table className="metric-table">
+                      <thead>
+                        <tr>
+                          <th>{lang === "pt" ? "Medida" : lang === "es" ? "Medida" : "Measure"}</th>
+                          <th>{lang === "pt" ? "Valor" : lang === "es" ? "Valor" : "Value"}</th>
+                          <th>{c.range}</th>
+                          <th>{lang === "pt" ? "Situação" : lang === "es" ? "Estado" : "Status"}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {result.measures.map((m) => {
+                          const statusLabel = !m.measured
+                            ? c.notMeasured
+                            : m.status === "below_range"
+                              ? c.below
+                              : m.status === "above_range"
+                                ? c.above
+                                : c.within;
+                          return (
+                            <tr key={m.key}>
+                              <td>{measureNames[m.key] ?? m.key}</td>
+                              <td>
+                                {m.measured ? `${fmt(m.value, m.unit === "%" || m.unit === "wpm" ? 0 : 2)} ${m.unit}` : c.notMeasured}
+                              </td>
+                              <td>
+                                <div className="metric-track">
+                                  <span
+                                    className="ref"
+                                    style={{
+                                      left: `${((m.referenceMin - m.axisMin) / (m.axisMax - m.axisMin)) * 100}%`,
+                                      width: `${((m.referenceMax - m.referenceMin) / (m.axisMax - m.axisMin)) * 100}%`,
+                                    }}
+                                  />
+                                  {m.measured && (
+                                    <i
+                                      className="value"
+                                      style={{
+                                        left: `${Math.max(0, Math.min(100, ((m.value - m.axisMin) / (m.axisMax - m.axisMin)) * 100))}%`,
+                                      }}
+                                    />
+                                  )}
+                                </div>
+                              </td>
+                              <td>{statusLabel}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+
+              <div {...panel("history")}>
+                <section className="result-section sheet pad screen-only">
+                  <HistoryPanel hideBaseline />
+                </section>
+              </div>
+            </div>
           </section>
         )}
       </main>
-      <footer className="site-footer">
-        <div className="container footer-row">
-          <span>
-            VoxScreen · {lang === "pt" ? "Triagem vocal de pesquisa" : lang === "es" ? "Cribado vocal de investigación" : "Research vocal screening"}
-          </span>
-          <button type="button" className="button quiet" onClick={() => setMotion(document.documentElement.dataset.motion === "off")}>
-            {lang === "pt" ? "Pausar movimento" : lang === "es" ? "Pausar movimiento" : "Pause motion"}
-          </button>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
 
-function Dial({ elapsed, lang }: { elapsed: number; lang: Language }) {
+function Dial({ elapsed }: { elapsed: number }) {
   const ticks = Array.from({ length: 90 }, (_, i) => {
     const angle = ((-162 + (i * 324) / 89) * Math.PI) / 180;
     const r1 = 58;
@@ -1652,11 +1831,6 @@ function Dial({ elapsed, lang }: { elapsed: number; lang: Language }) {
       <text x="110" y="116" textAnchor="middle" className="dial-text">
         {String(Math.floor((60 - elapsed) / 60)).padStart(2, "0")}:{String((60 - elapsed) % 60).padStart(2, "0")}
       </text>
-      {elapsed === 0 && (
-        <text x="110" y="144" textAnchor="middle" fontSize="15" fill="#39423E">
-          {lang === "pt" ? "um minuto" : lang === "es" ? "un minuto" : "one minute"}
-        </text>
-      )}
     </svg>
   );
 }
@@ -1666,13 +1840,18 @@ function Gauge({ score, band, lang }: { score: number; band: string; lang: Langu
   const angle = Math.PI * (1 + score / 100);
   const x = 220 + 172 * Math.cos(angle);
   const y = 212 + 172 * Math.sin(angle);
+  // Track segments follow the published band limits (37.39 and 65).
+  const at = (value: number) => {
+    const a = Math.PI * (1 + value / 100);
+    return `${(220 + 172 * Math.cos(a)).toFixed(1)} ${(212 + 172 * Math.sin(a)).toFixed(1)}`;
+  };
+  const low = MODEL_CARD.highSensThreshold * 100;
   const color = isInc ? "#6B7280" : band === "low" ? "#177B5C" : band === "moderate" ? "#BF7D12" : "#97241C";
   return (
     <svg className="gauge" viewBox="0 0 440 262" role="img" aria-label={isInc ? "Inconclusive" : `${score} / 100`}>
-      <path d="M48 212 A172 172 0 0 1 392 212" fill="none" stroke="#A9CCBB" strokeWidth="18" />
-      <path d="M163 84 A172 172 0 0 1 277 84" fill="none" stroke="#EBCB92" strokeWidth="18" />
-      <path d="M220 40 A172 172 0 0 1 392 212" fill="none" stroke="#DDB0A8" strokeWidth="18" />
-      {!isInc && <path d={`M48 212 A172 172 0 0 1 ${x} ${y}`} fill="none" stroke={color} strokeWidth="7" />}
+      <path d={`M${at(0)} A172 172 0 0 1 ${at(low - 0.8)}`} fill="none" stroke="#A9CCBB" strokeWidth="18" />
+      <path d={`M${at(low + 0.8)} A172 172 0 0 1 ${at(64.2)}`} fill="none" stroke="#EBCB92" strokeWidth="18" />
+      <path d={`M${at(65.8)} A172 172 0 0 1 ${at(100)}`} fill="none" stroke="#DDB0A8" strokeWidth="18" />
       {!isInc && <circle cx={x} cy={y} r="14" fill={color} stroke="#F6F3EC" strokeWidth="4" />}
       <text className="gauge-number" x="220" y="196" textAnchor="middle">
         {isInc ? "—" : score}
@@ -1701,14 +1880,13 @@ function Timeline({ result, seek, current }: { result: AnalysisResult; seek: (x:
   const median = result.acoustic.meanF0Hz || 150;
   const pts = Array.from(result.track.level, (v, i) => {
     const f = result.track.f0[i] || median;
-    return [
-      ((i * result.track.hopSec) / duration) * W,
-      85 - Math.max(-1, Math.min(1, Math.log2(f / median) / 5)) * 18,
-      2 + v * 20,
-    ];
+    return [((i * result.track.hopSec) / duration) * W, 85 - Math.max(-1, Math.min(1, Math.log2(f / median) / 5)) * 18, 2 + v * 20];
   });
   const upper = pts.map(([x, y, w]) => `${x},${y - w}`).join(" ");
-  const lower = [...pts].reverse().map(([x, y, w]) => `${x},${y + w}`).join(" ");
+  const lower = [...pts]
+    .reverse()
+    .map(([x, y, w]) => `${x},${y + w}`)
+    .join(" ");
   return (
     <svg
       className="timeline-svg"
@@ -1791,7 +1969,7 @@ function LiveVisualizer({ stream }: { stream: MediaStream | null }) {
         for (let i = 0; i < bars; i++) {
           const bin = Math.min(
             freq.length - 1,
-            Math.floor(2 * Math.pow(80 * 50 ** (i / (bars - 1)), Math.log2(8000 / 80) / Math.log2(context!.sampleRate / 2)))
+            Math.floor(2 * Math.pow(80 * 50 ** (i / (bars - 1)), Math.log2(8000 / 80) / Math.log2(context!.sampleRate / 2))),
           );
           const height = Math.max(2, (freq[bin] / 255) * h * 0.7);
           g.fillStyle = "rgba(23,123,92,.22)";

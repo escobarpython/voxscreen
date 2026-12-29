@@ -63,7 +63,7 @@ function subscribeFontScale(notify: () => void) {
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const lang = useSyncExternalStore<Language>(subscribeLang, readClientLang, () => "en");
-  const fontScale = useSyncExternalStore<FontScale>(subscribeFontScale, readClientFontScale, () => "normal");
+  const fontScale = useSyncExternalStore<FontScale>(subscribeFontScale, readClientFontScale, () => "large");
 
   useEffect(() => {
     document.documentElement.lang = lang === "pt" ? "pt-BR" : lang === "es" ? "es-ES" : "en";

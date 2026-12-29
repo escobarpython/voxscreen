@@ -1,2 +1,10 @@
 import HomeView from "@/components/HomeView";
-export default function Home() { return <HomeView />; }
+import KitchenScene from "@/components/scene/KitchenScene";
+
+export default function Home() {
+  return (
+    <HomeView>
+      <KitchenScene />
+    </HomeView>
+  );
+}
