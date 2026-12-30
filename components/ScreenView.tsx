@@ -21,10 +21,10 @@ import {
   subscribeSessions,
 } from "@/lib/history/sessions";
 import { FLOW, RESULT } from "@/lib/copy";
-import { localeFor, type Language } from "@/lib/i18n";
+import { localeFor } from "@/lib/i18n";
 import type { ServiceWord } from "@/lib/nlp/timing";
 import { MODEL_CARD } from "@/lib/scoring/model";
-import { preloadOnnxSession } from "@/lib/scoring/onnx";
+import { hasValidatedBands, preloadOnnxSession } from "@/lib/scoring/onnx";
 import HistoryPanel from "./HistoryPanel";
 import { useI18n } from "./I18nProvider";
 import DottedWave from "./DottedWave";
@@ -59,22 +59,6 @@ function extensionForMime(mime: string): string {
   return "recording.webm";
 }
 
-const sampleText = (lang: Language, k: 1 | 2) =>
-  ({
-    pt:
-      k === 1
-        ? "Na cozinha, um menino subiu num banquinho para pegar biscoitos no armário, e o banquinho está balançando. A irmã dele está embaixo, com os braços para cima, esperando um biscoito que já vem caindo. Atrás deles, a torneira ficou aberta e a pia transbordou. A água escorre pelo armário e forma uma poça no chão. No fogão, a chaleira de cobre solta vapor. Um gato preto e branco observa tudo, sentado perto da fruteira. Na janela, um cachorro apoia as patas e olha o jardim, onde faz sol. No canto, um copo de leite virou e um prato se quebrou. Parece uma manhã bem agitada."
-        : "É… na cozinha tem um menino… ele está subindo no… no banquinho. Quer pegar… hã… os biscoitos. A menina… a menina está esperando. A pia… a pia está… é… transbordando. Tem um gato, né. E o cachorro está olhando… a janela. O leite… o leite caiu.",
-    en:
-      k === 1
-        ? "In the kitchen, a boy has climbed onto a stool to get cookies from the cupboard, and the stool is wobbling. His sister is standing below with both arms up, waiting for a cookie that is already falling. Behind them, someone left the tap running and the sink has overflowed. Water is pouring down the cabinet and making a puddle on the floor. On the stove, a copper kettle is letting off steam. A black and white cat is watching everything, sitting next to the fruit bowl. At the window, a dog rests its paws and looks out at the sunny garden. In the corner, a glass of milk tipped over and a plate broke. It looks like a very busy morning."
-        : "Um… in the kitchen there is a boy… he is climbing on the… on the stool. He wants… uh… the cookies. The girl… the girl is waiting. The sink… the sink is… um… overflowing. There is a cat, uh. And the dog is looking out… the window. The milk… the milk fell.",
-    es:
-      k === 1
-        ? "En la cocina, un niño se subió a un taburete para sacar galletas del armario, y el taburete se tambalea. Su hermana está abajo, con los brazos en alto, esperando una galleta que ya viene cayendo. Detrás de ellos, alguien dejó el grifo abierto y el fregadero se desbordó. El agua baja por el mueble y forma un charco en el suelo. En la cocina de gas, una tetera de cobre suelta vapor. Un gato blanco y negro lo mira todo, sentado junto al frutero. En la ventana, un perro apoya las patas y mira el jardín, donde hace sol. En el rincón, un vaso de leche se volcó y un plato se rompió. Parece una mañana muy ajetreada."
-        : "Eh… en la cocina hay un niño… se está subiendo al… al taburete. Quiere coger… eh… las galletas. La niña… la niña está esperando. El fregadero… el fregadero está… em… desbordado. Hay un gato, pues. Y el perro está mirando… la ventana. La leche… la leche se cayó.",
-  })[lang];
-
 const COPY = {
   pt: {
     title: "Vamos conversar sobre esta cozinha",
@@ -83,7 +67,7 @@ const COPY = {
     close: "Fechar imagem",
     record: "Começar a gravar",
     stop: "Parar gravação",
-    hint: "Fale do seu jeito, com calma, por pelo menos 15 segundos. Você tem até um minuto e pode parar quando terminar.",
+    hint: "Fale do seu jeito, com calma, por pelo menos 30 segundos. Você tem até um minuto e pode parar quando terminar.",
     listen: "Ouvir as instruções",
     stopListen: "Parar áudio",
     spokenInstructions:
@@ -131,7 +115,7 @@ const COPY = {
     elevated: "Atenção elevada",
     inconclusive: "Ainda não deu para concluir",
     disclaimer: "Triagem vocal indicativa e monitoramento longitudinal. Não constitui diagnóstico médico nem substitui avaliação clínica.",
-    insights: "O que mais pesou nesta gravação",
+    insights: "O que mais se destacou nesta gravação",
     icuTitle: "Cobertura semântica da cena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "Não mencionados",
@@ -160,18 +144,20 @@ const COPY = {
     reasons: {
       silence: "Não ouvimos nenhum som. Veja se o microfone está ligado e tente de novo.",
       low_snr: "O ambiente estava barulhento e ficou difícil ouvir a sua voz. Se puder, tente de novo em um lugar mais quieto.",
-      too_short: "A gravação ficou curtinha. Conte a cena por pelo menos 10 segundos.",
+      too_short: "A gravação ficou curtinha. Conte a cena por uns 30 segundos ou mais.",
       low_speech: "Ouvimos pouca fala. Conte o que está acontecendo na cena por um pouco mais de tempo.",
       clipping: "O som ficou distorcido. Afaste um pouco o microfone e tente de novo.",
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "Nesta gravação, sua fala ficou dentro das faixas esperadas. Para acompanhar ao longo do tempo, repita a triagem em 3–6 meses no mesmo perfil e assim construa sua linha de base pessoal.",
       moderate:
-        "Acima do limiar de alta sensibilidade da atenção primária (p ≥ 0,3739 · 85,9% sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
+        "Acima do limiar de alta sensibilidade da atenção primária (nível {threshold} · {sensitivity}% de sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
       elevated:
-        "Desvio consistente em múltiplos marcadores de fala/conteúdo (p ≥ 0,65). Exporte o relatório clínico em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
+        "Desvio consistente em múltiplos marcadores de fala/conteúdo (nível 65 ou mais). Exporte o relatório clínico em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
+      experimental:
+        "Modelo treinado em inglês, sem limiar validado em português: não use o nível para encaminhar nem para descartar. Considere a transcrição, os elementos da cena, as pausas e a queixa da pessoa. Havendo preocupação, siga com avaliação cognitiva formal (MEEM/MoCA).",
       inconclusive:
-        "Desta vez não conseguimos gerar um resultado, porque o texto ficou vazio, curto, muito repetitivo, fora do tema ou não foi reconhecido no idioma escolhido. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo em um lugar tranquilo, falando naturalmente por 30 a 60 segundos, ou toque em “Editar / completar transcrição” abaixo.",
+        "Sem nível desta vez. Se a pessoa não consegue dar uma descrição mais completa ao repetir, ou se há queixa de memória, considere avaliação clínica: o resultado inconclusivo não descarta nada.",
     },
   },
   en: {
@@ -181,7 +167,7 @@ const COPY = {
     close: "Close image",
     record: "Start recording",
     stop: "Stop recording",
-    hint: "Speak in your own way, calmly, for at least 15 seconds. You have up to one minute and can stop whenever you finish.",
+    hint: "Speak in your own way, calmly, for at least 30 seconds. You have up to one minute and can stop whenever you finish.",
     listen: "Listen to instructions",
     stopListen: "Stop audio",
     spokenInstructions:
@@ -229,7 +215,7 @@ const COPY = {
     inconclusive: "Not enough to conclude yet",
     disclaimer:
       "Indicative vocal screening and longitudinal monitoring. This is not a medical diagnosis and does not replace clinical evaluation.",
-    insights: "What drove this recording",
+    insights: "What stood out in this recording",
     icuTitle: "Semantic scene coverage (ICUs)",
     icuMentioned: "Mentioned",
     icuMissed: "Not mentioned",
@@ -258,18 +244,20 @@ const COPY = {
     reasons: {
       silence: "We didn't hear any sound. Please check that the microphone is on and try again.",
       low_snr: "It was noisy around you and hard to hear your voice. If you can, try again somewhere quieter.",
-      too_short: "The recording was quite short. Please describe the scene for at least 10 seconds.",
+      too_short: "The recording was quite short. Please describe the scene for about 30 seconds or more.",
       low_speech: "We heard only a little speech. Please talk about what is happening in the scene for a bit longer.",
       clipping: "The sound came out distorted. Move a little farther from the microphone and try again.",
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "In this recording, your speech was within the expected reference ranges. To follow it over time, repeat the screening in 3–6 months under the same profile to build your personal baseline.",
       moderate:
-        "Above the Primary Care High-Sensitivity threshold (p ≥ 0.3739 · 85.9% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
+        "Above the Primary Care High-Sensitivity threshold (level {threshold} · {sensitivity}% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
       elevated:
-        "Consistent deviations across multiple speech/content markers (p ≥ 0.65). Export the Clinical PDF report and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
+        "Consistent deviations across multiple speech/content markers (level 65 or more). Export the Clinical PDF report and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
+      experimental:
+        "Trained on English, with no validated threshold in this recording's language: do not use the level to refer or to rule out. Consider the transcript, scene elements, pauses and the person's own concerns. If there is concern, proceed to formal cognitive testing (MMSE/MoCA).",
       inconclusive:
-        "This time we couldn't produce a result, because the text was empty, too short, very repetitive, off-topic, or not recognized in the selected language. This says nothing about your memory. Whenever you like, record again in a quiet place, speaking naturally for 30–60 seconds, or tap “Edit / complete transcript” below.",
+        "No level this time. If the person cannot give a fuller description when repeating, or has memory concerns, consider a clinical assessment: an inconclusive result rules nothing out.",
     },
   },
   es: {
@@ -279,7 +267,7 @@ const COPY = {
     close: "Cerrar imagen",
     record: "Empezar a grabar",
     stop: "Detener grabación",
-    hint: "Habla a tu manera, con calma, durante al menos 15 segundos. Tienes hasta un minuto y puedes detenerte cuando termines.",
+    hint: "Habla a tu manera, con calma, durante al menos 30 segundos. Tienes hasta un minuto y puedes detenerte cuando termines.",
     listen: "Escuchar las instrucciones",
     stopListen: "Detener audio",
     spokenInstructions:
@@ -326,7 +314,7 @@ const COPY = {
     elevated: "Atención elevada",
     inconclusive: "Todavía no se pudo concluir",
     disclaimer: "Cribado vocal indicativo y seguimiento longitudinal. No es un diagnóstico médico ni sustituye una evaluación clínica.",
-    insights: "Qué impulsó esta grabación",
+    insights: "Qué destacó en esta grabación",
     icuTitle: "Cobertura semántica de la escena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "No mencionados",
@@ -355,18 +343,20 @@ const COPY = {
     reasons: {
       silence: "No escuchamos ningún sonido. Revisa que el micrófono esté encendido e inténtalo de nuevo.",
       low_snr: "Había mucho ruido alrededor y costó escuchar tu voz. Si puedes, inténtalo de nuevo en un lugar más tranquilo.",
-      too_short: "La grabación quedó muy corta. Cuenta la escena durante al menos 10 segundos.",
+      too_short: "La grabación quedó muy corta. Cuenta la escena durante unos 30 segundos o más.",
       low_speech: "Escuchamos poca habla. Cuenta lo que sucede en la escena durante un poco más de tiempo.",
       clipping: "El sonido salió distorsionado. Aléjate un poco del micrófono e inténtalo de nuevo.",
     } as Record<AudioQualityReason, string>,
     nextSteps: {
       low: "En esta grabación, tu habla quedó dentro de los rangos esperados. Para seguirla a lo largo del tiempo, repite el cribado en 3–6 meses en el mismo perfil y así construye tu línea base personal.",
       moderate:
-        "Por encima del umbral de alta sensibilidad de atención primaria (p ≥ 0,3739 · 85,9% sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
+        "Por encima del umbral de alta sensibilidad de atención primaria (nivel {threshold} · {sensitivity}% de sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
       elevated:
-        "Desviación consistente en múltiples marcadores de habla/contenido (p ≥ 0,65). Exporta el informe clínico en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
+        "Desviación consistente en múltiples marcadores de habla/contenido (nivel 65 o más). Exporta el informe clínico en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
+      experimental:
+        "Modelo entrenado en inglés, sin umbral validado en español: no uses el nivel para derivar ni para descartar. Considera la transcripción, los elementos de la escena, las pausas y la preocupación de la persona. Si hay preocupación, continúa con evaluación cognitiva formal (MMSE/MoCA).",
       inconclusive:
-        "Esta vez no pudimos generar un resultado, porque el texto quedó vacío, demasiado corto, muy repetitivo, fuera de tema o no se reconoció en el idioma elegido. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo en un lugar tranquilo, hablando con naturalidad durante 30–60 segundos, o pulsa “Editar / completar transcripción” abajo.",
+        "Sin nivel esta vez. Si la persona no logra una descripción más completa al repetir, o hay quejas de memoria, considera una evaluación clínica: un resultado inconcluso no descarta nada.",
     },
   },
 } as const;
@@ -537,7 +527,7 @@ export default function ScreenView() {
           lang,
           profileId: activeProfileId,
           signal: data.signal,
-          transcript: data.text || sampleText(lang, k),
+          transcript: data.text ?? "",
           serviceWords: data.words as ServiceWord[],
           audio,
         });
@@ -941,7 +931,9 @@ export default function ScreenView() {
         ? c.low
         : result?.band === "moderate"
           ? c.moderate
-          : c.elevated;
+          : result?.band === "experimental"
+            ? r.experimentalBand
+            : c.elevated;
   const measureNames: Record<string, string> = {
     pausesPerMin: lang === "pt" ? "Pausas > 0,5 s / min" : lang === "es" ? "Pausas > 0,5 s / min" : "Pauses > 0.5 s / min",
     longPausesPerMin: lang === "pt" ? "Pausas > 1 s / min" : lang === "es" ? "Pausas > 1 s / min" : "Long pauses > 1 s / min",
@@ -967,31 +959,14 @@ export default function ScreenView() {
   // Without a usable transcript there is no score: the summary explains why and offers the editor right there.
   const pace = result?.measures.find((m) => m.key === "wpm");
   const needsTranscript = Boolean(result && (result.insufficientWords || result.mode === "acoustic-only"));
-  const gateMessage = !result
-    ? ""
-    : result.transcriptGateReason === "unrecognized_language"
-      ? lang === "pt"
-        ? "Não reconhecemos o texto no idioma selecionado, então ainda não há resultado. Confira o idioma ou grave de novo."
-        : lang === "es"
-          ? "No reconocimos el texto en el idioma seleccionado, así que todavía no hay resultado. Revisa el idioma o graba de nuevo."
-          : "We didn't recognize the text in the selected language, so there is no result yet. Check the language or record again."
-      : result.transcriptGateReason === "degenerate_transcript"
-        ? lang === "pt"
-          ? "O texto ficou com poucas palavras diferentes ou muitas repetições, então ainda não há resultado. Você pode gravar de novo ou completar a transcrição."
-          : lang === "es"
-            ? "El texto quedó con pocas palabras distintas o muchas repeticiones, así que todavía no hay resultado. Puedes grabar de nuevo o completar la transcripción."
-            : "The text had very few different words or many repetitions, so there is no result yet. You can record again or complete the transcript."
-        : result.transcriptGateReason === "off_topic"
-          ? lang === "pt"
-            ? "A descrição parece não ser sobre a cena da cozinha, então ainda não há resultado. Conte o que está acontecendo na cozinha."
-            : lang === "es"
-              ? "La descripción parece no tratar de la escena de la cocina, así que todavía no hay resultado. Cuenta lo que sucede en la cocina."
-              : "The description doesn't seem to be about the kitchen scene, so there is no result yet. Please tell what is happening in the kitchen."
-          : lang === "pt"
-            ? "Ouvimos poucas palavras (menos de 15), então ainda não há resultado completo. Você pode gravar de novo falando um pouco mais, ou completar a transcrição."
-            : lang === "es"
-              ? "Escuchamos pocas palabras (menos de 15), así que todavía no hay un resultado completo. Puedes grabar de nuevo hablando un poco más, o completar la transcripción."
-              : "We heard only a few words (fewer than 15), so there is no full result yet. You can record again and speak a little longer, or complete the transcript.";
+  const gateMessage = result ? r.gate[result.transcriptGateReason ?? "too_few_words"] : "";
+  const validated = result ? hasValidatedBands(result.lang) : true;
+  const clinicalNextStep = result
+    ? c.nextSteps[result.band]
+        .replace("{threshold}", fmt(MODEL_CARD.highSensThreshold * 100, 1))
+        .replace("{sensitivity}", fmt(MODEL_CARD.highSensSensitivity * 100, 1))
+    : "";
+  const lowLimit = fmt(MODEL_CARD.highSensThreshold * 100, 1);
   const editLabel =
     lang === "pt" ? "Editar / completar transcrição" : lang === "es" ? "Editar / completar transcripción" : "Edit / complete transcript";
   const openEditor = () => {
@@ -1003,10 +978,10 @@ export default function ScreenView() {
     <div className="transcript-edit-box">
       <label htmlFor="edit-transcript-area" className="field-label">
         {lang === "pt"
-          ? "Corrigir ou completar o que foi dito (pelo menos 15 palavras)"
+          ? "Corrigir ou completar o que foi dito (pelo menos 40 palavras)"
           : lang === "es"
-            ? "Corregir o completar lo que se dijo (al menos 15 palabras)"
-            : "Correct or complete what was said (at least 15 words)"}
+            ? "Corregir o completar lo que se dijo (al menos 40 palabras)"
+            : "Correct or complete what was said (at least 40 words)"}
       </label>
       <textarea id="edit-transcript-area" rows={4} value={editedTranscript} onChange={(e) => setEditedTranscript(e.target.value)} />
       <div className="button-row">
@@ -1280,7 +1255,7 @@ export default function ScreenView() {
                 {lang === "pt" ? "Fala" : lang === "es" ? "Habla" : "Speech"}: {fmt(result.quality.speechDurationSec, 1)} s /{" "}
                 {fmt(result.durationSec, 1)} s{result.icu ? ` · ICUs: ${result.icu.icuCount}/${result.icu.icuTotal}` : ""}
                 {baseline && baseline.count > 0
-                  ? ` · Baseline: ${baseline.meanScore}/100 (${baseline.latestDelta !== null && baseline.latestDelta >= 0 ? "+" : ""}${baseline.latestDelta ?? 0})`
+                  ? ` · Baseline: ${baseline.meanScore} ${r.gauge.of} (${baseline.latestDelta !== null && baseline.latestDelta >= 0 ? "+" : ""}${baseline.latestDelta ?? 0})`
                   : ""}
               </p>
             </div>
@@ -1307,18 +1282,21 @@ export default function ScreenView() {
               <div className="result-overview sheet">
                 <div>
                   <ScoreGauge score={result.score} band={result.band} lang={lang} />
-                  <div className="band-chips screen-hide">
-                    {[c.low, c.moderate, c.elevated].map((label, i) => (
-                      <span
-                        key={label}
-                        className={`band-chip ${result.band !== "inconclusive" && i === (result.band === "low" ? 0 : result.band === "moderate" ? 1 : 2) ? "current" : ""}`}
-                      >
-                        {label}
-                        <br />
-                        {i === 0 ? "< 37.39" : i === 1 ? "37.39–64" : "65–100"}
-                      </span>
-                    ))}
-                  </div>
+                  {result.band !== "inconclusive" && <p className="gauge-hint">{r.gauge.hint}</p>}
+                  {validated && (
+                    <div className="band-chips screen-hide">
+                      {[c.low, c.moderate, c.elevated].map((label, i) => (
+                        <span
+                          key={label}
+                          className={`band-chip ${result.band !== "inconclusive" && i === (result.band === "low" ? 0 : result.band === "moderate" ? 1 : 2) ? "current" : ""}`}
+                        >
+                          {label}
+                          <br />
+                          {i === 0 ? `< ${lowLimit}` : i === 1 ? `${lowLimit}–64` : "65–100"}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <h2 className="band-title" data-band={result.band}>
@@ -1332,7 +1310,10 @@ export default function ScreenView() {
                   {baseline && baseline.count > 0 && result.source === "mic" && (
                     <p className="baseline-note screen-hide">
                       {lang === "pt" ? "Linha de base pessoal" : lang === "es" ? "Línea base personal" : "Personal baseline"}:{" "}
-                      <strong>{baseline.meanScore}/100</strong> ({baseline.count}{" "}
+                      <strong>
+                        {baseline.meanScore} {r.gauge.of}
+                      </strong>{" "}
+                      ({baseline.count}{" "}
                       {lang === "pt" ? "sessões" : lang === "es" ? "sesiones" : "sessions"}) · Δ{" "}
                       <strong>
                         {baseline.latestDelta !== null && baseline.latestDelta >= 0 ? "+" : ""}
@@ -1340,11 +1321,11 @@ export default function ScreenView() {
                       </strong>
                     </p>
                   )}
-                  <p className="result-summary screen-only">
+                  <p className={result.band === "experimental" || result.band === "inconclusive" ? "result-summary" : "result-summary screen-only"}>
                     {result.band === "inconclusive" ? `${gateMessage} ${r.inconclusiveNote}` : r.summary[result.band]}
                   </p>
                   <p className="ethics-note">{c.disclaimer}</p>
-                  {r.experimental && <p className="ethics-note screen-only">{r.experimental}</p>}
+                  <p className="ethics-note">{r.ageNote}</p>
                 </div>
                 <DottedWave className="result-wave screen-only" count={72} />
               </div>
@@ -1362,28 +1343,27 @@ export default function ScreenView() {
                 )}
                 {needsTranscript && transcriptEditor}
                 <div className="button-row">
-                  {needsTranscript ? (
-                    !editingTranscript && (
-                      <button type="button" className="button primary" onClick={openEditor}>
-                        {editLabel}
-                      </button>
-                    )
-                  ) : (
+                  {!needsTranscript && (
                     <button type="button" className="button primary" onClick={() => window.print()}>
                       <Icon name="download" /> {r.saveReport}
                     </button>
                   )}
                   <button
                     type="button"
-                    className="button outline"
+                    className={needsTranscript ? "button primary" : "button outline"}
                     onClick={() => {
                       setResult(null);
                       setState("idle");
                       setErr("");
                     }}
                   >
-                    {c.new}
+                    {needsTranscript ? r.recordAgain : c.new}
                   </button>
+                  {needsTranscript && !editingTranscript && (
+                    <button type="button" className="button outline" onClick={openEditor}>
+                      {editLabel}
+                    </button>
+                  )}
                   {result.source === "demo" && (
                     <button type="button" className="text-link" onClick={() => void runSample(result.sample === 1 ? 2 : 1)}>
                       {c.other}
@@ -1466,18 +1446,19 @@ export default function ScreenView() {
                     <div>
                       <dt>{r.facts.baseline}</dt>
                       <dd>
-                        {baseline.meanScore}/100 ({baseline.count} {r.sessions}) · Δ {(baseline.latestDelta ?? 0) >= 0 ? "+" : ""}
+                        {baseline.meanScore} {r.gauge.of} ({baseline.count} {r.sessions}) · Δ {(baseline.latestDelta ?? 0) >= 0 ? "+" : ""}
                         {baseline.latestDelta ?? 0} pts
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt>{r.facts.bands}</dt>
-                    <dd>
-                      {c.low} &lt; {fmt(MODEL_CARD.highSensThreshold * 100, 2)} · {c.moderate} {fmt(MODEL_CARD.highSensThreshold * 100, 2)}
-                      –64 · {c.elevated} 65–100
-                    </dd>
-                  </div>
+                  {validated && (
+                    <div>
+                      <dt>{r.facts.bands}</dt>
+                      <dd>
+                        {c.low} &lt; {lowLimit} · {c.moderate} {lowLimit}–64 · {c.elevated} 65–100
+                      </dd>
+                    </div>
+                  )}
                   <div>
                     <dt>{r.facts.version}</dt>
                     <dd>{result.algorithmVersion}</dd>
@@ -1487,13 +1468,7 @@ export default function ScreenView() {
                 <section className="result-section sheet next-steps-card">
                   <h2>{c.nextStepsTitle}</h2>
                   <p>
-                    {result.band === "inconclusive" && result.transcriptGateReason === "off_topic"
-                      ? lang === "pt"
-                        ? "Desta vez não geramos um resultado, porque a descrição parece não ser sobre a cena da cozinha. Isso não diz nada sobre a sua memória. Quando quiser, grave de novo ou edite a transcrição contando o que está acontecendo na cozinha."
-                        : lang === "es"
-                          ? "Esta vez no generamos un resultado, porque la descripción parece no tratar de la escena de la cocina. Esto no dice nada sobre tu memoria. Cuando quieras, graba de nuevo o edita la transcripción contando lo que sucede en la cocina."
-                          : "This time we didn't generate a result, because the description doesn't seem to be about the kitchen scene. This says nothing about your memory. Whenever you like, record again or edit the transcript to tell what is happening in the kitchen."
-                      : c.nextSteps[result.band]}
+                    {result.band === "inconclusive" ? `${gateMessage} ${clinicalNextStep}` : clinicalNextStep}
                   </p>
                 </section>
 
@@ -1561,7 +1536,7 @@ export default function ScreenView() {
                       <h2>{c.modelCardTitle}</h2>
                       <span className="meta-badge mono">
                         {result.ml
-                          ? `ONNX: ${result.ml.score}/100 · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
+                          ? `ONNX: ${result.ml.score} ${r.gauge.of} · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
                           : lang === "pt"
                             ? "Inconclusivo (ONNX não executado)"
                             : lang === "es"
@@ -1571,7 +1546,7 @@ export default function ScreenView() {
                     </div>
                     {result.ml?.fallbackReason && (
                       <p className="record-help" role="status">
-                        Engine note: {result.ml.fallbackReason} (exact linear parity ≤ 1.2×10⁻⁷).
+                        Engine note: {result.ml.fallbackReason} (same weights, computed without ONNX).
                       </p>
                     )}
                     <div className="acoustic-complement">
@@ -1583,8 +1558,8 @@ export default function ScreenView() {
                             : "Complementary Panel · Acoustic Biomarkers & Quality"}
                       </span>
                       <strong className="mono">
-                        {lang === "pt" ? "Índice Acústico" : lang === "es" ? "Índice Acústico" : "Acoustic Index"}: {result.acousticScore}
-                        /100 · {lang === "pt" ? "Pausas" : lang === "es" ? "Pausas" : "Pauses"}: {fmt(result.acoustic.pausesPerMin, 1)}/min
+                        {lang === "pt" ? "Índice Acústico" : lang === "es" ? "Índice Acústico" : "Acoustic Index"}: {result.acousticScore}{" "}
+                        {r.gauge.of} · {lang === "pt" ? "Pausas" : lang === "es" ? "Pausas" : "Pauses"}: {fmt(result.acoustic.pausesPerMin, 1)}/min
                         · SNR: {fmt(result.quality.snrDb, 1)} dB · F0 CV: {fmt(result.acoustic.f0Cv, 2)}
                       </strong>
                     </div>
@@ -1613,9 +1588,9 @@ export default function ScreenView() {
                         </strong>
                       </div>
                       <div>
-                        <small>F1 / Brier / ICU ΔAUC</small>
+                        <small>F1 / Brier / Scene ΔAUC</small>
                         <strong>
-                          {MODEL_CARD.f1.toFixed(3)} / {MODEL_CARD.brier.toFixed(4)} / +{MODEL_CARD.icuAucGain.toFixed(4)}
+                          {MODEL_CARD.f1.toFixed(3)} / {MODEL_CARD.brier.toFixed(4)} / +{MODEL_CARD.sceneAucGain.toFixed(4)}
                         </strong>
                       </div>
                     </div>
@@ -1629,7 +1604,7 @@ export default function ScreenView() {
                               : "Top model feature contributions (log-odds)"}
                         </span>
                         <div className="icu-chips">
-                          {result.ml.contributions.slice(0, 6).map((item) => (
+                          {result.ml.contributions.filter((item) => item.contribution !== 0).slice(0, 6).map((item) => (
                             <span key={item.name} className={`icu-chip ${item.contribution > 0 ? "contrib-up" : "hit"}`}>
                               {item.name}: {item.contribution >= 0 ? "+" : ""}
                               {item.contribution.toFixed(2)}
@@ -1638,14 +1613,7 @@ export default function ScreenView() {
                         </div>
                       </div>
                     )}
-                    {lang !== "en" && (
-                      <p className="quality-warn-banner" role="note">
-                        {lang === "pt"
-                          ? "Aviso cross-lingual (PT-BR): o modelo ONNX foi avaliado por validação cruzada em transcrições clínicas em inglês (DementiaBank Pitt Corpus, n=497). O uso em português é uma adaptação experimental ainda sem validação clínica prospectiva."
-                          : "Aviso cross-lingual (ES): el modelo ONNX fue evaluado mediante validación cruzada en transcripciones clínicas en inglés (DementiaBank Pitt Corpus, n=497). El uso en español es una adaptación experimental aún sin validación clínica prospectiva."}
-                      </p>
-                    )}
-                    <p className="record-help">{MODEL_CARD.scope}</p>
+                    <p className="record-help">{r.scope}</p>
                   </section>
                 </div>
 
@@ -1670,10 +1638,10 @@ export default function ScreenView() {
                                   ? "Las medidas de esta categoría quedaron dentro de las referencias."
                                   : "Measures in this group fell within reference ranges."
                               : lang === "pt"
-                                ? "Esta categoria teve maior contribuição para o índice desta gravação."
+                                ? "Parte dos desvios das faixas de referência que veio desta categoria. Pausas e hesitações não entram no nível de atenção."
                                 : lang === "es"
-                                  ? "Esta categoría contribuyó más al índice de esta grabación."
-                                  : "This group contributed more to the index in this recording."}
+                                  ? "Parte de las desviaciones de las referencias que vino de esta categoría. Las pausas y vacilaciones no entran en el nivel de atención."
+                                  : "Share of this recording's deviations from the reference ranges. Pauses and hesitations are not in the attention level."}
                           </p>
                         </article>
                       ))}

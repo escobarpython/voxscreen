@@ -25,7 +25,7 @@ export type Session = {
   profileId?: string;
   sample?: 0 | 1 | 2;
   score: number;
-  band: "low" | "moderate" | "elevated" | "inconclusive";
+  band: "low" | "moderate" | "elevated" | "experimental" | "inconclusive";
   summary: SessionSummary | string;
   v?: 2;
   partial?: boolean;

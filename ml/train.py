@@ -1,40 +1,33 @@
-"""Reproducible training, calibration, ablation benchmark, and figure generation for VoxScreen.
+"""Reproducible training and evaluation for the VoxScreen v2.9 model.
 
-Dataset: DementiaBank Pitt Corpus Cookie Theft transcripts (Becker et al., 1994),
-publicly mirrored on HuggingFace at MearaHe/dementiabank (n=498 raw, n=497 unique).
-Note: This public mirror does not include subject/speaker IDs; StratifiedKFold is used
-and the lack of speaker-grouped CV is explicitly documented in ml/MODEL_CARD.md.
+Dataset: DementiaBank Pitt Corpus Cookie Theft transcripts (Becker et al., 1994), public mirror
+MearaHe/dementiabank on Hugging Face (498 raw, 497 unique). The mirror has NO speaker IDs, so
+same-speaker leakage between folds cannot be excluded (see ml/MODEL_CARD.md).
+Scaling, the choice of C, calibration limits and the nested threshold are fitted inside training folds.
 """
 from __future__ import annotations
 import json
 import math
 import os
-import re
 from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from sklearn.calibration import CalibratedClassifierCV
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    accuracy_score,
-    brier_score_loss,
-    confusion_matrix,
-    f1_score,
-    roc_auc_score,
-    roc_curve,
-)
-from sklearn.model_selection import StratifiedKFold
+from sklearn.metrics import accuracy_score, brier_score_loss, confusion_matrix, f1_score, log_loss, roc_auc_score, roc_curve
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-import lightgbm as lgb
 
 from features import (
-    ALL_FEATURE_NAMES,
-    ICU_FEATURE_NAMES,
-    LEXICAL_FEATURE_NAMES,
+    ENGLISH_ONLY_FEATURE_NAMES,
+    GRAMMAR_FEATURE_NAMES,
+    MODEL_FEATURE_NAMES,
+    SCENE_FEATURE_NAMES,
+    WORDING_FEATURE_NAMES,
+    canonical_tokens,
     extract_features,
 )
 
@@ -43,151 +36,178 @@ DATA_ROOT = Path(os.environ.get("VOXSCREEN_ML_DIR", "/workspace/voxscreen-ml"))
 DATA_PATH = DATA_ROOT / "dementiabank_transcripts.json"
 FIG_DIR = REPO_ROOT / "docs" / "figures"
 SEED = 42
+C_GRID = (0.03, 0.1, 0.3, 1.0, 3.0)
+ELEVATED_THRESHOLD = 0.65
+
+# Inconclusive limits. Chosen from the training transcripts only: 2 of 241 control transcripts have
+# fewer than 40 words, and none names fewer than 3 scene elements.
+MIN_WORDS = 40
+MIN_SCENE_ELEMENTS = 3
+OOD_MARGIN_SD = 0.5
+OOD_QUANTILE = 0.995
+OOD_RIDGE = 0.05
 
 
 def load_dataset() -> tuple[pd.DataFrame, np.ndarray, list[str], dict]:
     raw = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    seen = set()
-    rows = []
-    labels = []
-    texts = []
+    texts, labels, seen = [], [], set()
     for item in raw:
         text = item["input"].strip()
         if text in seen:
             continue
         seen.add(text)
-        y = 1 if item["output"].strip().lower() == "dementia" else 0
-        rows.append(extract_features(text, "en"))
-        labels.append(y)
         texts.append(text)
-    df = pd.DataFrame(rows, columns=ALL_FEATURE_NAMES)
-    y_arr = np.array(labels, dtype=np.int32)
+        labels.append(1 if item["output"].strip().lower() == "dementia" else 0)
+    df = pd.DataFrame([extract_features(t, "en") for t in texts])
+    y = np.array(labels, dtype=np.int32)
     meta = {
         "name": "DementiaBank Pitt Corpus (Cookie Theft)",
         "source": "HuggingFace MearaHe/dementiabank (Becker et al., 1994)",
         "raw_samples": len(raw),
         "unique_samples": len(df),
         "duplicates_removed": len(raw) - len(df),
-        "dementia_count": int(y_arr.sum()),
-        "control_count": int((1 - y_arr).sum()),
+        "dementia_count": int(y.sum()),
+        "control_count": int((1 - y).sum()),
         "speaker_ids_available": False,
-        "cv_strategy": "5-fold StratifiedKFold (seed=42); speaker IDs unavailable in public mirror",
+        "same_speaker_leakage": "cannot be excluded: the public mirror has no speaker IDs",
+        "cv_strategy": "5-fold StratifiedKFold (seed=42), C tuned inside each training fold",
     }
-    return df, y_arr, texts, meta
+    return df, y, texts, meta
 
 
-def bootstrap_auc_ci(y_true: np.ndarray, y_prob: np.ndarray, n_boot: int = 2000, seed: int = SEED):
+def near_duplicate_pairs(texts: list[str], y: np.ndarray, threshold: float = 0.3) -> list[tuple[int, int, float]]:
+    """Pairs of transcripts whose word 3-grams overlap (Jaccard >= threshold)."""
+    grams = []
+    for t in texts:
+        w = canonical_tokens(t, "en")
+        grams.append(set(zip(w, w[1:], w[2:])))
+    out = []
+    for i in range(len(texts)):
+        for j in range(i + 1, len(texts)):
+            inter = len(grams[i] & grams[j])
+            if inter and inter / len(grams[i] | grams[j]) >= threshold:
+                out.append((i, j, inter / len(grams[i] | grams[j])))
+    return out
+
+
+def auc_of(y, p):
+    return float(roc_auc_score(y, p))
+
+
+def bootstrap(y_true, y_prob, stat, n_boot=2000, seed=SEED):
     rng = np.random.default_rng(seed)
-    aucs = []
-    n = len(y_true)
+    vals = []
     for _ in range(n_boot):
-        idx = rng.integers(0, n, size=n)
-        if len(np.unique(y_true[idx])) < 2:
-            continue
-        aucs.append(roc_auc_score(y_true[idx], y_prob[idx]))
-    lo, hi = np.percentile(aucs, [2.5, 97.5])
-    return float(lo), float(hi)
+        i = rng.integers(0, len(y_true), size=len(y_true))
+        if 0 < y_true[i].sum() < len(i):
+            vals.append(stat(y_true[i], y_prob[i]))
+    return [round(float(v), 4) for v in np.percentile(vals, [2.5, 97.5])]
 
 
 def eval_at_threshold(y_true: np.ndarray, y_prob: np.ndarray, threshold: float) -> dict:
     y_pred = (y_prob >= threshold).astype(int)
     tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
-    sens = float(tp / max(1, tp + fn))
-    spec = float(tn / max(1, tn + fp))
-    acc = float(accuracy_score(y_true, y_pred))
-    f1 = float(f1_score(y_true, y_pred))
-    ppv = float(tp / max(1, tp + fp))
-    npv = float(tn / max(1, tn + fn))
     return {
         "threshold": round(float(threshold), 4),
-        "accuracy": round(acc, 4),
-        "f1": round(f1, 4),
-        "sensitivity": round(sens, 4),
-        "specificity": round(spec, 4),
-        "ppv": round(ppv, 4),
-        "npv": round(npv, 4),
+        "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
+        "f1": round(float(f1_score(y_true, y_pred)), 4),
+        "sensitivity": round(float(tp / (tp + fn)), 4),
+        "sensitivity_ci95": bootstrap(y_true, y_prob, lambda a, p: (p[a == 1] >= threshold).mean()),
+        "specificity": round(float(tn / (tn + fp)), 4),
+        "specificity_ci95": bootstrap(y_true, y_prob, lambda a, p: (p[a == 0] < threshold).mean()),
+        "ppv": round(float(tp / max(1, tp + fp)), 4),
+        "npv": round(float(tn / max(1, tn + fn)), 4),
         "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
     }
 
 
-def eval_predictions(y_true: np.ndarray, y_prob: np.ndarray, threshold: float = 0.5) -> dict:
-    auc = float(roc_auc_score(y_true, y_prob))
-    auc_lo, auc_hi = bootstrap_auc_ci(y_true, y_prob)
-    brier = float(brier_score_loss(y_true, y_prob))
+def high_sensitivity_threshold(y_true, y_prob, target=0.85) -> float:
+    """Highest threshold reaching the target sensitivity, rounded DOWN so no decision is lost."""
+    _, tpr, thr = roc_curve(y_true, y_prob)
+    return math.floor(float(thr[np.argmax(tpr >= target)]) * 10000) / 10000
 
-    fpr, tpr, thresholds = roc_curve(y_true, y_prob)
-    j_idx = int(np.argmax(tpr - fpr))
-    youden_thr = float(thresholds[j_idx])
 
-    # Primary care high-sensitivity operating point (Sensitivity >= 85%)
-    hs_candidates = np.where(tpr >= 0.85)[0]
-    hs_idx = int(hs_candidates[0]) if len(hs_candidates) > 0 else j_idx
-    hs_thr = float(thresholds[hs_idx])
-
-    # Publish 4-decimal thresholds and evaluate exactly those published values.
-    # Prefer the nearest value that preserves every original decision.
-    def published(thr: float) -> float:
-        if not math.isfinite(thr):
-            return thr
-        nearest = round(thr, 4)
-        candidates = [
-            nearest,
-            math.floor(thr * 10000) / 10000,
-            math.ceil(thr * 10000) / 10000,
-        ]
-        original = y_prob >= thr
-        for c in candidates:
-            if np.array_equal(y_prob >= c, original):
-                return c
-        return nearest
-
-    hs_thr = published(hs_thr)
-    youden_thr = published(youden_thr)
-
-    base = eval_at_threshold(y_true, y_prob, threshold)
-    hs = eval_at_threshold(y_true, y_prob, hs_thr)
-    youden = eval_at_threshold(y_true, y_prob, youden_thr)
-
+def eval_predictions(y_true: np.ndarray, y_prob: np.ndarray) -> dict:
+    fpr, tpr, thr = roc_curve(y_true, y_prob)
+    youden = math.floor(float(thr[int(np.argmax(tpr - fpr))]) * 10000) / 10000
     return {
-        "auc": round(auc, 4),
-        "auc_ci95": [round(auc_lo, 4), round(auc_hi, 4)],
-        "brier_score": round(brier, 4),
-        **base,
-        "youden_optimal_threshold": round(youden_thr, 4),
-        "youden_operating_point": youden,
-        "high_sensitivity_operating_point": hs,
+        "auc": round(auc_of(y_true, y_prob), 4),
+        "auc_ci95": bootstrap(y_true, y_prob, auc_of),
+        "brier_score": round(float(brier_score_loss(y_true, y_prob)), 4),
+        "brier_ci95": bootstrap(y_true, y_prob, lambda a, p: ((p - a) ** 2).mean()),
+        **eval_at_threshold(y_true, y_prob, 0.5),
+        "youden_optimal_threshold": youden,
+        "youden_operating_point": eval_at_threshold(y_true, y_prob, youden),
+        "high_sensitivity_operating_point": eval_at_threshold(y_true, y_prob, high_sensitivity_threshold(y_true, y_prob)),
+        "elevated_band_operating_point": eval_at_threshold(y_true, y_prob, ELEVATED_THRESHOLD),
     }
 
 
-def make_logreg():
-    return Pipeline([
-        ("scaler", StandardScaler()),
-        ("clf", LogisticRegression(C=0.5, max_iter=1000, random_state=SEED)),
-    ])
+def make_logreg(C: float) -> Pipeline:
+    return Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(C=C, max_iter=5000))])
 
 
-def make_lgbm():
-    base = lgb.LGBMClassifier(
-        n_estimators=120,
-        learning_rate=0.04,
-        num_leaves=15,
-        min_child_samples=15,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        random_state=SEED,
-        verbose=-1,
-    )
-    return CalibratedClassifierCV(base, method="sigmoid", cv=3)
+def tune(X: np.ndarray, y: np.ndarray) -> tuple[float, np.ndarray]:
+    """Best C by inner 5-fold log loss, with the inner out-of-fold probabilities for that C."""
+    cv = StratifiedKFold(5, shuffle=True, random_state=7)
+    best = None
+    for C in C_GRID:
+        p = np.zeros(len(y))
+        for tr, va in cv.split(X, y):
+            p[va] = make_logreg(C).fit(X[tr], y[tr]).predict_proba(X[va])[:, 1]
+        loss = log_loss(y, p)
+        if best is None or loss < best[0]:
+            best = (loss, C, p)
+    return best[1], best[2]
 
 
-def run_cv(X: np.ndarray, y: np.ndarray, model_fn):
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
-    oof = np.zeros(len(y), dtype=np.float64)
-    for tr, va in cv.split(X, y):
-        model = model_fn()
-        model.fit(X[tr], y[tr])
-        oof[va] = model.predict_proba(X[va])[:, 1]
-    return oof
+def run_cv(X, y, seed=SEED, groups=None):
+    """Out-of-fold probabilities and, per transcript, a threshold chosen on its training folds only."""
+    if groups is None:
+        split = StratifiedKFold(5, shuffle=True, random_state=seed).split(X, y)
+    else:
+        split = StratifiedGroupKFold(5, shuffle=True, random_state=seed).split(X, y, groups)
+    oof, thr = np.zeros(len(y)), np.zeros(len(y))
+    for tr, va in split:
+        C, inner = tune(X[tr], y[tr])
+        oof[va] = make_logreg(C).fit(X[tr], y[tr]).predict_proba(X[va])[:, 1]
+        thr[va] = high_sensitivity_threshold(y[tr], inner)
+    return oof, thr
+
+
+def repeated_cv(X, y, groups=None, repeats=5) -> dict:
+    runs = [run_cv(X, y, 100 + r, groups) for r in range(repeats)]
+    P, T = np.array([r[0] for r in runs]), np.array([r[1] for r in runs])
+    flag = P >= T
+    return {
+        "scheme": f"{repeats}x5-fold, threshold for 85% sensitivity chosen on training folds",
+        "auc": round(float(np.mean([auc_of(y, p) for p in P])), 4),
+        "brier_score": round(float(np.mean((P - y) ** 2)), 4),
+        "nested_threshold_sensitivity": round(float(flag[:, y == 1].mean()), 4),
+        "nested_threshold_specificity": round(float(1 - flag[:, y == 0].mean()), 4),
+    }
+
+
+def fit_ood(X: np.ndarray) -> dict:
+    """Limits of the training transcripts: per-feature range plus a Mahalanobis distance."""
+    mean, sd = X.mean(0), X.std(0)
+    Z = (X - mean) / sd
+    precision = np.linalg.inv(np.cov(Z.T) + OOD_RIDGE * np.eye(X.shape[1]))
+    d2 = np.einsum("ij,jk,ik->i", Z, precision, Z)
+    return {
+        "low": X.min(0) - OOD_MARGIN_SD * sd,
+        "high": X.max(0) + OOD_MARGIN_SD * sd,
+        "mean": mean,
+        "std": sd,
+        "precision": precision,
+        "max_distance_sq": float(np.quantile(d2, OOD_QUANTILE)),
+    }
+
+
+def is_ood(X: np.ndarray, o: dict) -> np.ndarray:
+    Z = (X - o["mean"]) / o["std"]
+    d2 = np.einsum("ij,jk,ik->i", Z, o["precision"], Z)
+    return ((X < o["low"]) | (X > o["high"])).any(1) | (d2 > o["max_distance_sq"])
 
 
 def plot_figures(y: np.ndarray, oof_full: np.ndarray, res_full: dict, ablation: dict):
@@ -273,139 +293,125 @@ def plot_figures(y: np.ndarray, oof_full: np.ndarray, res_full: dict, ablation: 
     plt.close(fig)
 
     # 3. ICU Ablation Bar Chart
-    groups = [
-        ("Lexical Only\n(9 features)", ablation["lexical_only"]["logistic_regression"]),
-        ("Semantic ICUs Only\n(3 features)", ablation["icu_only"]["logistic_regression"]),
-        ("Full VoxScreen\n(12 features)", ablation["full_12_features"]["logistic_regression"]),
-    ]
+    groups = [(f"{label}\n({ablation[k]['num_features']} features)", ablation[k]["logistic_regression"]) for k, label in (
+        ("scene_only", "Scene only"), ("without_scene", "Without scene"), ("without_grammar", "Without grammar"), ("full", "Full model"))]
     names = [g[0] for g in groups]
     aucs = [g[1]["auc"] for g in groups]
     err_lo = [g[1]["auc"] - g[1]["auc_ci95"][0] for g in groups]
     err_hi = [g[1]["auc_ci95"][1] - g[1]["auc"] for g in groups]
-    colors = ["#6B7280", "#C86432", "#1B4D3E"]
+    colors = ["#C86432", "#6B7280", "#6B7280", "#1B4D3E"]
 
-    fig, ax = plt.subplots(figsize=(7.2, 5.0), dpi=180)
+    fig, ax = plt.subplots(figsize=(8.4, 5.0), dpi=180)
     bars = ax.bar(names, aucs, yerr=[err_lo, err_hi], capsize=6, color=colors, width=0.50, edgecolor="none")
     for bar, val, hi in zip(bars, aucs, err_hi):
         ax.text(bar.get_x() + bar.get_width() / 2, val + hi + 0.02, f"{val:.4f}", ha="center", va="bottom", fontsize=11, fontweight="bold", color="#111827")
-    gain = aucs[2] - aucs[0]
-    ax.annotate(
-        f"+{gain:.4f} AUC gain\nfrom 12 Kitchen ICUs",
-        xy=(2, aucs[2] + err_hi[2] + 0.065),
-        xytext=(0.55, 0.975),
-        arrowprops=dict(arrowstyle="->", color="#1B4D3E", lw=1.5),
-        fontsize=9.5,
-        fontweight="bold",
-        color="#1B4D3E",
-        bbox=dict(boxstyle="round,pad=0.32", fc="#ECFDF5", ec="#1B4D3E", lw=1),
-    )
     ax.set_ylim(0.0, 1.08)
     ax.set_ylabel("5-Fold OOF ROC-AUC (with 95% CI)", fontsize=11)
-    ax.set_title("Ablation Study: Contribution of Semantic Kitchen-Scene ICUs", fontsize=11.5, fontweight="bold", pad=12)
+    ax.set_title("Ablation: what each feature group adds", fontsize=11.5, fontweight="bold", pad=12)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "icu_ablation.png", dpi=180, bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
 
 
 def main():
-    df, y, texts, dataset_meta = load_dataset()
-    X_full = df[ALL_FEATURE_NAMES].to_numpy(dtype=np.float64)
-    X_lex = df[LEXICAL_FEATURE_NAMES].to_numpy(dtype=np.float64)
-    X_icu = df[ICU_FEATURE_NAMES].to_numpy(dtype=np.float64)
+    df, y, texts, meta = load_dataset()
+    X = df[MODEL_FEATURE_NAMES].to_numpy(dtype=np.float64)
+    oof, _ = run_cv(X, y)
+    full = eval_predictions(y, oof)
 
-    # Verify punctuation invariance across all 497 clinical transcripts
-    X_nopunct = np.array([
-        [extract_features(re.sub(r"[.!?,;:\u2026]", " ", t), "en")[k] for k in ALL_FEATURE_NAMES]
-        for t in texts
-    ], dtype=np.float64)
-    punct_max_diff = float(np.max(np.abs(X_full - X_nopunct)))
-
-    oof_lr_full = run_cv(X_full, y, make_logreg)
-    oof_lgb_full = run_cv(X_full, y, make_lgbm)
-    oof_lr_lex = run_cv(X_lex, y, make_logreg)
-    oof_lgb_lex = run_cv(X_lex, y, make_lgbm)
-    oof_lr_icu = run_cv(X_icu, y, make_logreg)
-    oof_lgb_icu = run_cv(X_icu, y, make_lgbm)
-
-    res_lr_full = eval_predictions(y, oof_lr_full, 0.5)
-    res_lgb_full = eval_predictions(y, oof_lgb_full, 0.5)
-
-    ablation = {
-        "lexical_only": {
-            "num_features": len(LEXICAL_FEATURE_NAMES),
-            "features": LEXICAL_FEATURE_NAMES,
-            "logistic_regression": eval_predictions(y, oof_lr_lex, 0.5),
-            "lightgbm_calibrated": eval_predictions(y, oof_lgb_lex, 0.5),
-        },
-        "icu_only": {
-            "num_features": len(ICU_FEATURE_NAMES),
-            "features": ICU_FEATURE_NAMES,
-            "logistic_regression": eval_predictions(y, oof_lr_icu, 0.5),
-            "lightgbm_calibrated": eval_predictions(y, oof_lgb_icu, 0.5),
-        },
-        "full_12_features": {
-            "num_features": len(ALL_FEATURE_NAMES),
-            "features": ALL_FEATURE_NAMES,
-            "logistic_regression": res_lr_full,
-            "lightgbm_calibrated": res_lgb_full,
-        },
+    pairs = near_duplicate_pairs(texts, y)
+    groups = np.arange(len(y))
+    for i, j, _ in pairs:
+        groups[groups == groups[j]] = groups[i]
+    meta["near_duplicates"] = {
+        "rule": "word 3-gram Jaccard >= 0.3",
+        "pairs": len(pairs),
+        "pairs_with_conflicting_labels": int(sum(y[i] != y[j] for i, j, _ in pairs)),
+        "max_similarity": round(max(s for *_, s in pairs), 3),
     }
 
-    # Fit final production model on all 497 unique samples for feature inspection
-    final_pipe = make_logreg()
-    final_pipe.fit(X_full, y)
-    coefs = final_pipe.named_steps["clf"].coef_[0]
-    feature_summary = []
-    for i, name in enumerate(ALL_FEATURE_NAMES):
-        ctrl_mean = float(df.loc[y == 0, name].mean())
-        dem_mean = float(df.loc[y == 1, name].mean())
-        w = float(coefs[i])
-        univariate_dir = "Higher in dementia" if dem_mean > ctrl_mean else "Lower in dementia"
-        cond_dir = "Positive (+log-odds)" if w > 0 else "Negative (-log-odds)"
-        collinear_flip = (dem_mean > ctrl_mean and w < 0) or (dem_mean < ctrl_mean and w > 0)
-        feature_summary.append({
+    subsets = {
+        "scene_only": SCENE_FEATURE_NAMES,
+        "wording_only": WORDING_FEATURE_NAMES,
+        "without_scene": WORDING_FEATURE_NAMES + GRAMMAR_FEATURE_NAMES,
+        "without_grammar": SCENE_FEATURE_NAMES + WORDING_FEATURE_NAMES,
+    }
+    ablation = {}
+    for name, names in subsets.items():
+        p, _ = run_cv(df[names].to_numpy(dtype=np.float64), y)
+        ablation[name] = {"num_features": len(names), "features": names, "logistic_regression": eval_predictions(y, p)}
+    ablation["full"] = {"num_features": len(MODEL_FEATURE_NAMES), "features": MODEL_FEATURE_NAMES, "logistic_regression": full}
+
+    # How often the inconclusive rules fire on held-out transcripts, and what remains.
+    ood = np.zeros(len(y), bool)
+    for tr, va in StratifiedKFold(5, shuffle=True, random_state=SEED).split(X, y):
+        ood[va] = is_ood(X[va], fit_ood(X[tr]))
+    short = df["word_count"].to_numpy() < MIN_WORDS
+    sparse = df["icu_count"].to_numpy() < MIN_SCENE_ELEMENTS
+    held = short | sparse | ood
+    hs = full["high_sensitivity_operating_point"]["threshold"]
+    keep = ~held
+    count = lambda m: {"dementia": int((m & (y == 1)).sum()), "control": int((m & (y == 0)).sum())}
+    conclusive = eval_at_threshold(y[keep], oof[keep], hs)
+    gates = {
+        "min_words": MIN_WORDS,
+        "min_scene_elements": MIN_SCENE_ELEMENTS,
+        "ood_rule": f"any feature more than {OOD_MARGIN_SD} SD outside the training range, or Mahalanobis distance above the {OOD_QUANTILE:.1%} training quantile",
+        "held_out_inconclusive": {"too_short": count(short), "few_scene_elements": count(sparse), "out_of_range": count(ood), "any": count(held)},
+        "auc_when_conclusive": round(auc_of(y[keep], oof[keep]), 4),
+        "at_high_sensitivity_threshold_when_conclusive": conclusive,
+    }
+
+    # What the PT/ES configuration (English-only inputs held at the training mean) scores on ENGLISH data.
+    # This is not evidence for Portuguese or Spanish.
+    neutral = [MODEL_FEATURE_NAMES.index(n) for n in ENGLISH_ONLY_FEATURE_NAMES]
+    p_neutral = np.zeros(len(y))
+    for tr, va in StratifiedKFold(5, shuffle=True, random_state=SEED).split(X, y):
+        Xv = X[va].copy()
+        Xv[:, neutral] = X[tr].mean(0)[neutral]
+        p_neutral[va] = make_logreg(tune(X[tr], y[tr])[0]).fit(X[tr], y[tr]).predict_proba(Xv)[:, 1]
+
+    C, _ = tune(X, y)
+    coefs = make_logreg(C).fit(X, y).named_steps["clf"].coef_[0]
+    summary = []
+    for name, w in zip(MODEL_FEATURE_NAMES, coefs):
+        c_mean, d_mean = float(df.loc[y == 0, name].mean()), float(df.loc[y == 1, name].mean())
+        summary.append({
             "feature": name,
-            "control_mean": round(ctrl_mean, 4),
-            "dementia_mean": round(dem_mean, 4),
-            "univariate_direction": univariate_dir,
-            "conditional_l2_coef": round(w, 4),
-            "conditional_direction": cond_dir,
-            "collinearity_sign_flip": collinear_flip,
+            "control_mean": round(c_mean, 4),
+            "dementia_mean": round(d_mean, 4),
+            "univariate_direction": "Higher in dementia" if d_mean > c_mean else "Lower in dementia",
+            "conditional_l2_coef": round(float(w), 4),
+            "collinearity_sign_flip": bool((d_mean > c_mean) != (w > 0)),
         })
 
+    ppv = lambda prev: hs_point["sensitivity"] * prev / (hs_point["sensitivity"] * prev + (1 - hs_point["specificity"]) * (1 - prev))
+    hs_point = full["high_sensitivity_operating_point"]
     benchmark = {
-        "dataset": dataset_meta,
-        "punctuation_invariance_max_abs_diff": punct_max_diff,
-        "models": {
-            "logistic_regression": res_lr_full,
-            "lightgbm_calibrated": res_lgb_full,
-        },
+        "model_version": "voxscreen-pitt-logreg-v2.9",
+        "dataset": meta,
+        "final_C": C,
+        "models": {"logistic_regression": full},
+        "repeated_cv": repeated_cv(X, y),
+        "repeated_cv_near_duplicates_grouped": repeated_cv(X, y, groups),
         "ablation": ablation,
-        "icu_auc_gain_logreg": round(
-            res_lr_full["auc"] - ablation["lexical_only"]["logistic_regression"]["auc"], 4
-        ),
-        "feature_summary": feature_summary,
+        "scene_auc_gain": round(full["auc"] - ablation["without_scene"]["logistic_regression"]["auc"], 4),
+        "grammar_auc_gain": round(full["auc"] - ablation["without_grammar"]["logistic_regression"]["auc"], 4),
+        "estimated_ppv_at_high_sensitivity": {"5%": round(ppv(0.05), 4), "10%": round(ppv(0.10), 4)},
+        "pt_es_configuration_on_english_data": {
+            "num_active_features": len(MODEL_FEATURE_NAMES) - len(neutral),
+            "auc": round(auc_of(y, p_neutral), 4),
+            "auc_ci95": bootstrap(y, p_neutral, auc_of),
+            "note": "English transcripts only. No Portuguese or Spanish validation exists.",
+        },
+        "inconclusive_rules": gates,
+        "feature_summary": summary,
     }
-
-    for out_path in [
-        REPO_ROOT / "ml" / "benchmark.json",
-        REPO_ROOT / "public" / "models" / "benchmark.json",
-    ]:
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(benchmark, indent=2), encoding="utf-8")
-
-    plot_figures(y, oof_lr_full, res_lr_full, ablation)
-
-    print(f"Dataset: n={dataset_meta['unique_samples']} (dementia={dataset_meta['dementia_count']}, control={dataset_meta['control_count']})")
-    print(f"Punctuation invariance max_abs_diff={punct_max_diff:.6f}")
-    print(f"LogReg 5-fold OOF: AUC={res_lr_full['auc']} {res_lr_full['auc_ci95']}, Acc={res_lr_full['accuracy']}, Sens={res_lr_full['sensitivity']}, Spec={res_lr_full['specificity']}, F1={res_lr_full['f1']}, Brier={res_lr_full['brier_score']}")
-    hs = res_lr_full["high_sensitivity_operating_point"]
-    print(f"High-Sens Primary Care @{hs['threshold']}: Sens={hs['sensitivity']}, Spec={hs['specificity']}, F1={hs['f1']}, CM={hs['confusion_matrix']}")
-    print(f"Ablation: Lexical={ablation['lexical_only']['logistic_regression']['auc']} -> Full={res_lr_full['auc']} (Gain=+{benchmark['icu_auc_gain_logreg']})")
-    print("Feature summary (univariate vs conditional):")
-    for f in feature_summary:
-        flag = " [COLLINEARITY FLIP]" if f["collinearity_sign_flip"] else ""
-        print(f"  {f['feature']:24s} ctrl={f['control_mean']:7.3f} dem={f['dementia_mean']:7.3f} coef={f['conditional_l2_coef']:+.4f}{flag}")
+    for out in (REPO_ROOT / "ml" / "benchmark.json", REPO_ROOT / "public" / "models" / "benchmark.json"):
+        out.write_text(json.dumps(benchmark, indent=2), encoding="utf-8")
+    plot_figures(y, oof, full, ablation)
+    print(json.dumps({k: v for k, v in benchmark.items() if k != "ablation"}, indent=1))
+    print({k: (v["num_features"], v["logistic_regression"]["auc"], v["logistic_regression"]["f1"], v["logistic_regression"]["brier_score"]) for k, v in ablation.items()})
 
 
 if __name__ == "__main__":

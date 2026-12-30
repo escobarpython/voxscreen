@@ -21,8 +21,7 @@ describe("Interface copy and disclosure", () => {
     for (const lang of ["pt", "es"] as const) {
       expect(leaves(copy[lang]).sort()).toEqual(keys);
       for (const key of keys) {
-        // English is the validated language, so only it has no experimental-use notice.
-        if (key !== "/experimental") expect(String(at(copy.en, key)).trim()).not.toBe("");
+        expect(String(at(copy.en, key)).trim()).not.toBe("");
         expect(String(at(copy[lang], key)).trim(), `${lang}${key}`).not.toBe("");
       }
     }
@@ -33,7 +32,8 @@ describe("Interface copy and disclosure", () => {
     expect(MODEL_CARD.auc).toBe(model.auc);
     expect(MODEL_CARD.highSensSensitivity).toBe(model.high_sensitivity_operating_point.sensitivity);
     expect(MODEL_CARD.samples).toBe(benchmark.dataset.unique_samples);
-    expect((model.high_sensitivity_operating_point.specificity * 100).toFixed(1)).toMatch(/^65\.[12]$/);
+    expect(MODEL_CARD.highSensSpecificity).toBe(model.high_sensitivity_operating_point.specificity);
+    expect(MODEL_CARD.highSensThreshold).toBe(model.high_sensitivity_operating_point.threshold);
 
     const screen = read("components/ScreenView.tsx");
     expect(screen).toContain("[cloudConsent, setCloudConsent] = useState(false)");

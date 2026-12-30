@@ -209,6 +209,7 @@ describe("Scoring, Biomarker Status, Acoustic-Only & Longitudinal Baseline", () 
       expect(s1.ml).not.toBeNull();
       expect(s2.ml).not.toBeNull();
       expect(s2.score).toBeGreaterThan(s1.score + 20);
+      expect(s2.band).toBe(lang === "en" ? "elevated" : "experimental");
     }
     expect(new OnnxScoringEngine().version).toContain("onnx");
   });

@@ -49,10 +49,9 @@ export default function HomeView() {
   const num = (value: number, digits: number) =>
     new Intl.NumberFormat(localeFor[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
   const pilotHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.pilotSubject)}`;
-  // Counts from the published confusion matrix: 220 of 256 flagged, 157 of 241 cleared.
   const rates = [
-    { copy: c.evidence.sensitivity, value: (220 / MODEL_CARD.dementiaCount) * 100 },
-    { copy: c.evidence.specificity, value: (157 / MODEL_CARD.controlCount) * 100 },
+    { copy: c.evidence.sensitivity, value: MODEL_CARD.highSensSensitivity * 100 },
+    { copy: c.evidence.specificity, value: MODEL_CARD.highSensSpecificity * 100 },
   ];
 
   return (
@@ -170,8 +169,7 @@ export default function HomeView() {
                     <div>
                       <dt>{c.compare.stats[2]}</dt>
                       <dd>
-                        {sample.score}
-                        <small>/100</small>
+                        {sample.score} <small>{c.compare.of}</small>
                       </dd>
                     </div>
                   </dl>

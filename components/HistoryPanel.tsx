@@ -19,6 +19,7 @@ import {
   subscribeProfiles,
   subscribeSessions,
 } from "@/lib/history/sessions";
+import { RESULT } from "@/lib/copy";
 import { localeFor } from "@/lib/i18n";
 import { CURRENT_MODEL_VERSION } from "@/lib/scoring/model";
 import { useI18n } from "./I18nProvider";
@@ -109,6 +110,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
       del: "Eliminar sesión",
     },
   }[lang];
+  const level = RESULT[lang].gauge;
 
   const activeProfile = profiles.find((p) => p.id === activeProfileId);
   const profileLabel = activeProfileId === "self" ? c.self : (activeProfile?.name ?? c.self);
@@ -164,7 +166,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
               <>
                 {" · "}
                 <strong>
-                  {c.baseline}: {baseline.meanScore}/100
+                  {c.baseline}: {baseline.meanScore} {level.of}
                 </strong>{" "}
                 <small>{c.baselineHint}</small>
                 {baseline.latestDelta !== null && (
@@ -292,7 +294,9 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
                   {typeof s.icuCount === "number" && s.mode !== "acoustic-only" ? ` · ${s.icuCount}/12 ICUs` : ""}
                 </span>
                 <span className="history-item-right">
-                  <strong>{s.score}/100</strong>
+                  <strong>
+                    {level.level}: {s.score} {level.of}
+                  </strong>
                   <button
                     type="button"
                     className="delete-session-btn"

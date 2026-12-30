@@ -104,9 +104,7 @@ export async function assembleResultAsync(input: AnalysisInput): Promise<Analysi
   if (!checkTranscriptQuality(lexical, input.lang).ok) {
     return assembleResult(input);
   }
-  const icu = analyzeIcus(transcript, input.lang, input.signal.durationSec);
-  const features = extractMlFeatureVector(transcript, input.lang, lexical, icu);
-  const mlOverride = await predictWithOnnx(features);
+  const mlOverride = await predictWithOnnx(extractMlFeatureVector(transcript, input.lang));
   return assembleResult({ ...input, mlOverride });
 }
 

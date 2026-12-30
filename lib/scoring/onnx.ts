@@ -1,44 +1,46 @@
 import type { Language } from "@/lib/i18n";
-import { analyzeIcus, type IcuAnalysis } from "@/lib/nlp/icu";
+import { FUNCTION_WORDS, extractFeatures } from "@/lib/nlp/canonical";
+import type { LexicalFeatures } from "@/lib/nlp/lexical";
 import { hasSceneRelevance } from "@/lib/nlp/relevance";
-import { FUNCTION_WORDS, type LexicalFeatures } from "@/lib/nlp/lexical";
+// Written by ml/export_onnx.py. Weights, limits and metrics are never copied by hand.
+import model from "./model.json";
 
-export const MIN_ONNX_WORDS = 15;
+/** Below this there is nothing to analyze at all; between this and MIN_SCORED_WORDS we can still say why. */
+const MIN_CHECKED_WORDS = 15;
+/** Only 2 of the 241 control transcripts in the training data are shorter than this. */
+export const MIN_SCORED_WORDS = model.gates.minWords;
+/** No control transcript in the training data names fewer scene elements than this. */
+export const MIN_SCENE_ELEMENTS = model.gates.minSceneElements;
+/** Portuguese and Spanish have no clinical validation data, so they get no low/moderate/elevated band. */
+export const hasValidatedBands = (lang: Language) => lang === "en";
 
-export type TranscriptGateResult = {
-  ok: boolean;
-  reason?: "too_few_words" | "degenerate_transcript" | "unrecognized_language" | "off_topic";
-};
+export type TranscriptGateReason =
+  | "too_few_words"
+  | "degenerate_transcript"
+  | "unrecognized_language"
+  | "off_topic"
+  | "few_scene_elements"
+  | "out_of_range";
+export type TranscriptGateResult = { ok: boolean; reason?: TranscriptGateReason };
 
-/** Sanity gate: blocks transcripts with < 15 words, degenerate/repetitive ASR loops, or unrecognized/gibberish text before ONNX scoring. */
+/** Decides whether the model can judge a transcript. Anything else is "inconclusive", never an alarm. */
 export function checkTranscriptQuality(lexical: LexicalFeatures, lang: Language = "en"): TranscriptGateResult {
+  const reject = (reason: TranscriptGateReason) => ({ ok: false, reason });
   const n = lexical.tokens.length;
-  if (n < MIN_ONNX_WORDS) {
-    return { ok: false, reason: "too_few_words" };
-  }
-  const uniqueCount = new Set(lexical.normTokens).size;
-  if (uniqueCount < 6) {
-    return { ok: false, reason: "degenerate_transcript" };
-  }
-  const noisyCount = lexical.fillers + lexical.repetitionPositions.length;
-  if (noisyCount / n > 0.6) {
-    return { ok: false, reason: "degenerate_transcript" };
-  }
-  const funcWords = FUNCTION_WORDS[lang];
-  let funcMatches = 0;
-  for (let i = 0; i < n; i++) {
-    if (funcWords.has(lexical.normTokens[i])) funcMatches++;
-  }
-  if (funcMatches < Math.max(2, Math.ceil(n * 0.12))) {
-    return { ok: false, reason: "unrecognized_language" };
-  }
-  const icu = analyzeIcus(lexical.tokens.join(" "), lang, 0);
-  if (icu.icuCount === 0 && !hasSceneRelevance(lexical.normTokens, lang)) {
-    return { ok: false, reason: "off_topic" };
-  }
+  if (n < MIN_CHECKED_WORDS) return reject("too_few_words");
+  if (new Set(lexical.normTokens).size < 6) return reject("degenerate_transcript");
+  if ((lexical.fillers + lexical.repetitionPositions.length) / n > 0.6) return reject("degenerate_transcript");
+  const known = lexical.normTokens.filter((t) => FUNCTION_WORDS[lang].has(t)).length;
+  if (known < Math.max(2, Math.ceil(n * 0.12))) return reject("unrecognized_language");
+
+  const text = lexical.tokens.join(" ");
+  const features = extractFeatures(text, lang);
+  if (features.icu_count === 0 && !hasSceneRelevance(lexical.normTokens, lang)) return reject("off_topic");
+  if (features.word_count < MIN_SCORED_WORDS) return reject("too_few_words");
+  if (features.icu_count < MIN_SCENE_ELEMENTS) return reject("few_scene_elements");
+  if (isOutOfRange(extractMlFeatureVector(text, lang))) return reject("out_of_range");
   return { ok: true };
 }
-
 
 export type MlFeatureContribution = {
   name: string;
@@ -57,92 +59,19 @@ export type MlPrediction = {
 };
 
 export const MODEL_CARD = {
-  modelName: "voxscreen-pitt-logreg-v2",
+  modelName: model.modelName,
   modelFile: "/models/voxscreen_model.onnx",
-  modelBytes: 698,
+  modelBytes: model.modelBytes,
   dataset: "DementiaBank Pitt Corpus (Cookie Theft)",
-  samples: 497,
-  dementiaCount: 256,
-  controlCount: 241,
-  auc: 0.8498,
-  aucCi95: [0.816, 0.8828] as const,
-  accuracy: 0.7626,
-  sensitivity: 0.7344,
-  specificity: 0.7925,
-  f1: 0.7611,
-  brier: 0.1555,
-  youdenThreshold: 0.6057,
-  highSensThreshold: 0.3739,
-  highSensSensitivity: 0.8594,
-  highSensSpecificity: 0.6515,
-  icuAucGain: 0.0584,
-  lexicalOnlyAuc: 0.7914,
-  icuOnlyAuc: 0.7985,
-  scope:
-    "Trained on English Cookie Theft clinical transcripts (Pitt Corpus, n=497, 5-fold StratifiedKFold; speaker IDs unavailable in public mirror). Punctuation-invariant 12-feature pipeline with 100% Python<->TS parity. PT/ES use morphological length calibration and aligned ICU lexicons (unvalidated clinically).",
+  ...model.metrics,
+  highSensThreshold: model.thresholds.highSensitivity,
+  elevatedThreshold: model.thresholds.elevated,
 } as const;
 
-// Exact parameters from public/models/model_metadata.json (verified parity <= 1.2e-7 with voxscreen_model.onnx)
-export const FEATURE_NAMES = [
-  "ttr",
-  "mattr",
-  "repetition_rate",
-  "content_function_ratio",
-  "filler_rate",
-  "word_count",
-  "mean_content_word_len",
-  "vague_word_rate",
-  "mean_clause_len",
-  "icu_count",
-  "icu_density",
-  "action_icu_count",
-] as const;
-
-const MEAN = [
-  0.630298, 0.826206, 0.024812, 1.536433, 0.970529, 100.444668,
-  5.139553, 3.922454, 15.850725, 8.195171, 9.645181, 3.480885,
-];
-
-const STD = [
-  0.093754, 0.051548, 0.032072, 0.395437, 1.167514, 55.073624,
-  0.295705, 3.394855, 10.395425, 2.400565, 4.143942, 0.812464,
-];
-
-const INTERCEPT = 0.293582;
-
-const COEF = [
-  -0.678854, 0.13426, 0.218454, 0.031147, 0.368355, 0.027257,
-  -0.694321, 0.255549, -0.176297, -1.198718, 0.45758, -0.453253,
-];
-
-const VAGUE_WORDS: Record<Language, Set<string>> = {
-  en: new Set([
-    "thing", "things", "stuff", "something", "somebody", "someone",
-    "whatever", "anything", "there", "here", "this", "that", "these", "those", "it",
-  ]),
-  pt: new Set([
-    "coisa", "coisas", "negocio", "algo", "alguem", "aquilo", "isso", "isto",
-    "ali", "la", "aqui", "ele", "ela",
-  ]),
-  es: new Set([
-    "cosa", "cosas", "algo", "alguien", "eso", "esto", "aquello",
-    "alli", "ahi", "aqui", "el", "ella",
-  ]),
-};
-
-const CLAUSE_BREAKS: Record<Language, Set<string>> = {
-  en: new Set(["and", "but", "because", "so", "then", "while", "when", "where", "which", "who", "that"]),
-  pt: new Set(["e", "mas", "porque", "entao", "enquanto", "quando", "onde", "que"]),
-  es: new Set(["y", "pero", "porque", "entonces", "mientras", "cuando", "donde", "que"]),
-};
-
-const LANG_WORD_LEN_SCALE: Record<Language, number> = {
-  en: 1.0,
-  pt: 0.86,
-  es: 0.86,
-};
-
-const ACTION_ICU_IDS = new Set(["falling", "water", "dishes", "cookies"]);
+export const SCORING_VERSION = model.scoringVersion;
+export const FEATURE_NAMES: readonly string[] = model.featureNames;
+const { mean: MEAN, std: STD, coef: COEF, intercept: INTERCEPT, ood: OOD } = model;
+const ENGLISH_ONLY = new Set(model.englishOnlyFeatures);
 
 function sigmoid(z: number): number {
   if (z >= 0) return 1 / (1 + Math.exp(-z));
@@ -151,72 +80,23 @@ function sigmoid(z: number): number {
 }
 
 /**
- * Extracts the exact 12-feature vector matching ml/features.py (parity <= 1e-6).
- * 100% punctuation-invariant across Whisper and browser speech recognition.
+ * Model inputs, in FEATURE_NAMES order (same as model_vector in ml/features.py). English norms for word
+ * length, articles, pronouns and clauses do not transfer, so in Portuguese and Spanish those inputs stay
+ * at the training mean and neither raise nor lower the result.
  */
-export function extractMlFeatureVector(
-  _transcript: string,
-  lang: Language,
-  lexical: LexicalFeatures,
-  icu: IcuAnalysis
-): Float32Array {
-  const n = lexical.tokens.length;
-  const normTokens = lexical.normTokens;
-  const funcWords = FUNCTION_WORDS[lang];
-  const fillerSet = new Set(lexical.fillerPositions);
-  const fillerRate = (lexical.fillers / Math.max(1, n)) * 100;
+export function extractMlFeatureVector(transcript: string, lang: Language): Float32Array {
+  const features = extractFeatures(transcript, lang);
+  return new Float32Array(
+    FEATURE_NAMES.map((name, i) => (lang !== "en" && ENGLISH_ONLY.has(name) ? MEAN[i] : features[name])),
+  );
+}
 
-  let contentLenSum = 0;
-  let contentCount = 0;
-  for (let i = 0; i < n; i++) {
-    if (!funcWords.has(normTokens[i]) && !fillerSet.has(i)) {
-      contentLenSum += lexical.tokens[i].length;
-      contentCount++;
-    }
-  }
-  const rawMeanContentWordLen = contentCount > 0 ? contentLenSum / contentCount : 0;
-  const meanContentWordLen = rawMeanContentWordLen * LANG_WORD_LEN_SCALE[lang];
-
-  let vagueCount = 0;
-  for (let i = 0; i < n; i++) {
-    if (VAGUE_WORDS[lang].has(normTokens[i])) vagueCount++;
-  }
-  const vagueWordRate = (vagueCount / Math.max(1, n)) * 100;
-
-  // Punctuation-invariant mean clause length (exact match to ml/features.py)
-  const clauseBreaks = CLAUSE_BREAKS[lang];
-  const clauses: number[] = [];
-  let cur = 0;
-  for (let i = 0; i < n; i++) {
-    if (clauseBreaks.has(normTokens[i]) && cur > 0) {
-      clauses.push(cur);
-      cur = 0;
-    } else {
-      cur++;
-    }
-  }
-  if (cur > 0) clauses.push(cur);
-  const meanClauseLen =
-    clauses.length > 0 ? clauses.reduce((sum, len) => sum + len, 0) / clauses.length : n;
-
-  const icuCount = icu.icuCount;
-  const icuDensity = icuCount / Math.max(0.1, n / 100);
-  const actionIcuCount = icu.mentioned.filter((item) => ACTION_ICU_IDS.has(item.id)).length;
-
-  return new Float32Array([
-    lexical.ttr,
-    lexical.mattr,
-    lexical.repetitionRate,
-    lexical.contentFunctionRatio,
-    fillerRate,
-    n,
-    meanContentWordLen,
-    vagueWordRate,
-    meanClauseLen,
-    icuCount,
-    icuDensity,
-    actionIcuCount,
-  ]);
+/** True when speech is unlike every training transcript: one measure far outside its range, or an unusual mix. */
+export function isOutOfRange(vector: Float32Array): boolean {
+  const z = Array.from(vector, (v, i) => (v - MEAN[i]) / STD[i]);
+  if (vector.some((v, i) => v < OOD.low[i] - 1e-6 || v > OOD.high[i] + 1e-6)) return true;
+  const distanceSq = z.reduce((sum, zi, i) => sum + zi * OOD.precision[i].reduce((row, p, j) => row + p * z[j], 0), 0);
+  return distanceSq > OOD.maxDistanceSq;
 }
 
 /** Deterministic standardized logistic regression (exact mathematical parity with voxscreen_model.onnx). */

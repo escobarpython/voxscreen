@@ -5,7 +5,9 @@
 
 **Live Demo:** [voxscreen-demo.vercel.app](https://voxscreen-demo.vercel.app) · **Model Card:** [ml/MODEL_CARD.md](ml/MODEL_CARD.md)
 
-**VoxScreen** is a zero-account, browser-based cognitive speech screening and longitudinal monitoring prototype built for **caregivers and primary care clinics (UBS / Community Health Workers)**. In **~60 seconds**, a participant describes an illustrated kitchen scene (visually aligned 100% with all 12 Cookie Theft semantic units, including the mother washing dishes at the overflowing sink); VoxScreen runs a **698-byte ONNX classifier** cross-validated on **497 English clinical transcripts from the DementiaBank Pitt Corpus** directly in the browser via `onnxruntime-web` (WASM), alongside real-time Web Worker acoustic DSP, **12 semantic Information Content Units (ICUs)**, per-feature log-odds explainability, longitudinal participant profiles, JSON/CSV export, and a printable A4 clinical summary.
+**VoxScreen** is a zero-account, browser-based cognitive speech screening and longitudinal monitoring prototype built for **caregivers and primary care clinics (UBS / Community Health Workers)**. In **~60 seconds**, a participant describes an illustrated kitchen scene (containing the 12 Cookie Theft scene elements, including the mother washing dishes at the overflowing sink); VoxScreen runs a **818-byte ONNX classifier** cross-validated on **497 English clinical transcripts from the DementiaBank Pitt Corpus** directly in the browser via `onnxruntime-web` (WASM), alongside real-time Web Worker acoustic DSP, **12 semantic Information Content Units (ICUs)**, per-feature log-odds explainability, longitudinal participant profiles, JSON/CSV export, and a printable A4 clinical summary.
+
+> **Who it is for:** the model was trained on English descriptions by older adults. It has not been tested on younger people, and Portuguese and Spanish are experimental.
 
 > **Disclaimer:** VoxScreen is an indicative screening and longitudinal research prototype. It is **not** a medical device or clinical diagnosis, and must not replace formal neuropsychological evaluation.
 
@@ -17,7 +19,7 @@
 - **Primary Care Unit Economics:**
   - **Time:** ~60 seconds of natural speech in a primary care waiting room (vs. 10–15+ minutes for clinician-administered paper batteries).
   - **Marginal Transcription Cost:** **< $0.01 USD per screening** using opt-in Groq Whisper Large v3 Turbo (`~$0.0007` for a 60s clip), or **$0.00** in Browser Speech (no Groq) / Manual mode (excluding clinician review time).
-  - **Two-Step Referral Protocol:** To avoid unnecessary anxiety from false positives at low community prevalence (5–10%), VoxScreen wires its **Primary Care High-Sensitivity operating point (`p ≥ 0.3739`, 85.9% Sensitivity / 65.1% Specificity)** directly into the UI triage bands as **Step 1** (flagging candidates for Step 2: UBS physician review + MMSE/MoCA + reversible-cause labs such as B12/TSH).
+  - **Two-Step Referral Protocol:** To avoid unnecessary anxiety from false positives at low community prevalence (5–10%), VoxScreen wires its **high-sensitivity operating point (`≥ 0.393`, 85.2% sensitivity / 73.9% specificity)** directly into the UI triage bands as **Step 1** (flagging candidates for Step 2: UBS physician review + MMSE/MoCA + reversible-cause labs such as B12/TSH).
 
 ### Honest Comparison with Existing Screening Tools
 
@@ -25,21 +27,24 @@
 |---|---:|---|---|---|---|
 | **MMSE / MoCA** | 10–15 min | Trained clinician | No (manual paper scoring) | Licensing fee (MoCA) / free | Gold-standard clinical validation across dozens of languages |
 | **Mini-Cog** | 3–5 min | Trained staff | No (3-word recall + clock draw) | Free | Clinically validated in primary care |
-| **VoxScreen (This Repo)** | **~60 sec** | **No (Caregiver / CHW)** | **Yes — 12 ICUs + 9 lexical + acoustic panel + log-odds** | **Free, open-source MIT, <$0.01/run** | **Internal 5-fold CV on Pitt Corpus EN (n=497, AUC 0.8498); PT/ES experimental** |
+| **VoxScreen (This Repo)** | **~60 sec** | **No (Caregiver / CHW)** | **Yes — 12 scene elements + 18 model inputs + acoustic panel + log-odds** | **Free, open-source MIT, <$0.01/run** | **Internal 5-fold CV on Pitt Corpus EN (n=497, AUC 0.8741); PT/ES experimental** |
 
 ---
 
 ## Cross-Validated ML Evidence (DementiaBank Pitt Corpus, n = 497)
 
-Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `ml/export_onnx.py`) with **100% Python ↔ TypeScript feature parity** and **0.000000 sentence-punctuation sensitivity**. CI runs the automated Vitest parity suite (`tests/parity.test.ts`) on **synthetic reference fixtures** (zero DementiaBank transcripts are stored in Git), while full **497-transcript Pitt Corpus parity** was verified in the offline validation pipeline (English raw features differ by at most 1.27 × 10⁻⁶; float32 model inputs and ONNX probabilities are identical; TypeScript linear fallback probabilities differ by at most 1.72 × 10⁻⁶):
+Trained and evaluated with 5-fold out-of-fold cross-validation (`ml/train.py`, `ml/export_onnx.py`). Python and TypeScript share one word list and produce identical model inputs on all 497 transcripts (checked offline). CI repeats the parity test on synthetic text, because no DementiaBank transcript is stored in Git.
 
-| Metric (5-Fold OOF CV, n=497) | Value |
+| Metric (5-fold out-of-fold, n=497) | Value (95% CI) |
 |---|---:|
-| **ROC-AUC** | **0.8498** (95% CI: **0.8160–0.8828**) |
-| **Default Threshold (`p ≥ 0.50`)** | Acc **76.3%** · Sens **73.4%** · Spec **79.3%** · F1 **0.7611** · Brier **0.1555** |
-| **Primary Care High-Sensitivity (`p ≥ 0.3739`)** | **Sens 85.9%** (only 36 FN / 256) · Spec **65.1%** · F1 **0.7857** |
-| **Semantic ICU Ablation Gain** | **+0.0584 AUC** (Lexical-only `0.7914` → Full 12 features `0.8498`) |
-| **ONNX Model Size & Parity** | **698 bytes** (`voxscreen_model.onnx`), ONNX vs. scikit-learn max abs diff `1.19 × 10⁻⁷` |
+| **ROC-AUC** | **0.8741** (0.8437–0.9038) |
+| **Brier score** | **0.1452** (0.1281–0.1622) |
+| **Default threshold (`≥ 0.50`)** | Sens **75.8%** · Spec **83.4%** · Acc 79.5% · F1 0.7918 |
+| **High sensitivity, used in the app (`≥ 0.393`)** | Sens **85.2%** (80.9%–89.3%) · Spec **73.9%** (68.4%–79.5%) |
+| **Stricter repeated 5×5 check** | AUC 0.8684 · Sens 85.2% · Spec 72.0% |
+| **Gain from scene elements** | +0.0218 AUC |
+
+**Same-speaker leakage cannot be excluded.** The public mirror has no speaker IDs, so these figures may be optimistic. At 5–10% prevalence, only about 14.6%–26.6% of flagged people would have dementia.
 
 ### Visual Validation
 
@@ -47,7 +52,7 @@ Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `m
 |---|---|
 | ![VoxScreen ROC Curve](docs/figures/roc_curve.png) | ![VoxScreen Confusion Matrices](docs/figures/confusion_matrix.png) |
 
-| Semantic Kitchen-Scene ICU Ablation (+0.0584 AUC) |
+| Scene-element ablation (+0.0218 AUC) |
 |---|
 | ![VoxScreen ICU Ablation](docs/figures/icu_ablation.png) |
 
@@ -57,10 +62,11 @@ Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `m
 
 ## Architecture & Clinical Safety Features
 
-- **Cross-Validated ONNX Score + Complementary Acoustic Panel:** When a valid transcript (≥15 words, passing the transcript quality & language gate) is present, the primary 0–100 score is the pure probability from `voxscreen_model.onnx` (no unvalidated heuristic score blending), with UI triage bands aligned to the exact **Primary Care High-Sensitivity threshold (`p ≥ 0.3739`)**. Acoustic DSP biomarkers (pauses/min, SNR, F0 CV, jitter) run in a dedicated Web Worker and appear in a separate **Complementary Acoustic Biomarkers & Quality** panel.
-- **Audio Quality Gate & Inconclusive Transcript Guard:** Automatically rejects silence, constant noise, short clips (<10s), and severe clipping before scoring; blocks empty, short (<15 words), repetitive, non-language gibberish, or possibly off-topic transcripts with an explicit **Inconclusive** state (never a reassuring "low attention" message) and lets the user **edit & re-score the transcript** live.
+- **Attention level, not a grade:** The 0–100 level comes only from `voxscreen_model.onnx`. Higher means more warning signs; it is not a probability of dementia. In English it is labelled low, moderate or high, with the first cut-off at the high-sensitivity threshold (`≥ 0.393`). Acoustic measures (pauses, SNR, pitch, jitter) appear in a separate panel and never change the level.
+- **Inconclusive instead of a guess:** No level is shown for unusable audio, fewer than 40 words, fewer than 3 scene elements, unrelated or repetitive speech, an unrecognised language, or speech unlike the training transcripts. The person is asked to record again, and the transcript can be corrected and re-scored.
+- **Portuguese and Spanish are experimental:** 10 of the 18 inputs depend on English grammar and are held neutral, leaving 8. The level is shown without a low, moderate or high label, because no threshold has been validated in either language.
 - **Explicit LGPD/Privacy Opt-In:** Cloud transcription (`/api/transcribe` via Groq Whisper Large v3 Turbo) is **unchecked by default** and enforced server-side (HTTP 403 without explicit `consent=true`). Users can also choose **Browser Speech (no Groq)** (uses browser Web Speech API without Groq) or edit/type the transcript manually.
-- **Longitudinal Caregiver / UBS Workflow:** Multi-participant profiles in `localStorage`, personal baseline (`Δ` vs. prior real sessions strictly filtered by **same language, same engine mode, and same model version**, currently voxscreen-pitt-onnx-v2.3, excluding demos, inconclusive runs, and sessions from earlier versions), **JSON & CSV export** (with formula-injection escaping), and printable A4 summary locked to the session's own participant.
+- **Longitudinal Caregiver / UBS Workflow:** Multi-participant profiles in `localStorage`, personal baseline (`Δ` vs. prior real sessions strictly filtered by **same language, same engine mode, and same model version**, currently voxscreen-pitt-onnx-v2.9, excluding demos, inconclusive runs, and sessions from earlier versions), **JSON & CSV export** (with formula-injection escaping), and printable A4 summary locked to the session's own participant.
 - **Two Levels of Detail:** The person sees one scene, one record button and a plain-language result with next steps. A collapsible **Clinician view** holds the speech timeline, pause list, annotated transcript and editor, ICU coverage, all measures, the model card with feature contributions, and longitudinal history with exports. The PDF report always prints in full, whichever section is open.
 - **Security Headers & Accessibility:** Full security headers including **Content-Security-Policy** (compatible with Next.js + ONNX WASM + Web Workers), recorded spoken instructions (with Web Speech Synthesis as fallback), large text by default with a toggle, and EN / PT-BR / ES UI (with translated experimental cross-lingual notices for PT/ES).
 
@@ -73,7 +79,7 @@ Trained and evaluated via 5-fold out-of-fold cross-validation (`ml/train.py`, `m
 npm ci
 npm run dev
 
-# 2. Run full verification suite (TypeScript, ESLint, 45 Vitest unit + synthetic parity tests, Production build)
+# 2. Run full verification suite (TypeScript, ESLint, Vitest unit + synthetic parity tests, Production build)
 npx tsc --noEmit
 npm run lint
 npm test

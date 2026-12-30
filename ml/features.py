@@ -1,299 +1,220 @@
-"""Shared feature extractor for VoxScreen ML pipeline.
-Aligned 1-to-1 (parity <= 1e-6) with lib/nlp/lexical.ts, lib/nlp/icu.ts, and lib/scoring/onnx.ts.
-100% punctuation-invariant across Whisper (punctuated) and Web Speech API / manual (unpunctuated).
+"""Shared feature extractor for the VoxScreen ML pipeline (v2.9).
+
+Training transcripts (CHAT-derived: lower case, " . " between utterances, glued forms such as
+"outof", hesitation sounds already removed) and live transcripts (Whisper or browser speech:
+punctuation, capitals, "um"/"uh" kept) go through the SAME `canonical_tokens` before any feature
+is measured. lib/nlp/canonical.ts mirrors this file, and both read lib/nlp/lexicon.json.
 """
 from __future__ import annotations
+import json
+import math
 import re
 import unicodedata
-from typing import Dict, List, Set
+from pathlib import Path
+from typing import Dict, List
 
 SUPPORTED_LANGS = ("en", "pt", "es")
-
-def strip_diacritics(s: str) -> str:
-    nfd = unicodedata.normalize("NFD", s.lower())
-    return "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
-
-FUNCTION_WORDS: Dict[str, Set[str]] = {
-    "en": set(
-        "a an the and or but if to of in on at for with by from is are was were "
-        "be been being have has had do does did i you he she it we they my your "
-        "their this that as so very more not yes".split()
-    ),
-    "pt": set(
-        "a o as os um uma uns umas de do da dos das em no na nos nas por para com "
-        "e ou mas que se como ao e esta ser ter foi sao eu voce ele ela eles elas "
-        "seu sua isso muito mais nao sim te me nos tambem".split()
-    ),
-    "es": set(
-        "a el la los las un una unos unas de del en por para con y o pero que si "
-        "como al es esta ser tener fue son yo tu usted el ella ellos ellas su sus "
-        "esto muy mas no si me te se tambien".split()
-    ),
-}
-
-FILLERS: Dict[str, Set[str]] = {
-    "en": {"um", "uh", "uhm", "er", "erm", "ah", "hm", "hmm", "oh", "well", "like"},
-    "pt": {"ee", "eh", "ah", "ahn", "hum", "hm", "hmm", "tipo", "ne"},
-    "es": {"eh", "em", "mmm", "hm", "hmm", "este", "pues"},
-}
-
-PT_TIPO_DETERMINERS = {
-    "um", "uma", "esse", "este", "aquele", "outro", "todo", "qual", "que", "de", "do", "da", "algum", "nenhum",
-}
-
-VAGUE_WORDS: Dict[str, Set[str]] = {
-    "en": {
-        "thing", "things", "stuff", "something", "somebody", "someone",
-        "whatever", "anything", "there", "here", "this", "that", "these", "those", "it",
-    },
-    "pt": {
-        "coisa", "coisas", "negocio", "algo", "alguem", "aquilo", "isso", "isto",
-        "ali", "la", "aqui", "ele", "ela",
-    },
-    "es": {
-        "cosa", "cosas", "algo", "alguien", "eso", "esto", "aquello",
-        "alli", "ahi", "aqui", "el", "ella",
-    },
-}
-
-CLAUSE_BREAKS: Dict[str, Set[str]] = {
-    "en": {"and", "but", "because", "so", "then", "while", "when", "where", "which", "who", "that"},
-    "pt": {"e", "mas", "porque", "entao", "enquanto", "quando", "onde", "que"},
-    "es": {"y", "pero", "porque", "entonces", "mientras", "cuando", "donde", "que"},
-}
-
-NEGATIONS: Dict[str, Set[str]] = {
-    "en": {"no", "not", "without", "never", "neither", "nor", "nothing", "none"},
-    "pt": {"nao", "sem", "nunca", "nem", "nenhum", "nenhuma", "nada"},
-    "es": {"no", "sin", "nunca", "ni", "ningun", "ninguno", "ninguna", "nada"},
-}
-
-# Morphological content-word length calibration relative to English Pitt Corpus training distribution
-LANG_WORD_LEN_SCALE: Dict[str, float] = {
-    "en": 1.0,
-    "pt": 0.86,
-    "es": 0.86,
-}
-
-# 12 canonical Kitchen-Scene Information Content Units (aligned 1-to-1 with lib/nlp/icu.ts)
-ICU_LEXICON_EN: Dict[str, List[str]] = {
-    "boy": ["boy", "boys", "son", "brother", "lad", "kid", "kids", "child"],
-    "stool": ["stool", "stools", "chair", "chairs", "ladder", "stepstool"],
-    "falling": ["fall", "falling", "fell", "tip", "tipping", "tipped", "tilt", "tilting", "tilted", "wobble", "wobbling", "wobbly", "balance", "slip", "slipping", "slipped", "tumble", "tumbling", "topple", "toppling"],
-    "girl": ["girl", "girls", "daughter", "sister"],
-    "cookies": ["cookie", "cookies", "biscuit", "biscuits", "jar", "container", "canister"],
-    "cupboard": ["cupboard", "cupboards", "cabinet", "cabinets", "shelf", "shelves", "closet", "counter"],
-    "mother": ["mother", "mom", "mama", "mum", "woman", "lady", "wife", "adult"],
-    "sink": ["sink", "basin", "faucet", "tap", "spigot"],
-    "water": ["water", "overflow", "overflowing", "overflowed", "spill", "spilling", "spilled", "spilt", "pour", "pouring", "poured", "puddle", "flood", "flooding", "wet"],
-    "dishes": ["dish", "dishes", "plate", "plates", "cup", "cups", "bowl", "bowls", "saucer", "saucers", "wash", "washing", "washed", "dry", "drying", "dried", "wipe", "wiping", "wiped", "clean", "cleaning", "rinse", "rinsing"],
-    "window": ["window", "windows", "curtain", "curtains", "drape", "drapes"],
-    "outside": ["outside", "garden", "yard", "grass", "bush", "bushes", "shrub", "shrubbery", "tree", "trees", "path", "walkway", "house", "summer", "breeze", "lawn", "flower", "flowers", "sunny", "sun"],
-}
-
-ICU_LEXICON_PT: Dict[str, List[str]] = {
-    "boy": ["menino", "meninos", "garoto", "garotos", "crianca", "criancas", "filho", "filhos", "irmao", "irmaos", "guri", "guris"],
-    "stool": ["banquinho", "banco", "cadeira", "escada"],
-    "falling": ["cair", "caindo", "caiu", "balancando", "balancar", "desequilibrando", "desequilibrar", "equilibrio", "tombar", "tombando", "virou", "escorregando"],
-    "girl": ["menina", "meninas", "irma", "irmas", "garota", "garotas", "filha", "filhas", "guria", "gurias"],
-    "cookies": ["biscoito", "biscoitos", "bolacha", "bolachas", "pote", "frasco"],
-    "cupboard": ["armario", "armarios", "prateleira", "prateleiras", "balcao", "estante"],
-    "mother": ["mae", "mamae", "mulher", "senhora", "moca", "adulto"],
-    "sink": ["pia", "torneira"],
-    "water": ["agua", "transbordando", "transbordou", "transbordar", "derramado", "derramou", "derramar", "escorrendo", "escorre", "poca", "alagando", "molhado"],
-    "dishes": ["louca", "loucas", "prato", "pratos", "copo", "copos", "xicara", "tigela", "lavar", "lavando", "lavou", "secar", "secando", "secou", "limpar", "limpando"],
-    "window": ["janela", "janelas", "cortina", "cortinas"],
-    "outside": ["fora", "jardim", "quintal", "grama", "arvore", "arvores", "casa", "sol", "ensolarado", "flores", "flor", "verao"],
-}
-
-ICU_LEXICON_ES: Dict[str, List[str]] = {
-    "boy": ["nino", "ninos", "chico", "chicos", "muchacho", "muchachos", "hijo", "hijos", "hermano", "hermanos"],
-    "stool": ["taburete", "banquito", "banco", "silla", "escalera"],
-    "falling": ["caer", "cayendo", "cayo", "tambaleando", "tambalea", "tambalear", "equilibrio", "volcar", "volco", "resbalando"],
-    "girl": ["nina", "ninas", "hermana", "hermanas", "chica", "chicas", "hija", "hijas"],
-    "cookies": ["galleta", "galletas", "frasco", "tarro", "bote"],
-    "cupboard": ["armario", "armarios", "alacena", "estante", "mueble", "mostrador"],
-    "mother": ["madre", "mama", "mujer", "senora", "adulto"],
-    "sink": ["fregadero", "lavabo", "grifo", "llave"],
-    "water": ["agua", "desbordando", "desbordo", "desbordado", "derramada", "derramado", "derramo", "derramar", "charco", "rebosando", "mojado"],
-    "dishes": ["plato", "platos", "vajilla", "trastes", "vaso", "taza", "lavar", "lavando", "lavo", "fregar", "fregando", "secar", "secando", "limpiar"],
-    "window": ["ventana", "ventanas", "cortina", "cortinas"],
-    "outside": ["afuera", "jardin", "patio", "cesped", "arbol", "arboles", "casa", "sol", "soleado", "flores", "flor", "verano"],
-}
-
-ICU_LEXICONS: Dict[str, Dict[str, List[str]]] = {
-    "en": ICU_LEXICON_EN,
-    "pt": ICU_LEXICON_PT,
-    "es": ICU_LEXICON_ES,
-}
-
-ACTION_ICUS = ("falling", "water", "dishes", "cookies")
-
-LEXICAL_FEATURE_NAMES = [
-    "ttr",
-    "mattr",
-    "repetition_rate",
-    "content_function_ratio",
-    "filler_rate",
-    "word_count",
-    "mean_content_word_len",
-    "vague_word_rate",
-    "mean_clause_len",
-]
-
-ICU_FEATURE_NAMES = [
-    "icu_count",
-    "icu_density",
-    "action_icu_count",
-]
-
-ALL_FEATURE_NAMES = LEXICAL_FEATURE_NAMES + ICU_FEATURE_NAMES
+LEX = json.loads((Path(__file__).resolve().parent.parent / "lib" / "nlp" / "lexicon.json").read_text(encoding="utf-8"))
 
 TOKEN_RE = re.compile(r"[a-zA-Z\u00C0-\u024F]+(?:['\u2019-][a-zA-Z\u00C0-\u024F]+)*")
+EN_CLITIC_RE = re.compile(r"^(.+?)(n't|'re|'m|'ll|'ve|'d|'s)$")
+MATTR_WINDOW = 20
 REPEAT_WINDOW = 6
+NEGATION_WINDOW = 5
+
+HESITATIONS = {k: set(v) for k, v in LEX["hesitations"].items()}
+FUNCTION_WORDS = {k: set(v) for k, v in LEX["function_words"].items()}
+VAGUE = {k: set(v) for k, v in LEX["vague"].items()}
+CLAUSE_BREAKS = {k: set(v) for k, v in LEX["clause_breaks"].items()}
+NEGATIONS = {k: set(v) for k, v in LEX["negations"].items()}
+ATTENTION = {k: set(v) for k, v in LEX["attention_words"].items()}
+PROTECTED = {k: set(v) for k, v in LEX["protected"].items()}
+NOISE = set(LEX["noise"])
+
+# Every feature the extractor can measure. The shipped model uses MODEL_FEATURE_NAMES.
+CANDIDATE_FEATURE_NAMES = [
+    "ttr", "mattr", "repetition_rate", "content_function_ratio", "marker_rate", "word_count", "log_words",
+    "mean_content_word_len", "vague_word_rate", "mean_clause_len", "icu_count", "icu_density",
+    "action_icu_count", "icu_first_50", "pronoun_rate", "preposition_rate", "article_rate",
+    "conjunction_rate", "deictic_rate", "be_rate", "scene_word_rate", "pronoun_per_scene_word",
+]
+
+# The 18 inputs of the shipped model, in order. scene_word_rate is measured but left out: given the
+# number of scene elements, its fitted weight penalised concise speakers.
+SCENE_FEATURE_NAMES = ["icu_count", "icu_first_50", "action_icu_count"]
+WORDING_FEATURE_NAMES = [
+    "log_words", "mattr", "repetition_rate", "marker_rate", "vague_word_rate",
+    "content_function_ratio", "mean_content_word_len", "mean_clause_len",
+]
+GRAMMAR_FEATURE_NAMES = [
+    "pronoun_rate", "preposition_rate", "article_rate", "conjunction_rate", "deictic_rate", "be_rate",
+    "pronoun_per_scene_word",
+]
+MODEL_FEATURE_NAMES = SCENE_FEATURE_NAMES + WORDING_FEATURE_NAMES + GRAMMAR_FEATURE_NAMES
+
+# English norms for word length, articles, "to be", pronouns and clauses do not transfer. In PT/ES these
+# inputs are set to the training mean, so they neither raise nor lower the result.
+ENGLISH_ONLY_FEATURE_NAMES = ["content_function_ratio", "mean_content_word_len", "mean_clause_len"] + GRAMMAR_FEATURE_NAMES
+
+
+def strip_diacritics(s: str) -> str:
+    return "".join(ch for ch in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(ch) != "Mn")
+
+
+def surface_tokens(text: str) -> List[str]:
+    return TOKEN_RE.findall(unicodedata.normalize("NFC", text).lower().replace("\u2019", "'"))
+
+
+def canonical_of(token: str, lang: str) -> List[str]:
+    """One spoken token -> canonical tokens. Hesitation sounds and transcriber codes give nothing."""
+    if token in HESITATIONS[lang] or token in NOISE:
+        return []
+    hit = LEX["expand"][lang].get(token)
+    if hit is not None:
+        return hit.split(" ")
+    if "-" in token:
+        return [c for part in token.split("-") for c in canonical_of(part, lang)]
+    if lang == "en":
+        m = EN_CLITIC_RE.match(token)
+        if m:
+            return canonical_of(m.group(1), lang) + [LEX["clitics_en"][m.group(2)]]
+    if token in PROTECTED[lang]:
+        return [token]
+    return [strip_diacritics(token)]
+
+
+def canonical_tokens(text: str, lang: str) -> List[str]:
+    """Canonical tokens. An immediately repeated function word ("the the") is kept once, because
+    speech recognisers drop those repeats and the training transcripts keep them."""
+    out: List[str] = []
+    for t in surface_tokens(text):
+        for c in canonical_of(t, lang):
+            if not (out and out[-1] == c and c in FUNCTION_WORDS[lang]):
+                out.append(c)
+    return out
+
+
+def _phrases(entries: List[str]) -> List[List[str]]:
+    return [e.split(" ") for e in entries]
+
+
+ICU_PHRASES = {lang: {icu: _phrases(terms[lang]) for icu, terms in LEX["icu"].items()} for lang in SUPPORTED_LANGS}
+SCENE_WORDS = {
+    lang: {w for terms in LEX["icu"].values() for w in terms[lang] if " " not in w} for lang in SUPPORTED_LANGS
+}
+GRAMMAR = {k: {lang: set(v[lang]) for lang in SUPPORTED_LANGS} for k, v in LEX["grammar"].items()}
+MARKER_PHRASES = {lang: _phrases(LEX["markers"][lang]) for lang in SUPPORTED_LANGS}
+
+
+def _is_negated(tokens: List[str], idx: int, lang: str) -> bool:
+    for p in range(idx - 1, max(-1, idx - 1 - NEGATION_WINDOW), -1):
+        tok = tokens[p]
+        if tok in NEGATIONS[lang]:
+            return True
+        if tok in CLAUSE_BREAKS[lang] or tok in ATTENTION[lang]:
+            return False
+    return False
+
+
+def matched_icus(tokens: List[str], lang: str) -> List[str]:
+    out = []
+    for icu, phrases in ICU_PHRASES[lang].items():
+        if any(
+            tokens[i : i + len(ph)] == ph and not _is_negated(tokens, i, lang)
+            for ph in phrases
+            for i in range(len(tokens) - len(ph) + 1)
+        ):
+            out.append(icu)
+    return out
+
+
+def _repetition_positions(tokens: List[str], func: set) -> set:
+    n = len(tokens)
+    rep = set()
+    for i in range(1, n):
+        if tokens[i] in func:
+            continue
+        if tokens[i] == tokens[i - 1] or (i >= 2 and tokens[i] == tokens[i - 2]):
+            rep.add(i)
+    for size in (2, 3):
+        seen: Dict[str, int] = {}
+        for i in range(n - size + 1):
+            gram = tokens[i : i + size]
+            if any(t not in func for t in gram):
+                key = " ".join(gram)
+                prev = seen.get(key)
+                if prev is not None and i - prev <= REPEAT_WINDOW:
+                    rep.update(range(i, i + size))
+                seen[key] = i
+    return rep
 
 
 def extract_features(text: str, lang: str = "en") -> Dict[str, float]:
     if lang not in SUPPORTED_LANGS:
         lang = "en"
-    lower = text.lower()
-    raw_tokens = TOKEN_RE.findall(lower)
-    norm_tokens = [strip_diacritics(t) for t in raw_tokens]
-    n = len(raw_tokens)
-    unique = len(set(raw_tokens))
+    tokens = canonical_tokens(text, lang)
+    n = len(tokens)
+    func = FUNCTION_WORDS[lang]
 
-    func_words = FUNCTION_WORDS[lang]
-    fillers = FILLERS[lang]
-    vague_words = VAGUE_WORDS[lang]
-    clause_breaks = CLAUSE_BREAKS[lang]
-    negations = NEGATIONS[lang]
-    icu_lex = ICU_LEXICONS[lang]
+    ttr = len(set(tokens)) / n if n else 0.0
+    w = min(MATTR_WINDOW, n)
+    mattr = sum(len(set(tokens[i : i + w])) / w for i in range(n - w + 1)) / (n - w + 1) if w else 0.0
 
-    # TTR & MATTR (window=20)
-    ttr = (unique / n) if n else 0.0
-    w = min(20, n)
-    if n >= w and w > 0:
-        mattr = sum(len(set(raw_tokens[i : i + w])) / w for i in range(n - w + 1)) / (n - w + 1)
-    else:
-        mattr = ttr
+    marker_pos = set()
+    markers = 0
+    for ph in MARKER_PHRASES[lang]:
+        for i in range(n - len(ph) + 1):
+            if tokens[i : i + len(ph)] == ph:
+                markers += 1
+                marker_pos.update(range(i, i + len(ph)))
 
-    # Punctuation-invariant Fillers
-    filler_positions = set()
-    two_word_count = 0
-    i = 0
-    while i < n:
-        if lang == "en" and i + 1 < n and norm_tokens[i] == "you" and norm_tokens[i + 1] == "know":
-            filler_positions.add(i)
-            filler_positions.add(i + 1)
-            two_word_count += 1
-            i += 2
-            continue
-        if lang == "es" and i + 1 < n and norm_tokens[i] == "o" and norm_tokens[i + 1] == "sea":
-            filler_positions.add(i)
-            filler_positions.add(i + 1)
-            two_word_count += 1
-            i += 2
-            continue
+    content = [t for i, t in enumerate(tokens) if t not in func and i not in marker_pos]
+    vague = sum(
+        1
+        for i, t in enumerate(tokens)
+        if t in VAGUE[lang]
+        and not (lang == "en" and t == "there" and i + 1 < n and tokens[i + 1] in LEX["existential_en"])
+    )
 
-        tok = norm_tokens[i]
-        if tok in fillers:
-            if lang == "en" and tok == "like":
-                if i + 1 < n and norm_tokens[i + 1] in ("um", "uh", "uhm", "er", "ah"):
-                    filler_positions.add(i)
-            elif lang == "pt" and tok == "tipo":
-                prev_tok = norm_tokens[i - 1] if i > 0 else ""
-                next_tok = norm_tokens[i + 1] if i + 1 < n else ""
-                if prev_tok not in PT_TIPO_DETERMINERS and next_tok != "de":
-                    filler_positions.add(i)
-            elif lang == "es" and tok in ("este", "pues"):
-                # Avoid causal 'pues tiene hambre' or demonstrative 'este niño'
-                if i == n - 1 or (i + 1 < n and norm_tokens[i + 1] in ("eh", "em", "mmm")):
-                    filler_positions.add(i)
-            else:
-                filler_positions.add(i)
-        i += 1
-
-    filler_count = len(filler_positions) - two_word_count
-    filler_rate = (filler_count / max(1, n)) * 100.0
-
-    # Repetitions (non-function words + 2/3-grams within window 6)
-    rep_set = set()
-    for idx in range(1, n):
-        if norm_tokens[idx] == norm_tokens[idx - 1] and norm_tokens[idx] not in func_words:
-            rep_set.add(idx)
-        elif idx >= 2 and norm_tokens[idx] == norm_tokens[idx - 2] and norm_tokens[idx] not in func_words:
-            rep_set.add(idx)
-    for size in (2, 3):
-        seen: Dict[str, int] = {}
-        for idx in range(0, n - size + 1):
-            gram = norm_tokens[idx : idx + size]
-            if any(tok not in func_words for tok in gram):
-                key = " ".join(gram)
-                prev = seen.get(key)
-                if prev is not None and idx - prev <= REPEAT_WINDOW:
-                    for j in range(idx, idx + size):
-                        rep_set.add(j)
-                seen[key] = idx
-    repetition_rate = (len(rep_set) / n) if n else 0.0
-
-    # Content vs function ratio & mean content word length
-    content_tokens = [
-        raw_tokens[idx]
-        for idx in range(n)
-        if norm_tokens[idx] not in func_words and idx not in filler_positions
-    ]
-    content_n = len(content_tokens)
-    func_n = n - content_n
-    content_function_ratio = content_n / max(1, func_n)
-
-    raw_mean_len = (sum(len(t) for t in content_tokens) / content_n) if content_n else 0.0
-    mean_content_word_len = raw_mean_len * LANG_WORD_LEN_SCALE[lang]
-
-    # Vague / deictic word rate per 100 words
-    vague_n = sum(1 for tok in norm_tokens if tok in vague_words)
-    vague_word_rate = (vague_n / max(1, n)) * 100.0
-
-    # Punctuation-invariant mean clause length (split on lexical clause connectors)
     clauses: List[int] = []
     cur = 0
-    for tok in norm_tokens:
-        if tok in clause_breaks and cur > 0:
+    for t in tokens:
+        if t in CLAUSE_BREAKS[lang] and cur > 0:
             clauses.append(cur)
             cur = 0
         else:
             cur += 1
     if cur > 0:
         clauses.append(cur)
-    mean_clause_len = (sum(clauses) / len(clauses)) if clauses else float(n)
 
-    # 12 Unified Kitchen-Scene ICUs with 2-token negation guard
-    matched_icus = []
-    for icu, words in icu_lex.items():
-        wset = set(words)
-        found = False
-        for idx, tok in enumerate(norm_tokens):
-            if tok in wset:
-                prev_window = norm_tokens[max(0, idx - 4) : idx]
-                if not any(p in negations or (lang == "en" and (p.endswith("n't") or p.endswith("n\u2019t"))) for p in prev_window):
-                    found = True
-                    break
-        if found:
-            matched_icus.append(icu)
-    icu_count = float(len(matched_icus))
-    icu_density = icu_count / max(0.1, n / 100.0)
-    action_icu_count = float(sum(1 for icu in ACTION_ICUS if icu in matched_icus))
-
+    icus = matched_icus(tokens, lang)
+    grammar = {k: sum(1 for t in tokens if t in words[lang]) for k, words in GRAMMAR.items()}
+    scene_words = sum(1 for t in tokens if t in SCENE_WORDS[lang])
     return {
-        "ttr": float(ttr),
-        "mattr": float(mattr),
-        "repetition_rate": float(repetition_rate),
-        "content_function_ratio": float(content_function_ratio),
-        "filler_rate": float(filler_rate),
+        "ttr": ttr,
+        "mattr": mattr,
+        "repetition_rate": len(_repetition_positions(tokens, func)) / n if n else 0.0,
+        "content_function_ratio": len(content) / max(1, n - len(content)),
+        "marker_rate": markers / max(1, n) * 100.0,
         "word_count": float(n),
-        "mean_content_word_len": float(mean_content_word_len),
-        "vague_word_rate": float(vague_word_rate),
-        "mean_clause_len": float(mean_clause_len),
-        "icu_count": icu_count,
-        "icu_density": float(icu_density),
-        "action_icu_count": action_icu_count,
+        "log_words": math.log(max(1, n)),
+        "mean_content_word_len": sum(len(t) for t in content) / len(content) if content else 0.0,
+        "vague_word_rate": vague / max(1, n) * 100.0,
+        "mean_clause_len": sum(clauses) / len(clauses) if clauses else 0.0,
+        "icu_count": float(len(icus)),
+        "icu_density": len(icus) / max(0.1, n / 100.0),
+        "action_icu_count": float(sum(1 for i in icus if i in LEX["action_icus"])),
+        "icu_first_50": float(len(matched_icus(tokens[:50], lang))),
+        **{f"{k}_rate": grammar[k] / max(1, n) * 100.0 for k in GRAMMAR},
+        "scene_word_rate": scene_words / max(1, n) * 100.0,
+        "pronoun_per_scene_word": grammar["pronoun"] / (scene_words + 1),
     }
+
+
+def model_vector(text: str, lang: str, training_mean: Dict[str, float]) -> List[float]:
+    """Inputs of the shipped model, in MODEL_FEATURE_NAMES order."""
+    f = extract_features(text, lang)
+    return [
+        float(training_mean[k] if lang != "en" and k in ENGLISH_ONLY_FEATURE_NAMES else f[k])
+        for k in MODEL_FEATURE_NAMES
+    ]

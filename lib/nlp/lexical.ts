@@ -1,5 +1,5 @@
 import type { Language } from "@/lib/i18n";
-import { stripDiacritics } from "@/lib/nlp/icu";
+import { FUNCTION_WORDS, TOKEN_RE, repetitionPositions, stripDiacritics } from "@/lib/nlp/canonical";
 import type { ServiceWord } from "@/lib/nlp/timing";
 
 export type LexicalFeatures = {
@@ -17,18 +17,6 @@ export type LexicalFeatures = {
   interWordPausesOver400: number;
   interWordPausesOver1000: number;
   meanInterWordPauseMs: number;
-};
-
-export const FUNCTION_WORDS: Record<Language, Set<string>> = {
-  pt: new Set(
-    "a o as os um uma uns umas de do da dos das em no na nos nas por para com e ou mas que se como ao e esta ser ter foi sao eu voce ele ela eles elas seu sua isso muito mais nao sim te me nos tambem".split(" ")
-  ),
-  en: new Set(
-    "a an the and or but if to of in on at for with by from is are was were be been being have has had do does did i you he she it we they my your their this that as so very more not yes".split(" ")
-  ),
-  es: new Set(
-    "a el la los las un una unos unas de del en por para con y o pero que si como al es esta ser tener fue son yo tu usted el ella ellos ellas su sus esto muy mas no si me te se tambien".split(" ")
-  ),
 };
 
 const PRONOUNS: Record<Language, Set<string>> = {
@@ -53,8 +41,6 @@ const PT_TIPO_DETERMINERS = new Set([
   "um", "uma", "esse", "este", "aquele", "outro", "todo", "qual", "que", "de", "do", "da", "algum", "nenhum",
 ]);
 
-const TOKEN_RE = /[a-zA-ZÀ-ɏ]+(?:['’-][a-zA-ZÀ-ɏ]+)*/g;
-const REPEAT_WINDOW = 6;
 
 export function analyzeLexical(
   text: string,
@@ -62,7 +48,7 @@ export function analyzeLexical(
   durationSec: number,
   serviceWords?: ServiceWord[]
 ): LexicalFeatures {
-  const lower = text.toLowerCase();
+  const lower = text.normalize("NFC").toLowerCase();
   const tokens = lower.match(TOKEN_RE) ?? [];
   const normTokens = tokens.map(stripDiacritics);
   const n = tokens.length;
@@ -79,7 +65,7 @@ export function analyzeLexical(
   const funcWords = FUNCTION_WORDS[lang];
   const fillerSet = FILLERS[lang];
 
-  // Punctuation-invariant filler detection (1-to-1 with ml/features.py)
+  // Punctuation-invariant filler detection for the annotated transcript. The model has its own measures in canonical.ts
   const fillerPositions: number[] = [];
   let twoWordCount = 0;
 
@@ -121,35 +107,14 @@ export function analyzeLexical(
 
   const fillerPosSet = new Set(fillerPositions);
 
-  // Repetition detection (1-to-1 with ml/features.py: non-function words + 2/3-grams within REPEAT_WINDOW)
-  const repSet = new Set<number>();
-  for (let i = 1; i < n; i++) {
-    if (normTokens[i] === normTokens[i - 1] && !funcWords.has(normTokens[i])) {
-      repSet.add(i);
-    } else if (i >= 2 && normTokens[i] === normTokens[i - 2] && !funcWords.has(normTokens[i])) {
-      repSet.add(i);
-    }
-  }
-  for (const size of [2, 3]) {
-    const seen = new Map<string, number>();
-    for (let i = 0; i <= n - size; i++) {
-      const gram = normTokens.slice(i, i + size);
-      if (gram.some((tok) => !funcWords.has(tok))) {
-        const key = gram.join(" ");
-        const prev = seen.get(key);
-        if (prev !== undefined && i - prev <= REPEAT_WINDOW) {
-          for (let j = i; j < i + size; j++) repSet.add(j);
-        }
-        seen.set(key, i);
-      }
-    }
-  }
+  const repSet = repetitionPositions(normTokens, funcWords);
 
   let content = 0;
   let pronounCount = 0;
   for (let i = 0; i < n; i++) {
     if (!funcWords.has(normTokens[i]) && !fillerPosSet.has(i)) content++;
-    if (PRONOUNS[lang].has(normTokens[i])) pronounCount++;
+    // Spanish "el" is an article; only "él" is a pronoun.
+    if (PRONOUNS[lang].has(normTokens[i]) && !(lang === "es" && tokens[i] === "el")) pronounCount++;
   }
   const funcCount = n - content;
 

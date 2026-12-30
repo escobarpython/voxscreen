@@ -44,7 +44,7 @@ const vague: Record<Language, string> = {
   es: "Bueno no sé muy bien qué es esto pero alguien está haciendo alguna cosa y el otro está ahí parado.",
 };
 
-describe("VoxScreen v2.3 transcript safety and longitudinal versions", () => {
+describe("Transcript safety and longitudinal versions", () => {
   it.each(LANGS)("makes a cleared transcript inconclusive in %s", async (lang) => {
     const original = await assembleResultAsync(input(lang));
     expect(original.mode).toBe("full");
@@ -69,7 +69,7 @@ describe("VoxScreen v2.3 transcript safety and longitudinal versions", () => {
       const lexical = analyzeLexical(text, lang, data.signal.durationSec);
       const icu = analyzeIcus(text, lang, data.signal.durationSec);
       expect(icu.icuCount).toBe(0);
-      const override = predictDeterministic(extractMlFeatureVector(text, lang, lexical, icu));
+      const override = predictDeterministic(extractMlFeatureVector(text, lang));
       const sync = scoringEngine.score(data.signal, lexical, icu, { transcript: text, lang, mlOverride: override });
       expect(sync.band).toBe("inconclusive");
       expect(sync.transcriptGateReason).toBe("off_topic");
@@ -83,18 +83,18 @@ describe("VoxScreen v2.3 transcript safety and longitudinal versions", () => {
     }
   });
 
-  it.each(LANGS)("still scores vague scene descriptions without ICUs in %s", async (lang) => {
-    const result = await assembleResultAsync(input(lang, vague[lang]));
-    expect(result.icu?.icuCount).toBe(0);
-    expect(result.mode).toBe("full");
-    expect(result.band).not.toBe("inconclusive");
-    expect(result.ml).not.toBeNull();
+  it.each(LANGS)("does not turn a vague description without scene elements into an alarm in %s", async (lang) => {
+    const result = await assembleResultAsync(input(lang, `${vague[lang]} ${vague[lang]}`));
+    expect(result.icu?.icuCount).toBeLessThan(3);
+    expect(result.band).toBe("inconclusive");
+    expect(result.transcriptGateReason).toBe("few_scene_elements");
+    expect(result.ml).toBeNull();
   });
 
-  it("separates v2.3 baselines from legacy v2.1/v2.2 sessions", async () => {
+  it("separates current baselines from sessions scored by earlier versions", async () => {
     const current = toSession(await assembleResultAsync(input("en")));
-    expect(CURRENT_MODEL_VERSION).toBe("voxscreen-pitt-onnx-v2.3");
-    expect(current.algorithmVersion).toBe("voxscreen-pitt-onnx-v2.3 (Linear Fallback)");
+    expect(CURRENT_MODEL_VERSION).toBe("voxscreen-pitt-onnx-v2.9");
+    expect(current.algorithmVersion).toBe("voxscreen-pitt-onnx-v2.9 (Linear Fallback)");
 
     const mk = (id: string, score: number, algorithmVersion: string): Session => ({
       ...current, id, score, band: "low", algorithmVersion,
@@ -103,14 +103,15 @@ describe("VoxScreen v2.3 transcript safety and longitudinal versions", () => {
       mk("legacy-a", 90, "voxscreen-pitt-onnx-v2 (ONNX WASM)"),
       mk("legacy-b", 80, "voxscreen-pitt-onnx-v2 (Linear Fallback)"),
       mk("v22", 70, "voxscreen-pitt-onnx-v2.2 (ONNX WASM)"),
+      mk("v23", 70, "voxscreen-pitt-onnx-v2.3 (ONNX WASM)"),
     ];
     const filter = { lang: "en" as const, mode: "full" as const, algorithmVersion: current.algorithmVersion };
     expect(computeBaseline(legacy, "self", "new", 30, filter).count).toBe(0);
 
     const sessions = [
       ...legacy,
-      mk("new-a", 20, "voxscreen-pitt-onnx-v2.3 (ONNX WASM)"),
-      mk("new-b", 24, "voxscreen-pitt-onnx-v2.3 (Linear Fallback)"),
+      mk("new-a", 20, "voxscreen-pitt-onnx-v2.9 (ONNX WASM)"),
+      mk("new-b", 24, "voxscreen-pitt-onnx-v2.9 (Linear Fallback)"),
     ];
     const baseline = computeBaseline(sessions, "self", "new", 30, filter);
     expect(baseline.count).toBe(2);
@@ -121,16 +122,16 @@ describe("VoxScreen v2.3 transcript safety and longitudinal versions", () => {
     const data = input("en");
     const lexical = analyzeLexical(data.transcript, "en", data.signal.durationSec);
     const icu = analyzeIcus(data.transcript, "en", data.signal.durationSec);
-    const base = predictDeterministic(extractMlFeatureVector(data.transcript, "en", lexical, icu));
+    const base = predictDeterministic(extractMlFeatureVector(data.transcript, "en"));
     const bandAt = (probability: number) =>
       scoringEngine.score(data.signal, lexical, icu, {
         transcript: data.transcript,
         lang: "en",
         mlOverride: { ...base, probability, score: Math.round(probability * 100) },
       }).band;
-    expect(MODEL_CARD.highSensThreshold).toBe(0.3739);
-    expect(bandAt(0.3738)).toBe("low");
-    expect(bandAt(0.3739)).toBe("moderate");
-    expect(bandAt(0.373954)).toBe("moderate");
+    expect(MODEL_CARD.highSensThreshold).toBe(0.393);
+    expect(bandAt(0.3929)).toBe("low");
+    expect(bandAt(0.393)).toBe("moderate");
+    expect(bandAt(0.39304)).toBe("moderate");
   });
 });

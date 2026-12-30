@@ -9,7 +9,7 @@ import { HOME } from "@/lib/copy";
 import type { Language } from "@/lib/i18n";
 import { LANDING_SAMPLES, type LandingSample, type WordMark } from "@/lib/landing/samples";
 import { analyzeIcus, KITCHEN_ICUS, stripDiacritics } from "@/lib/nlp/icu";
-import { MIN_ONNX_WORDS } from "@/lib/scoring/onnx";
+import { FEATURE_NAMES, MIN_SCENE_ELEMENTS, MIN_SCORED_WORDS } from "@/lib/scoring/onnx";
 
 const LANGS = ["en", "pt", "es"] as const;
 const read = (file: string) => readFileSync(path.resolve(__dirname, "..", file), "utf8");
@@ -42,7 +42,8 @@ async function buildSample(lang: Language, kind: 1 | 2): Promise<LandingSample> 
   const starts = [0];
   for (const [phrase] of SAMPLE_SCRIPTS[lang][kind]) starts.push(starts.at(-1)! + phrase.split(" ").length);
   const [from, to] = EXCERPT[kind];
-  const fillers = r.ml!.contributions.find((x) => x.name === "filler_rate")!.value;
+  expect(r.ml).not.toBeNull();
+  const fillers = (r.lexical!.fillers / r.lexical!.tokens.length) * 100;
   return {
     score: r.score,
     icuCount: r.icu!.icuCount,
@@ -69,12 +70,14 @@ describe("Landing page", () => {
     for (const count of [tn, tn + fp, fp]) expect(c.evidence.specificity[1]).toMatch(new RegExp(`\\b${count}\\b`));
     expect(tp / (tp + fn)).toBeCloseTo(point.sensitivity, 4);
     expect(tn / (tn + fp)).toBeCloseTo(point.specificity, 4);
-    expect(c.evidence.threshold).toContain(n(point.threshold * 100, 2));
+    expect(c.evidence.threshold).toContain(n(point.threshold * 100, 1));
 
     const card = read("ml/MODEL_CARD.md").replaceAll("**", "");
-    expect(card).toContain("11.5%–21.5%");
+    const ppv = benchmark.estimated_ppv_at_high_sensitivity;
+    const [low, high] = [ppv["5%"] * 100, ppv["10%"] * 100];
+    expect(card).toContain(`${low.toFixed(1)}%–${high.toFixed(1)}%`);
     expect(card).toContain("5%–10% prevalence");
-    expect(c.evidence.limits[2][1]).toContain(`${n(11.5, 1)}–${n(21.5, 1)}%`);
+    expect(c.evidence.limits[2][1]).toContain(`${n(low, 1)}–${n(high, 1)}%`);
     expect(c.evidence.limits[2][1]).toContain("5–10%");
 
     const readme = read("README.md").replaceAll("**", "");
@@ -83,7 +86,9 @@ describe("Landing page", () => {
     expect(c.why.facts[0][0]).toContain("55");
     expect(c.why.facts[1][0]).toContain("10");
     expect(c.why.gaps.map(([value]) => value.match(/\d+/)![0])).toEqual(["75", "90"]);
-    expect(c.faq[2][1]).toContain(String(MIN_ONNX_WORDS));
+    expect(c.faq[2][1]).toContain(String(MIN_SCORED_WORDS));
+    expect(c.faq[2][1]).toContain(String(MIN_SCENE_ELEMENTS));
+    expect(c.compare.scored).toContain(String(FEATURE_NAMES.length));
   });
 
   it("keeps the kitchen drawing inside the screening flow", () => {

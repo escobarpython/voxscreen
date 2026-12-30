@@ -1,3 +1,4 @@
+import { RESULT } from "@/lib/copy";
 import type { Language } from "@/lib/i18n";
 import { MODEL_CARD } from "@/lib/scoring/model";
 
@@ -14,42 +15,58 @@ const arc = (from: number, to: number) => {
   return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 };
 
-/** Half-circle gauge. The three segments follow the published band limits (37.39 and 65). */
+/**
+ * Half-circle gauge that reads as an alert level, not a grade: "Attention level, 98 of 100", with Low and
+ * High at the ends. English shows the three validated bands; an experimental reading has one neutral track.
+ */
 export default function ScoreGauge({ score, band, lang }: { score: number; band: string; lang: Language }) {
+  const text = RESULT[lang].gauge;
   const isInc = band === "inconclusive";
   const low = MODEL_CARD.highSensThreshold * 100;
-  const segments = [
-    ["low", 0, low - 2.4],
-    ["moderate", low + 2.4, 62.6],
-    ["elevated", 67.4, 100],
-  ] as const;
+  const high = MODEL_CARD.elevatedThreshold * 100;
+  const segments =
+    band === "experimental" || isInc
+      ? ([["neutral", 0, 100]] as const)
+      : ([
+          ["low", 0, low - 2.4],
+          ["moderate", low + 2.4, high - 2.4],
+          ["elevated", high + 2.4, 100],
+        ] as const);
   const [x, y] = point(score);
+  const inconclusive = { en: "inconclusive", pt: "inconclusivo", es: "inconcluso" }[lang];
   return (
     <svg
       className="gauge"
       data-band={band}
       viewBox="0 0 320 206"
       role="img"
-      aria-label={isInc ? "Inconclusive" : `${score} / 100`}
+      aria-label={isInc ? inconclusive : `${text.level}: ${score} ${text.of}. ${text.hint}.`}
     >
       {segments.map(([name, from, to]) => (
         <path key={name} className={`gauge-track ${name} ${band === name ? "current" : ""}`} d={arc(from, to)} />
       ))}
       {!isInc && <circle className="gauge-marker" cx={x} cy={y} r="13" />}
-      <text className="gauge-number" x={CX} y="142" textAnchor="middle">
+      {!isInc && (
+        <text className="gauge-caption" x={CX} y="78" textAnchor="middle">
+          {text.level}
+        </text>
+      )}
+      <text className="gauge-number" x={CX} y="144" textAnchor="middle">
         {isInc ? "—" : score}
       </text>
-      <text className="gauge-caption" x={CX} y="174" textAnchor="middle">
-        {isInc
-          ? lang === "pt"
-            ? "resultado inconclusivo"
-            : lang === "es"
-              ? "resultado inconcluso"
-              : "inconclusive result"
-          : lang === "en"
-            ? "index from 0 to 100"
-            : "índice de 0 a 100"}
+      <text className="gauge-caption" x={CX} y="170" textAnchor="middle">
+        {isInc ? inconclusive : text.of}
       </text>
+      {!isInc && (
+        <>
+          <text className="gauge-end" x={CX - R} y="192" textAnchor="middle">
+            {text.low}
+          </text>
+          <text className="gauge-end" x={CX + R} y="192" textAnchor="middle">
+            {text.high}
+          </text>
+        </>
+      )}
     </svg>
   );
 }

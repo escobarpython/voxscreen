@@ -3,16 +3,19 @@ import type { Language } from "@/lib/i18n";
 import type { IcuAnalysis } from "@/lib/nlp/icu";
 import type { LexicalFeatures } from "@/lib/nlp/lexical";
 import {
-  MIN_ONNX_WORDS,
+  MIN_SCORED_WORDS,
   MODEL_CARD,
+  SCORING_VERSION,
   checkTranscriptQuality,
-  type TranscriptGateResult,
   extractMlFeatureVector,
+  hasValidatedBands,
   predictDeterministic,
   type MlPrediction,
+  type TranscriptGateReason,
+  type TranscriptGateResult,
 } from "@/lib/scoring/onnx";
 
-export { MIN_ONNX_WORDS, MODEL_CARD, checkTranscriptQuality, type MlPrediction, type TranscriptGateResult };
+export { MIN_SCORED_WORDS, MODEL_CARD, checkTranscriptQuality, type MlPrediction, type TranscriptGateReason, type TranscriptGateResult };
 
 export type BiomarkerStatus = "in_range" | "below_range" | "above_range";
 
@@ -38,10 +41,11 @@ export type AnalysisMode = "full" | "acoustic-only";
 export type ScoringResult = {
   score: number;
   acousticScore: number;
-  band: "low" | "moderate" | "elevated" | "inconclusive";
+  /** "experimental" = Portuguese or Spanish: a level without any validated band. */
+  band: "low" | "moderate" | "elevated" | "experimental" | "inconclusive";
   mode: AnalysisMode;
   insufficientWords: boolean;
-  transcriptGateReason?: TranscriptGateResult["reason"];
+  transcriptGateReason?: TranscriptGateReason;
   algorithmVersion: string;
   ml: MlPrediction | null;
   top: Biomarker[];
@@ -163,15 +167,11 @@ export class HeuristicScoringEngine implements ScoringEngine {
   }
 }
 
-export const CURRENT_MODEL_VERSION = "voxscreen-pitt-onnx-v2.3";
+export const CURRENT_MODEL_VERSION = SCORING_VERSION;
 
 /**
- * Production ONNX Scoring Engine:
- * When a transcript passes the transcript quality and scene-relevance gates, outputs the pure
- * probability from the internally cross-validated DementiaBank Pitt Corpus ONNX model
- * (n=497, 5-fold CV AUC 0.8498) as the primary score — with NO unvalidated heuristic blending.
- * Acoustic pause/prosody metrics are computed separately as a complementary panel.
- * Empty, short, or otherwise rejected transcripts are inconclusive.
+ * Production engine. A transcript the model can judge gets the output of the cross-validated ONNX model,
+ * with no blending; everything else is inconclusive. Pauses and pitch are a separate panel.
  */
 export class OnnxScoringEngine implements ScoringEngine {
   readonly version = CURRENT_MODEL_VERSION;
@@ -183,10 +183,11 @@ export class OnnxScoringEngine implements ScoringEngine {
     icu: IcuAnalysis | null = null,
     ctx?: ScoringContext
   ): ScoringResult {
+    const lang = ctx?.lang ?? "en";
     const acousticOnly = this.acousticBase.score(a, null, null);
     const gate: TranscriptGateResult =
       l && l.tokens.length > 0
-        ? checkTranscriptQuality(l, ctx?.lang ?? "en")
+        ? checkTranscriptQuality(l, lang)
         : { ok: false, reason: "too_few_words" };
     const canRunOnnx = l !== null && icu !== null && gate.ok;
 
@@ -207,18 +208,21 @@ export class OnnxScoringEngine implements ScoringEngine {
     const base = this.acousticBase.score(a, l, icu);
     const ml =
       ctx?.mlOverride ??
-      predictDeterministic(
-        extractMlFeatureVector(ctx?.transcript ?? l.tokens.join(" "), ctx?.lang ?? "en", l, icu)
-      );
+      predictDeterministic(extractMlFeatureVector(ctx?.transcript ?? l.tokens.join(" "), lang));
 
-    // Pure validated ONNX calibrated probability (0-100), without unvalidated heuristic blending
     const score = Math.min(100, Math.max(0, Math.round(ml.probability * 100)));
 
     return {
       ...base,
       score,
       acousticScore: acousticOnly.score,
-      band: ml.probability < MODEL_CARD.highSensThreshold ? "low" : ml.probability < 0.65 ? "moderate" : "elevated",
+      band: !hasValidatedBands(lang)
+        ? "experimental"
+        : ml.probability < MODEL_CARD.highSensThreshold
+          ? "low"
+          : ml.probability < MODEL_CARD.elevatedThreshold
+            ? "moderate"
+            : "elevated",
       mode: "full",
       insufficientWords: false,
       algorithmVersion:

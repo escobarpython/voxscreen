@@ -1,76 +1,101 @@
-# Model Card — VoxScreen Linguistic & Semantic ICU Classifier (`voxscreen-pitt-logreg-v2`)
+# Model Card: VoxScreen picture-description classifier (`voxscreen-pitt-logreg-v2.9`)
 
-## 1. Model Overview
-- **Model Name:** `voxscreen-pitt-logreg-v2`
-- **Scoring / Baseline Version:** `voxscreen-pitt-onnx-v2.3` (longitudinal baselines exclude sessions recorded with earlier scoring versions)
-- **Architecture:** Standardized L2-regularized Logistic Regression (`StandardScaler + LogisticRegression(C=0.5)`) exported to **ONNX opset 15** (`public/models/voxscreen_model.onnx`, **698 bytes**).
-- **Intended Use:** Indicative vocal/linguistic screening and longitudinal self-monitoring from a 60-second kitchen-scene picture description (adapted from the Boston Diagnostic Aphasia Examination Cookie Theft task), designed for caregivers and primary care clinics (UBS / CHWs). **Not a medical diagnosis.**
-- **Runtime:** Client-side browser inference via `onnxruntime-web` (WASM) with a visible deterministic linear fallback (ONNX vs. scikit-learn `max_abs_diff = 1.19e-7` across all 497 samples; TypeScript linear fallback agrees within `≤ 2e-6` with zero rounded-score or decision differences).
-- **Python ↔ TypeScript Parity:** Automated CI Vitest parity suite (`tests/parity.test.ts`) verifies exact feature extraction and ONNX probability agreement (`≤ 1e-5`) across **5 synthetic English reference transcripts** and **3 parallel EN/PT/ES synthetic descriptions** (zero DementiaBank transcripts are stored in the repository). Full 497-transcript Python ↔ TypeScript parity was verified in the offline validation pipeline: English raw features differ by at most 1.27 × 10⁻⁶, float32 model inputs and ONNX probabilities are identical, and TypeScript linear fallback probabilities differ by at most 1.72 × 10⁻⁶. The separate ONNX vs. scikit-learn difference is 1.19 × 10⁻⁷.
+## 1. Overview
+- **Scoring version:** `voxscreen-pitt-onnx-v2.9`. Personal baselines exclude sessions scored by any earlier version.
+- **Architecture:** `StandardScaler + LogisticRegression` (L2, `C = 0.1`), 18 inputs, exported to ONNX opset 15 (`public/models/voxscreen_model.onnx`, **818 bytes**).
+- **Intended use:** a first-step screening aid for older adults describing the kitchen picture, for caregivers and primary care clinics. **Not a diagnosis.**
+- **Output:** an attention level from 0 to 100. Higher means more warning signs. It is not a grade and not the chance of having dementia.
+- **Runtime:** in the browser through `onnxruntime-web` (WASM), with a TypeScript linear fallback.
+- **Python and TypeScript parity:** both read the same word lists (`lib/nlp/lexicon.json`). On all 497 transcripts, checked offline, tokens and float32 inputs were identical and no rounded score differed. ONNX differs from scikit-learn by at most 2.33e-07, and the fallback from ONNX by at most 1.46e-07. `tests/parity.test.ts` repeats the check on synthetic text; no clinical transcript is stored in this repository.
 
----
+## 2. Data
+- **Dataset:** DementiaBank Pitt Corpus, Cookie Theft descriptions (Becker et al., 1994), public mirror `MearaHe/dementiabank`. English only.
+- **Size:** 498 raw transcripts, **497 unique** (256 dementia, 241 control).
+- **Same-speaker leakage cannot be excluded.** The mirror has no speaker IDs and the original corpus includes repeat visits, so the same person may appear in training and test folds. The figures below may therefore be optimistic.
+- **Near-duplicates:** 5 pairs share at least 30% of their three-word sequences, and 2 of those pairs carry conflicting labels. Keeping each pair in one fold barely changes the results (section 3). This check does not replace speaker grouping.
 
-## 2. Training & Evaluation Dataset
-- **Dataset:** DementiaBank Pitt Corpus — Cookie Theft picture description transcripts (Becker et al., 1994), mirrored publicly on HuggingFace (`MearaHe/dementiabank`).
-- **Sample Size:** `n = 498` raw transcripts → **`n = 497` unique transcripts** after removing 1 exact duplicate (**256 Dementia**, **241 Healthy Control**; 51.5% prevalence).
-- **Cross-Validation Strategy:** 5-fold `StratifiedKFold` (`seed = 42`), out-of-fold (OOF) predictions evaluated with 2,000-sample bootstrap 95% confidence intervals (ROC shaded band uses 1,000-sample pointwise bootstrap).
-- **Speaker-ID Limitation:** The public HuggingFace mirror does **not** contain participant/speaker IDs. Because the original Pitt Corpus includes longitudinal follow-up visits from the same speakers, `StratifiedGroupKFold` could not be run on this mirror. Speaker-grouped CV and external validation (ADReSS / ADReSS-M) are required before clinical deployment.
+## 3. Performance
+Five-fold out-of-fold predictions (seed 42), `C` tuned inside each training fold, 2,000 bootstrap resamples for the 95% intervals.
 
----
+| Metric | Value |
+|---|---:|
+| **ROC-AUC** | **0.8741** [0.8437, 0.9038] |
+| **Brier score** | **0.1452** [0.1281, 0.1622] |
 
-## 3. Quantitative Performance (5-Fold Out-of-Fold CV, n = 497)
+| Threshold | Performance | Confusion matrix |
+|---|---|---|
+| Default (`≥ 0.50`) | Acc 79.5% · **Sens 75.8%** [70.1%, 80.8%] · **Spec 83.4%** [78.6%, 88.0%] · F1 0.7918 | TN=201, FP=40, FN=62, TP=194 |
+| Youden (`≥ 0.4679`) | Acc 80.3% · **Sens 79.3%** [74.0%, 83.9%] · **Spec 81.3%** [76.3%, 86.0%] · F1 0.8056 | TN=196, FP=45, FN=53, TP=203 |
+| **High sensitivity, used in the app (`≥ 0.393`)** | Acc 79.7% · **Sens 85.2%** [80.9%, 89.3%] · **Spec 73.9%** [68.4%, 79.5%] · F1 0.8119 | TN=178, FP=63, FN=38, TP=218 |
+| High level in the app (`≥ 0.65`) | Acc 76.1% · **Sens 63.7%** [57.5%, 69.4%] · **Spec 89.2%** [85.0%, 93.0%] · F1 0.7326 | TN=215, FP=26, FN=93, TP=163 |
 
-| Operating Point / Metric | Value | 95% CI / Notes |
-|---|---:|---|
-| **ROC-AUC** | **0.8498** | **[0.8160, 0.8828]** (2,000× bootstrap) |
-| **Brier Score** | **0.1555** | Calibrated on Pitt prevalence (51.5%); not an individual community risk |
-| **Sentence Punctuation Invariance** | **0.000000** | Max abs feature diff removing `. ! ? , ; : …` |
-| **ONNX Runtime Parity** | **1.19 × 10⁻⁷** | Max abs prob diff vs. scikit-learn across n=497 |
-| **Default Threshold (`p ≥ 0.50`)** | Acc **76.3%** · Sens **73.4%** · Spec **79.3%** · F1 **0.7611** | CM: TN=191, FP=50, FN=68, TP=188 |
-| **Youden Optimal (`p ≥ 0.6057`)** | Acc **77.7%** · Sens **67.6%** · Spec **88.4%** · F1 **0.7571** | CM: TN=213, FP=28, FN=83, TP=173 |
-| **Primary Care High-Sensitivity (`p ≥ 0.3739`)** | Acc **75.9%** · **Sens 85.9%** · Spec **65.1%** · F1 **0.7857** | CM: TN=157, FP=84, **FN=36**, TP=220 (wired directly into the UI Step-1 UBS threshold) |
+The 0.393 threshold was picked on these same out-of-fold predictions, which flatters it slightly. The stricter check below repeats five-fold validation five times and picks the threshold on training folds only:
 
-> **Positive Predictive Value (PPV) Caution:** Because the Pitt Corpus has 51.5% dementia prevalence, raw OOF PPV is 79.0% at `p ≥ 0.50` and 72.4% at `p ≥ 0.3739`. In a real primary care population with 5%–10% prevalence, PPV at the high-sensitivity threshold (`p ≥ 0.3739`) is approximately **11.5%–21.5%** (roughly 37–39 people per 100 flagged for Step-2 review), which is why VoxScreen is strictly positioned as a **Step-1 screening & longitudinal monitoring tool** followed by formal clinical assessment (MMSE/MoCA/physician exam).
+| Stricter check | AUC | Brier | Sensitivity | Specificity |
+|---|---:|---:|---:|---:|
+| Repeated 5×5 | 0.8684 | 0.1480 | 85.2% | 72.0% |
+| Repeated 5×5, near-duplicates grouped | 0.8677 | 0.1486 | 84.5% | 71.4% |
 
----
+> **Most flags are false alarms in ordinary use.** Half of this dataset has dementia. At 5%–10% prevalence, the estimated positive predictive value at the app's threshold is **14.6%–26.6%**. A flag means "consider a proper memory check", nothing more.
 
-## 4. Feature Ablation Study (5-Fold OOF CV)
+### Change from v2.8
+On identical repeated folds, v2.8 scored AUC 0.8448 and Brier 0.1579, with 61.7% specificity at 85.3% sensitivity. The shipped model gained 0.0236 AUC (95% CI 0.0015 to 0.0447) and 10 points of specificity (95% CI 5.5 to 15.5) at the same sensitivity. The model was chosen after comparing 32 candidates on these folds, so part of the gain may be selection.
 
-| Feature Set | # Features | LogReg AUC | LogReg F1 | LogReg Brier | Calibrated LightGBM AUC |
-|---|---:|---:|---:|---:|---:|
-| Lexical Only | 9 | 0.7914 | 0.7200 | 0.1851 | 0.7676 |
-| Semantic Kitchen ICUs Only | 3 | 0.7985 | 0.7354 | 0.1807 | 0.7831 |
-| **Full VoxScreen (Lexical + ICUs)** | **12** | **0.8498** | **0.7611** | **0.1555** | **0.8238** |
-| **Gain from 12 Kitchen ICUs** | **+3** | **+0.0584** | **+0.0411** | **−0.0296** | **+0.0562** |
+A word-based TF-IDF model scored higher (AUC 0.9302) and was not shipped. Its strongest "healthy" word was "action", which echoes the examiner's prompt; it relied on details missing from VoxScreen's drawing; and it works only in English.
 
-Standardized L2 Logistic Regression outperforms calibrated LightGBM on every feature subset (+0.0260 AUC on full features), while remaining 100% interpretable via exact per-feature log-odds contributions and 698 bytes in ONNX.
+## 4. Ablation (same five folds)
 
----
+| Inputs | Count | AUC | F1 | Brier |
+|---|---:|---:|---:|---:|
+| Scene elements only | 3 | 0.8028 | 0.7552 | 0.1780 |
+| Wording only | 8 | 0.7954 | 0.7214 | 0.1847 |
+| Without scene elements | 15 | 0.8523 | 0.7692 | 0.1576 |
+| Without grammar rates | 11 | 0.8404 | 0.7571 | 0.1608 |
+| **All (shipped)** | 18 | 0.8741 | 0.7918 | 0.1452 |
 
-## 5. Feature Directions: Univariate Means vs. Conditional Multivariate Weights
+Scene elements add +0.0218 AUC and grammar rates add +0.0337.
 
-To prevent misinterpretation from feature collinearity, the table below separates **univariate group means** (Control vs. Dementia) from the **conditional L2 logistic regression coefficient** (effect of +1 SD *holding all other 11 features constant*):
+## 5. Inputs
+Coefficients are the effect of +1 SD with the other inputs held constant. A sign flip means the weight points the opposite way from the simple group difference, because inputs overlap.
 
-| Feature | Control Mean | Dementia Mean | Univariate Direction | Conditional L2 Coef | Collinearity Note |
-|---|---:|---:|---|---:|---|
-| `icu_count` (0–12) | 9.411 | 7.051 | Lower in dementia | **−1.1987** | Strongest negative predictor (more scene units → lower score) |
-| `mean_content_word_len` | 5.260 | 5.026 | Lower in dementia | **−0.6943** | Longer/more specific content words → lower score |
-| `ttr` | 0.633 | 0.628 | Lower in dementia | **−0.6789** | Higher lexical diversity → lower score |
-| `action_icu_count` (0–4) | 3.793 | 3.188 | Lower in dementia | **−0.4533** | Describing core actions (falling, water, dishes, cookies) → lower score |
-| `filler_rate` (/100w) | 0.633 | 1.288 | Higher in dementia | **+0.3684** | More hesitations/fillers → higher score |
-| `vague_word_rate` (/100w) | 2.927 | 4.859 | Higher in dementia | **+0.2555** | More deictic/vague nouns ("thing", "stuff") → higher score |
-| `repetition_rate` | 0.019 | 0.030 | Higher in dementia | **+0.2185** | More content/n-gram repetitions → higher score |
-| `mean_clause_len` | 17.621 | 14.185 | Lower in dementia | **−0.1763** | Punctuation-invariant clause length; longer clauses → lower score |
-| `content_function_ratio` | 1.512 | 1.560 | Higher in dementia | **+0.0311** | Minor conditional effect |
-| `icu_density` (/100w) | **10.437** | **8.900** | **Lower in dementia** | **+0.4576** | **Collinearity sign flip:** holding `icu_count` constant, higher `icu_density` implies fewer total words |
-| `mattr` (w=20) | **0.828** | **0.825** | **Lower in dementia** | **+0.1343** | **Collinearity sign flip:** moderately correlated with `ttr` (`r ≈ 0.35`, minimal univariate gap) |
-| `word_count` | **105.643** | **95.551** | **Lower in dementia** | **+0.0273** | **Collinearity sign flip:** near-zero conditional weight once `icu_count` and `ttr` are controlled |
+| Input | Control mean | Dementia mean | Group difference | Coefficient | Sign flip | Used in |
+|---|---:|---:|---|---:|---|---|
+| `icu_count` | 10.149 | 7.867 | Lower in dementia | -0.7166 | no | EN / PT / ES |
+| `icu_first_50` | 7.635 | 6.004 | Lower in dementia | -0.1778 | no | EN / PT / ES |
+| `action_icu_count` | 3.905 | 3.406 | Lower in dementia | -0.2264 | no | EN / PT / ES |
+| `log_words` | 4.621 | 4.498 | Lower in dementia | -0.3448 | no | EN / PT / ES |
+| `mattr` | 0.805 | 0.803 | Lower in dementia | -0.1131 | no | EN / PT / ES |
+| `repetition_rate` | 0.015 | 0.022 | Higher in dementia | +0.1403 | no | EN / PT / ES |
+| `marker_rate` | 0.591 | 1.185 | Higher in dementia | +0.3555 | no | EN / PT / ES |
+| `vague_word_rate` | 3.780 | 5.659 | Higher in dementia | +0.1773 | no | EN / PT / ES |
+| `content_function_ratio` | 0.683 | 0.624 | Lower in dementia | -0.1279 | no | English only |
+| `mean_content_word_len` | 5.533 | 5.283 | Lower in dementia | -0.6392 | no | English only |
+| `mean_clause_len` | 15.232 | 13.887 | Lower in dementia | +0.3494 | yes | English only |
+| `pronoun_rate` | 5.523 | 7.379 | Higher in dementia | +0.5175 | no | English only |
+| `preposition_rate` | 11.441 | 11.168 | Lower in dementia | -0.0142 | no | English only |
+| `article_rate` | 13.793 | 12.128 | Lower in dementia | +0.2375 | yes | English only |
+| `conjunction_rate` | 4.835 | 5.878 | Higher in dementia | +0.4319 | no | English only |
+| `deictic_rate` | 0.254 | 1.206 | Higher in dementia | +0.3726 | no | English only |
+| `be_rate` | 11.087 | 10.145 | Lower in dementia | -0.3438 | no | English only |
+| `pronoun_per_scene_word` | 0.294 | 0.497 | Higher in dementia | +0.0761 | no | English only |
 
----
+Before measuring, both languages of the code normalise the text the same way: contractions are expanded, colloquial forms are mapped to standard ones ("tá" to "está"), hesitation sounds are dropped because the training transcripts had them removed, and punctuation and capitals are ignored. Hesitations and pauses are shown to the user but do not affect the level.
 
-## 6. Known Limitations & Safety Guardrails
-1. **No Speaker-Grouped CV on Public Mirror:** Subject IDs are absent from `MearaHe/dementiabank`. External validation on ADReSS / ADReSS-M and local clinical cohorts is required before medical deployment.
-2. **English-Trained Model (PT/ES Experimental):** The ONNX weights were trained strictly on English Pitt Corpus transcripts. Portuguese and Spanish support uses aligned 12-ICU lexicons and a morphological content-word length calibration factor (`0.86×`), which is an **experimental cross-lingual adaptation** and has **not** yet been clinically validated on PT-BR or ES patient cohorts.
-3. **Linguistic ONNX + Complementary Acoustics:** The ONNX model scores the 12 linguistic/ICU features directly without unvalidated heuristic score blending. Acoustic features (pauses/min, SNR, F0 CV, jitter) are computed in a Web Worker and presented in a separate complementary **Acoustic Biomarkers & Quality** panel.
-4. **Input Quality & Inconclusive Sanity Gates:** Audio Quality Gate rejects silence, constant noise, short recordings (<10s), and severe clipping. Transcript Sanity Gate requires ≥15 words, ≥6 unique words, ≤60% filler/repetition ratio, recognized language function words, and at least one ICU or scene-related/generic scene-description word (empty transcripts are also rejected); rejected transcripts display an explicit **Inconclusive** state (never a reassuring "low attention" message) and are excluded from longitudinal baselines.
-5. **Non-Diagnostic Scope & Data Governance:** VoxScreen does not diagnose Alzheimer's disease or dementia. Code is MIT licensed; zero DementiaBank transcripts are redistributed in this repository.
+## 6. When the result is inconclusive
+No level is shown when the audio is unusable, the language is not recognised, or the speech is unrelated or mostly repetition. The other limits come from the training data:
+- **Fewer than 40 words** after normalising. Only 2 of 241 control transcripts were that short.
+- **Fewer than 3 scene elements.** No control transcript had so few.
+- **Unlike the training data:** any feature more than 0.5 SD outside the training range, or Mahalanobis distance above the 99.5% training quantile.
+
+In cross-validation these three limits made 27 of 256 dementia and 4 of 241 control transcripts inconclusive. **An inconclusive result is therefore not reassuring:** it was more common in the dementia group. Among the rest, AUC was 0.8651, sensitivity 84.7% and specificity 73.4%.
+
+## 7. Limitations
+1. **No external validation.** Speaker-grouped validation and an independent dataset (such as ADReSS or ADReSS-M) are needed before clinical use.
+2. **Portuguese and Spanish are experimental.** There is no validation in either language. The 10 inputs that depend on English grammar are held at their training average, leaving 8 active. That reduced setup scored AUC 0.7916 [0.7502, 0.8300] on **English** transcripts, which says nothing certain about other languages. The app shows the level without a low, moderate or high label.
+3. **Older adults only.** The training speakers were older adults. The model has not been tested on younger people, so their results are less certain.
+4. **Short speech is weaker ground.** With real held-out transcripts cut to 60 words, specificity at the high-sensitivity threshold fell to 44%. Brief but healthy descriptions can still be flagged.
+5. **A different drawing.** VoxScreen's kitchen has the same 12 elements as Cookie Theft plus details such as a cat, a dog and a kettle. The effect on scores has not been measured with real speakers.
+6. **Live transcription differs from clinical transcription.** Speech recognition can drop or correct words. This has not been measured with real speakers.
+7. **Acoustics are separate.** Pauses, pitch and noise are displayed but never change the level.
+
+Code is MIT licensed. No DementiaBank transcript is redistributed here.

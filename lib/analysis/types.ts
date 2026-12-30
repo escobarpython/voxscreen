@@ -5,7 +5,7 @@ import type { IcuAnalysis } from "@/lib/nlp/icu";
 import type { LexicalFeatures } from "@/lib/nlp/lexical";
 import type { TimedWord } from "@/lib/nlp/timing";
 import type { Family, Insight } from "@/lib/scoring/insights";
-import type { AnalysisMode, Biomarker, MlPrediction, ScoringResult } from "@/lib/scoring/model";
+import type { AnalysisMode, Biomarker, MlPrediction, ScoringResult, TranscriptGateReason } from "@/lib/scoring/model";
 
 export type Band = ScoringResult["band"];
 
@@ -31,7 +31,7 @@ export type AnalysisResult = {
   profileId: string;
   partial: boolean;
   insufficientWords: boolean;
-  transcriptGateReason?: "too_few_words" | "degenerate_transcript" | "unrecognized_language" | "off_topic";
+  transcriptGateReason?: TranscriptGateReason;
   mode: AnalysisMode;
   algorithmVersion: string;
   ml: MlPrediction | null;
