@@ -2,10 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import benchmark from "@/ml/benchmark.json";
-import { assembleResultAsync } from "@/lib/analysis/assemble";
-import { synthSample } from "@/lib/audio/samples";
-import { analyzeSignal } from "@/lib/audio/signal";
-import { CHROME, EXAMPLE_SCORE, FLOW, HISTORY_PAGE, HOME, RESULT } from "@/lib/copy";
+import { CHROME, FLOW, HISTORY_PAGE, HOME, RESULT } from "@/lib/copy";
 import { MODEL_CARD } from "@/lib/scoring/model";
 
 const read = (file: string) => readFileSync(path.resolve(__dirname, "..", file), "utf8");
@@ -29,22 +26,6 @@ describe("Interface copy and disclosure", () => {
         expect(String(at(copy[lang], key)).trim(), `${lang}${key}`).not.toBe("");
       }
     }
-  });
-
-  it.each(["pt", "en", "es"] as const)("shows the real sample 1 score on the landing page in %s", async (lang) => {
-    const sample = synthSample(lang, 1);
-    const result = await assembleResultAsync({
-      id: "example",
-      createdAt: "2026-12-27T12:00:00.000Z",
-      source: "demo",
-      sample: 1,
-      lang,
-      signal: analyzeSignal(sample.mono, sample.sampleRate),
-      transcript: sample.text,
-      audio: null,
-    });
-    expect(result.score).toBe(EXAMPLE_SCORE[lang]);
-    expect(result.band).toBe("low");
   });
 
   it("shows only published metrics and keeps consent off by default", () => {

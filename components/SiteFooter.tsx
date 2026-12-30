@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { CHROME } from "@/lib/copy";
+import { CHROME, CONTACT_EMAIL } from "@/lib/copy";
 import { setMotion, useMotionAllowed } from "@/lib/motion/motion";
 import BrandMark from "./BrandMark";
 import { useI18n } from "./I18nProvider";
@@ -20,26 +20,28 @@ export default function SiteFooter() {
             <span>VoxScreen</span>
           </Link>
           <p>{c.disclaimer}</p>
-          <span className="proto-badge">{c.badge}</span>
+          <div className="footer-meta">
+            <span className="proto-badge">{c.badge}</span>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{c.contact}</a>
+            <button type="button" onClick={() => setMotion(!moving)}>
+              {moving ? c.pauseMotion : c.resumeMotion}
+            </button>
+          </div>
         </div>
         <nav className="footer-col" aria-label={c.product}>
           <h2>{c.product}</h2>
           <Link href="/screen">{c.start}</Link>
           <Link href="/#how">{c.how}</Link>
+          <Link href="/#clinics">{c.clinics}</Link>
           <Link href="/history">{c.history}</Link>
         </nav>
         <nav className="footer-col" aria-label={c.resources}>
           <h2>{c.resources}</h2>
           <Link href="/#evidence">{c.evidence}</Link>
+          <Link href="/#privacy">{c.privacy}</Link>
           <a href={`${REPO}/blob/main/ml/MODEL_CARD.md`}>{c.modelCard}</a>
           <a href={REPO}>{c.source}</a>
         </nav>
-        <div className="footer-col">
-          <h2>{c.settings}</h2>
-          <button type="button" onClick={() => setMotion(!moving)}>
-            {moving ? c.pauseMotion : c.resumeMotion}
-          </button>
-        </div>
       </div>
     </footer>
   );
