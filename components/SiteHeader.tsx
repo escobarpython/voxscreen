@@ -45,7 +45,6 @@ export default function SiteHeader({ cta = true }: { cta?: boolean }) {
       <div className="container header-row">
         <Link className="brand" href="/" aria-label="VoxScreen">
           <BrandMark />
-          <span>VoxScreen</span>
         </Link>
         <nav className="header-nav" aria-label={c.mainNav}>
           {links}

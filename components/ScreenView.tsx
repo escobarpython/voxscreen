@@ -27,6 +27,7 @@ import { MODEL_CARD } from "@/lib/scoring/model";
 import { preloadOnnxSession } from "@/lib/scoring/onnx";
 import HistoryPanel from "./HistoryPanel";
 import { useI18n } from "./I18nProvider";
+import DottedWave from "./DottedWave";
 import Icon from "./Icon";
 import KitchenScene from "./scene/KitchenScene";
 import SceneFigure from "./scene/SceneFigure";
@@ -1345,6 +1346,7 @@ export default function ScreenView() {
                   <p className="ethics-note">{c.disclaimer}</p>
                   {r.experimental && <p className="ethics-note screen-only">{r.experimental}</p>}
                 </div>
+                <DottedWave className="result-wave screen-only" count={72} />
               </div>
 
               <div className="result-next sheet screen-only">
@@ -1772,10 +1774,10 @@ export default function ScreenView() {
                         </p>
                         <p className="record-help">
                           {lang === "pt"
-                            ? "Roxo: hesitação. Sublinhado azul duplo: repetição. Clique ou pressione Enter em qualquer palavra para ouvir."
+                            ? "Terracota: hesitação. Sublinhado ocre duplo: repetição. Clique ou pressione Enter em qualquer palavra para ouvir."
                             : lang === "es"
-                              ? "Morado: vacilación. Subrayado azul doble: repetición. Haz clic o pulsa Enter en cualquier palabra para escuchar."
-                              : "Purple: hesitation. Double blue underline: repetition. Click or press Enter on any word to listen."}
+                              ? "Terracota: vacilación. Subrayado ocre doble: repetición. Haz clic o pulsa Enter en cualquier palabra para escuchar."
+                              : "Terracotta: hesitation. Double ochre underline: repetition. Click or press Enter on any word to listen."}
                         </p>
                       </>
                     )}
@@ -1933,12 +1935,12 @@ function Timeline({ result, seek, current }: { result: AnalysisResult; seek: (x:
         ))}
       <polygon points={`${upper} ${lower}`} className="thread-area" />
       <polyline points={pts.map(([x, y]) => `${x},${y}`).join(" ")} className="thread-inner" />
-      <line x1={(current / duration) * W} x2={(current / duration) * W} y1="16" y2="132" stroke="#0B1033" strokeWidth="2" />
+      <line x1={(current / duration) * W} x2={(current / duration) * W} y1="16" y2="132" stroke="var(--color-ink)" strokeWidth="2" />
       {Array.from({ length: Math.min(13, Math.ceil(duration / 5) + 1) }, (_, i) => {
         const sec = i * 5;
         if (sec > duration) return null;
         return (
-          <text key={sec} x={(sec / duration) * W} y="158" fontSize="13" fill="#4A5170">
+          <text key={sec} x={(sec / duration) * W} y="158" fontSize="13" fill="var(--color-ink-2)">
             {sec}s
           </text>
         );
@@ -1968,7 +1970,7 @@ function LiveVisualizer({ stream }: { stream: MediaStream | null }) {
       const levels: number[] = Array(bars).fill(0);
       let peak = 0;
       let last = 0;
-      // Newest sound enters on the right. Silence is drawn as a dot, like the pause in the logo.
+      // Newest sound enters on the right. Silence is drawn as a dot.
       const draw = (now = 0) => {
         frame = requestAnimationFrame(draw);
         analyser.getFloatTimeDomainData(wave);
@@ -1984,7 +1986,7 @@ function LiveVisualizer({ stream }: { stream: MediaStream | null }) {
         g.clearRect(0, 0, w, h);
         levels.forEach((level, i) => {
           const height = Math.max(8, level * h);
-          g.fillStyle = level < 0.06 ? "#A9B4F5" : "#2A3FE0";
+          g.fillStyle = level < 0.06 ? "#93D9BE" : "#162F2A";
           g.beginPath();
           g.roundRect(i * step + step / 2 - 4, (h - height) / 2, 8, height, 4);
           g.fill();

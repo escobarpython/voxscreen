@@ -17,7 +17,6 @@ export default function SiteFooter() {
         <div className="footer-about">
           <Link className="brand" href="/" aria-label="VoxScreen">
             <BrandMark />
-            <span>VoxScreen</span>
           </Link>
           <p>{c.disclaimer}</p>
           <div className="footer-meta">

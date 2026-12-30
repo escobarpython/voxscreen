@@ -6,6 +6,7 @@ import { localeFor } from "@/lib/i18n";
 import { LANDING_SAMPLES, type WordMark } from "@/lib/landing/samples";
 import { MODEL_CARD } from "@/lib/scoring/model";
 import { useI18n } from "./I18nProvider";
+import DottedWave from "./DottedWave";
 import Icon from "./Icon";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
@@ -19,28 +20,6 @@ const MARK_CLASS: Record<Exclude<WordMark, "">, string> = {
 };
 /** People without a diagnosis, out of 100: worldwide, then low- and middle-income countries. */
 const UNDIAGNOSED = [75, 90];
-
-/** The logo's waveform, spoken in phrases. Zero is a pause and is drawn as a dot. */
-const HERO_WAVE = Array.from({ length: 150 }, (_, i) => {
-  const phrase = Math.sin((i / 150) * Math.PI * 7 + 0.6);
-  if (Math.abs(phrase) < 0.17) return 0;
-  const detail = 0.55 + 0.45 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.61));
-  return Math.round(12 + 116 * Math.abs(phrase) * detail);
-});
-
-function HeroWave() {
-  return (
-    <svg className="hero-wave" viewBox={`0 0 ${HERO_WAVE.length * 12} 130`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {HERO_WAVE.map((h, i) =>
-        h ? (
-          <rect key={i} x={i * 12 + 3} y={65 - h / 2} width="6" height={h} rx="3" style={{ animationDelay: `${-((i * 7) % 32) / 10}s` }} />
-        ) : (
-          <circle key={i} cx={i * 12 + 6} cy="65" r="2.5" />
-        ),
-      )}
-    </svg>
-  );
-}
 
 /** One hundred people; the filled dots are the ones with a diagnosis. */
 function Dots({ missing }: { missing: number }) {
@@ -84,12 +63,12 @@ export default function HomeView() {
           <div className="container">
             <h1>{c.title}</h1>
             <p className="hero-body">{c.body}</p>
-            <Link className="button light" href="/screen">
+            <Link className="button primary" href="/screen">
               <Icon name="mic" /> {c.start}
             </Link>
             <p className="hero-note">{c.note}</p>
           </div>
-          <HeroWave />
+          <DottedWave className="hero-wave" />
         </section>
 
         <section className="container section why">
