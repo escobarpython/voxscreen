@@ -232,6 +232,7 @@ export default function HomeView() {
               <div>
                 <p className="auc">{num(MODEL_CARD.auc, 2)}</p>
                 <p>{c.evidence.auc}</p>
+                <p className="evidence-model">{c.evidence.model}</p>
                 <a href={MODEL_CARD_URL}>{c.evidence.link}</a>
               </div>
               <div className="rates">

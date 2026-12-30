@@ -119,7 +119,7 @@ const COPY = {
     icuTitle: "Cobertura semântica da cena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "Não mencionados",
-    modelCardTitle: "Evidência científica & Model Card (ONNX)",
+    modelCardTitle: "Vox-1: evidência científica & Model Card (ONNX)",
     nextStepsTitle: "Próximos passos clínicos sugeridos",
     timeline: "Linha do tempo da fala",
     transcript: "Transcrição anotada",
@@ -219,7 +219,7 @@ const COPY = {
     icuTitle: "Semantic scene coverage (ICUs)",
     icuMentioned: "Mentioned",
     icuMissed: "Not mentioned",
-    modelCardTitle: "Scientific Evidence & Model Card (ONNX)",
+    modelCardTitle: "Vox-1: Scientific Evidence & Model Card (ONNX)",
     nextStepsTitle: "Suggested clinical next steps",
     timeline: "Speech timeline",
     transcript: "Annotated transcript",
@@ -318,7 +318,7 @@ const COPY = {
     icuTitle: "Cobertura semántica de la escena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "No mencionados",
-    modelCardTitle: "Evidencia científica & Model Card (ONNX)",
+    modelCardTitle: "Vox-1: evidencia científica & Model Card (ONNX)",
     nextStepsTitle: "Próximos pasos clínicos sugeridos",
     timeline: "Línea de tiempo del habla",
     transcript: "Transcripción anotada",
@@ -966,6 +966,8 @@ export default function ScreenView() {
         .replace("{threshold}", fmt(MODEL_CARD.highSensThreshold * 100, 1))
         .replace("{sensitivity}", fmt(MODEL_CARD.highSensSensitivity * 100, 1))
     : "";
+  // Inconclusive results come from the acoustic panel alone, so they do not carry the model's name.
+  const versionLabel = result?.ml ? `Vox-1 · ${result.algorithmVersion}` : result?.algorithmVersion;
   const lowLimit = fmt(MODEL_CARD.highSensThreshold * 100, 1);
   const editLabel =
     lang === "pt" ? "Editar / completar transcrição" : lang === "es" ? "Editar / completar transcripción" : "Edit / complete transcript";
@@ -1248,7 +1250,7 @@ export default function ScreenView() {
               </h1>
               <p>
                 {new Date(result.createdAt).toLocaleString(localeFor[lang])} · {resultProfileName} · {result.lang.toUpperCase()} ·{" "}
-                {result.source === "demo" ? c.demo : c.mic} · {result.algorithmVersion}
+                {result.source === "demo" ? c.demo : c.mic} · {versionLabel}
               </p>
               <p>
                 SNR: {fmt(result.quality.snrDb, 1)} dB ({result.quality.status}) ·{" "}
@@ -1461,7 +1463,7 @@ export default function ScreenView() {
                   )}
                   <div>
                     <dt>{r.facts.version}</dt>
-                    <dd>{result.algorithmVersion}</dd>
+                    <dd>{versionLabel}</dd>
                   </div>
                 </dl>
 
@@ -1536,12 +1538,12 @@ export default function ScreenView() {
                       <h2>{c.modelCardTitle}</h2>
                       <span className="meta-badge mono">
                         {result.ml
-                          ? `ONNX: ${result.ml.score} ${r.gauge.of} · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
+                          ? `Vox-1: ${result.ml.score} ${r.gauge.of} · ${result.ml.engine === "onnxruntime-web" ? "ONNX WASM" : "Deterministic Linear Fallback"}`
                           : lang === "pt"
-                            ? "Inconclusivo (ONNX não executado)"
+                            ? "Inconclusivo (Vox-1 não executado)"
                             : lang === "es"
-                              ? "Inconcluso (ONNX no ejecutado)"
-                              : "Inconclusive (ONNX not run)"}
+                              ? "Inconcluso (Vox-1 no ejecutado)"
+                              : "Inconclusive (Vox-1 not run)"}
                       </span>
                     </div>
                     {result.ml?.fallbackReason && (

@@ -1,11 +1,12 @@
-# Model Card: VoxScreen picture-description classifier (`voxscreen-pitt-logreg-v2.9`)
+# Model Card: Vox-1, the VoxScreen picture-description classifier
 
 ## 1. Overview
+- **Model:** Vox-1, shipped with VoxScreen app v2.9. Internal model ID: `voxscreen-pitt-logreg-v2.9`.
 - **Scoring version:** `voxscreen-pitt-onnx-v2.9`. Personal baselines exclude sessions scored by any earlier version.
 - **Architecture:** `StandardScaler + LogisticRegression` (L2, `C = 0.1`), 18 inputs, exported to ONNX opset 15 (`public/models/voxscreen_model.onnx`, **818 bytes**).
 - **Intended use:** a first-step screening aid for older adults describing the kitchen picture, for caregivers and primary care clinics. **Not a diagnosis.**
 - **Output:** an attention level from 0 to 100. Higher means more warning signs. It is not a grade and not the chance of having dementia.
-- **Runtime:** in the browser through `onnxruntime-web` (WASM), with a TypeScript linear fallback.
+- **Runtime:** scoring runs in the browser through `onnxruntime-web` (WASM), with a TypeScript linear fallback. Transcription is a separate step: Groq with consent, the browser's speech recognition (which may use its vendor's service), or typed text.
 - **Python and TypeScript parity:** both read the same word lists (`lib/nlp/lexicon.json`). On all 497 transcripts, checked offline, tokens and float32 inputs were identical and no rounded score differed. ONNX differs from scikit-learn by at most 2.33e-07, and the fallback from ONNX by at most 1.46e-07. `tests/parity.test.ts` repeats the check on synthetic text; no clinical transcript is stored in this repository.
 
 ## 2. Data
@@ -91,7 +92,7 @@ In cross-validation these three limits made 27 of 256 dementia and 4 of 241 cont
 
 ## 7. Limitations
 1. **No external validation.** Speaker-grouped validation and an independent dataset (such as ADReSS or ADReSS-M) are needed before clinical use.
-2. **Portuguese and Spanish are experimental.** There is no validation in either language. The 10 inputs that depend on English grammar are held at their training average, leaving 8 active. That reduced setup scored AUC 0.7916 [0.7502, 0.8300] on **English** transcripts, which says nothing certain about other languages. The app shows the level without a low, moderate or high label.
+2. **Portuguese and Spanish are experimental.** Vox-1 was trained on English only. There is no validation in either language. The 10 inputs that depend on English grammar are held at their training average, leaving 8 active. That reduced setup scored AUC 0.7916 [0.7502, 0.8300] on **English** transcripts, which says nothing certain about other languages. The app shows the level without a low, moderate or high label.
 3. **Older adults only.** The training speakers were older adults. The model has not been tested on younger people, so their results are less certain.
 4. **Short speech is weaker ground.** With real held-out transcripts cut to 60 words, specificity at the high-sensitivity threshold fell to 44%. Brief but healthy descriptions can still be flagged.
 5. **A different drawing.** VoxScreen's kitchen has the same 12 elements as Cookie Theft plus details such as a cat, a dog and a kettle. The effect on scores has not been measured with real speakers.

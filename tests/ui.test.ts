@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import benchmark from "@/ml/benchmark.json";
+import metadata from "@/public/models/model_metadata.json";
 import { CHROME, FLOW, HISTORY_PAGE, HOME, RESULT } from "@/lib/copy";
 import { MODEL_CARD } from "@/lib/scoring/model";
 
@@ -25,6 +26,16 @@ describe("Interface copy and disclosure", () => {
         expect(String(at(copy[lang], key)).trim(), `${lang}${key}`).not.toBe("");
       }
     }
+  });
+
+  it("names the model Vox-1 in every language without changing its internal ids", () => {
+    for (const lang of ["en", "pt", "es"] as const)
+      for (const text of [HOME[lang].evidence.model, HOME[lang].evidence.link, RESULT[lang].scope]) expect(text).toContain("Vox-1");
+    expect(read("components/ScreenView.tsx").match(/modelCardTitle: "Vox-1: /g)).toHaveLength(3);
+    expect([benchmark.display_name, metadata.display_name]).toEqual(["Vox-1", "Vox-1"]);
+    expect([benchmark.model_version, metadata.model_name]).toEqual([MODEL_CARD.modelName, MODEL_CARD.modelName]);
+    // Saved sessions are compared by this id, so it must not follow the display name.
+    expect(metadata.scoring_version).toBe("voxscreen-pitt-onnx-v2.9");
   });
 
   it("shows only published metrics and keeps consent off by default", () => {

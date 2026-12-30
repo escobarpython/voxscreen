@@ -1,4 +1,4 @@
-"""Reproducible training and evaluation for the VoxScreen v2.9 model.
+"""Reproducible training and evaluation for Vox-1, the VoxScreen model shipped with app v2.9.
 
 Dataset: DementiaBank Pitt Corpus Cookie Theft transcripts (Becker et al., 1994), public mirror
 MearaHe/dementiabank on Hugging Face (498 raw, 497 unique). The mirror has NO speaker IDs, so
@@ -388,6 +388,7 @@ def main():
     ppv = lambda prev: hs_point["sensitivity"] * prev / (hs_point["sensitivity"] * prev + (1 - hs_point["specificity"]) * (1 - prev))
     hs_point = full["high_sensitivity_operating_point"]
     benchmark = {
+        "display_name": "Vox-1",
         "model_version": "voxscreen-pitt-logreg-v2.9",
         "dataset": meta,
         "final_C": C,

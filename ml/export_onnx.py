@@ -1,4 +1,4 @@
-"""Export the VoxScreen ONNX model, its metadata, the browser parameters and the Python<->TS parity fixtures."""
+"""Export Vox-1, the VoxScreen ONNX model, its metadata, the browser parameters and the Python<->TS parity fixtures."""
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -90,6 +90,7 @@ def main():
     PARAMS_PATH.write_text(json.dumps(params, indent=1) + "\n", encoding="utf-8")
 
     metadata = {
+        "display_name": bench["display_name"],
         "model_name": params["modelName"],
         "scoring_version": params["scoringVersion"],
         "model_file": "/models/voxscreen_model.onnx",

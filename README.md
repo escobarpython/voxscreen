@@ -3,11 +3,11 @@
 [![CI](https://github.com/escobarpython/voxscreen/actions/workflows/ci.yml/badge.svg)](https://github.com/escobarpython/voxscreen/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1B4D3E.svg)](LICENSE)
 
-**Live Demo:** [voxscreen-demo.vercel.app](https://voxscreen-demo.vercel.app) · **Model Card:** [ml/MODEL_CARD.md](ml/MODEL_CARD.md)
+**Live Demo:** [voxscreen-demo.vercel.app](https://voxscreen-demo.vercel.app) · **Vox-1 Model Card:** [ml/MODEL_CARD.md](ml/MODEL_CARD.md)
 
-**VoxScreen** is a zero-account, browser-based cognitive speech screening and longitudinal monitoring prototype built for **caregivers and primary care clinics (UBS / Community Health Workers)**. In **~60 seconds**, a participant describes an illustrated kitchen scene (containing the 12 Cookie Theft scene elements, including the mother washing dishes at the overflowing sink); VoxScreen runs a **818-byte ONNX classifier** cross-validated on **497 English clinical transcripts from the DementiaBank Pitt Corpus** directly in the browser via `onnxruntime-web` (WASM), alongside real-time Web Worker acoustic DSP, **12 semantic Information Content Units (ICUs)**, per-feature log-odds explainability, longitudinal participant profiles, JSON/CSV export, and a printable A4 clinical summary.
+**VoxScreen** is a zero-account, browser-based cognitive speech screening and longitudinal monitoring prototype built for **caregivers and primary care clinics (UBS / Community Health Workers)**. In **~60 seconds**, a participant describes an illustrated kitchen scene (containing the 12 Cookie Theft scene elements, including the mother washing dishes at the overflowing sink); VoxScreen runs **Vox-1**, our own **818-byte ONNX classifier**, cross-validated on **497 English clinical transcripts from the DementiaBank Pitt Corpus** directly in the browser via `onnxruntime-web` (WASM), alongside real-time Web Worker acoustic DSP, **12 semantic Information Content Units (ICUs)**, per-feature log-odds explainability, longitudinal participant profiles, JSON/CSV export, and a printable A4 clinical summary.
 
-> **Who it is for:** the model was trained on English descriptions by older adults. It has not been tested on younger people, and Portuguese and Spanish are experimental.
+> **Who it is for:** Vox-1 was trained on English descriptions by older adults. It has not been tested on younger people, and Portuguese and Spanish are experimental.
 
 > **Disclaimer:** VoxScreen is an indicative screening and longitudinal research prototype. It is **not** a medical device or clinical diagnosis, and must not replace formal neuropsychological evaluation.
 
@@ -33,7 +33,7 @@
 
 ## Cross-Validated ML Evidence (DementiaBank Pitt Corpus, n = 497)
 
-Trained and evaluated with 5-fold out-of-fold cross-validation (`ml/train.py`, `ml/export_onnx.py`). Python and TypeScript share one word list and produce identical model inputs on all 497 transcripts (checked offline). CI repeats the parity test on synthetic text, because no DementiaBank transcript is stored in Git.
+**Vox-1** is the 18-input English model shipped with app v2.9 (internal ID `voxscreen-pitt-logreg-v2.9`). It was trained and evaluated with 5-fold out-of-fold cross-validation (`ml/train.py`, `ml/export_onnx.py`). Python and TypeScript share one word list and produce identical model inputs on all 497 transcripts (checked offline). CI repeats the parity test on synthetic text, because no DementiaBank transcript is stored in Git.
 
 | Metric (5-fold out-of-fold, n=497) | Value (95% CI) |
 |---|---:|
@@ -62,7 +62,7 @@ Trained and evaluated with 5-fold out-of-fold cross-validation (`ml/train.py`, `
 
 ## Architecture & Clinical Safety Features
 
-- **Attention level, not a grade:** The 0–100 level comes only from `voxscreen_model.onnx`. Higher means more warning signs; it is not a probability of dementia. In English it is labelled low, moderate or high, with the first cut-off at the high-sensitivity threshold (`≥ 0.393`). Acoustic measures (pauses, SNR, pitch, jitter) appear in a separate panel and never change the level.
+- **Attention level, not a grade:** The 0–100 level comes only from Vox-1 (`voxscreen_model.onnx`). Higher means more warning signs; it is not a probability of dementia. In English it is labelled low, moderate or high, with the first cut-off at the high-sensitivity threshold (`≥ 0.393`). Acoustic measures (pauses, SNR, pitch, jitter) appear in a separate panel and never change the level.
 - **Inconclusive instead of a guess:** No level is shown for unusable audio, fewer than 40 words, fewer than 3 scene elements, unrelated or repetitive speech, an unrecognised language, or speech unlike the training transcripts. The person is asked to record again, and the transcript can be corrected and re-scored.
 - **Portuguese and Spanish are experimental:** 10 of the 18 inputs depend on English grammar and are held neutral, leaving 8. The level is shown without a low, moderate or high label, because no threshold has been validated in either language.
 - **Explicit LGPD/Privacy Opt-In:** Cloud transcription (`/api/transcribe` via Groq Whisper Large v3 Turbo) is **unchecked by default** and enforced server-side (HTTP 403 without explicit `consent=true`). Users can also choose **Browser Speech (no Groq)** (uses browser Web Speech API without Groq) or edit/type the transcript manually.
