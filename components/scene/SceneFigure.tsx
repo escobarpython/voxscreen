@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 
-type Props = { children: ReactNode; label: string; openLabel: string; closeLabel: string };
+type Props = { children: ReactNode; label: string; openText: string; openLabel: string; closeLabel: string; tools?: ReactNode };
 
 const drawingIn = (box: HTMLElement | null) => box?.querySelector<SVGSVGElement>("svg.scene");
 const pause = (box: HTMLElement | null, stop: boolean) => {
@@ -9,7 +9,7 @@ const pause = (box: HTMLElement | null, stop: boolean) => {
   if (svg) svg.dataset.paused = String(stop);
 };
 
-export default function SceneFigure({ children, label, openLabel, closeLabel }: Props) {
+export default function SceneFigure({ children, label, openText, openLabel, closeLabel, tools }: Props) {
   const figure = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -39,12 +39,17 @@ export default function SceneFigure({ children, label, openLabel, closeLabel }: 
 
   return (
     <>
-      <figure ref={figure} role="img" aria-label={label}>
+      <figure ref={figure} className="scene-frame" role="img" aria-label={label}>
         {children}
       </figure>
-      <button type="button" className="scene-enlarge" onClick={open} aria-haspopup="dialog" aria-label={openLabel}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/><path d="M3 3l7 7m11-7-7 7m7 11-7-7m-11 7 7-7"/></svg>
-      </button>
+      {/* Under the picture, never on it: every part of the scene has to stay visible. */}
+      <div className="scene-tools">
+        <button type="button" className="button outline compact scene-enlarge" onClick={open} aria-haspopup="dialog" aria-label={openLabel}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/><path d="M3 3l7 7m11-7-7 7m7 11-7-7m-11 7 7-7"/></svg>
+          {openText}
+        </button>
+        {tools}
+      </div>
       <dialog ref={dialog} className="scene-zoom" aria-label={label} onClose={closed}>
         <div ref={frame} className="frame" />
         <form method="dialog">

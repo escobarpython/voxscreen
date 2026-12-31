@@ -63,6 +63,7 @@ const COPY = {
     title: "Vamos conversar sobre esta cozinha",
     scene: "Ilustração de cozinha para descrever em voz alta",
     enlarge: "Ampliar imagem",
+    enlargeShort: "Ampliar",
     close: "Fechar imagem",
     record: "Começar a gravar",
     stop: "Parar gravação",
@@ -163,6 +164,7 @@ const COPY = {
     title: "Let's talk about this kitchen",
     scene: "Kitchen illustration to describe aloud",
     enlarge: "Enlarge image",
+    enlargeShort: "Enlarge",
     close: "Close image",
     record: "Start recording",
     stop: "Stop recording",
@@ -263,6 +265,7 @@ const COPY = {
     title: "Vamos a conversar sobre esta cocina",
     scene: "Ilustración de cocina para describir en voz alta",
     enlarge: "Ampliar imagen",
+    enlargeShort: "Ampliar",
     close: "Cerrar imagen",
     record: "Empezar a grabar",
     stop: "Detener grabación",
@@ -1055,11 +1058,26 @@ export default function ScreenView() {
             />
             <div className="scene-column">
               <div className="scene-plate">
-                <div className="scene-frame">
-                  <SceneFigure label={c.scene} openLabel={c.enlarge} closeLabel={c.close}>
-                    <KitchenScene />
-                  </SceneFigure>
-                </div>
+                <SceneFigure
+                  label={c.scene}
+                  openText={c.enlargeShort}
+                  openLabel={c.enlarge}
+                  closeLabel={c.close}
+                  tools={
+                    state === "idle" &&
+                    (speakingHelp ? (
+                      <button type="button" className="button outline compact listen-btn" onClick={stopInstructions}>
+                        <Icon name="stop" /> {c.stopListen}
+                      </button>
+                    ) : (
+                      <button type="button" className="button outline compact listen-btn" onClick={playInstructions}>
+                        <Icon name={instructionsEnded ? "replay" : "speaker"} /> {instructionsEnded ? c.replay : c.listen}
+                      </button>
+                    ))
+                  }
+                >
+                  <KitchenScene />
+                </SceneFigure>
               </div>
             </div>
 
@@ -1152,30 +1170,6 @@ export default function ScreenView() {
                 </>
               ) : (
                 <>
-                  <div className="instructions">
-                    {speakingHelp ? (
-                      <button type="button" className="button outline listen-btn" onClick={stopInstructions}>
-                        <Icon name="stop" /> {c.stopListen}
-                      </button>
-                    ) : (
-                      <button type="button" className="button outline listen-btn" onClick={playInstructions}>
-                        <Icon name={instructionsEnded ? "replay" : "speaker"} /> {instructionsEnded ? c.replay : c.listen}
-                      </button>
-                    )}
-                    {instructionsFailed && (
-                      <p className="record-help" role="status">
-                        {c.listenError}
-                      </p>
-                    )}
-                    <details className="disclosure" open={instructionsFailed || undefined}>
-                      <summary>
-                        {lang === "pt" ? "Ler as instruções" : lang === "es" ? "Leer las instrucciones" : "Read the instructions"}
-                        <Icon name="chevron" />
-                      </summary>
-                      <p>{c.instructionsText}</p>
-                    </details>
-                  </div>
-
                   <div className="record-block">
                     <p className="record-help">{c.hint}</p>
                     {transcribeMode === "groq" ? (
@@ -1195,6 +1189,21 @@ export default function ScreenView() {
                       <Icon name="mic" size={24} /> {c.record}
                     </button>
                     <p className="record-limit">{flow.upTo}</p>
+                  </div>
+
+                  <div className="instructions">
+                    {instructionsFailed && (
+                      <p className="record-help" role="status">
+                        {c.listenError}
+                      </p>
+                    )}
+                    <details className="disclosure" open={instructionsFailed || undefined}>
+                      <summary>
+                        {lang === "pt" ? "Ler as instruções" : lang === "es" ? "Leer las instrucciones" : "Read the instructions"}
+                        <Icon name="chevron" />
+                      </summary>
+                      <p>{c.instructionsText}</p>
+                    </details>
                   </div>
 
                   <details className="disclosure" open={optionsOpen} onToggle={(e) => setOptionsOpen(e.currentTarget.open)}>

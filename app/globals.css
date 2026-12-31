@@ -155,9 +155,10 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .hero { position: relative; overflow: hidden; height: calc(100svh - var(--header)); min-height: 38rem; max-height: 60rem; }
 .hero-grid { height: 100%; padding-top: var(--s5); }
 .hero h1 { position: relative; z-index: 1; max-width: 9.3em; font-size: var(--text-hero); line-height: 1.05; letter-spacing: -0.02em; }
-.hero-actions { position: relative; z-index: 1; width: max-content; max-width: 100%; margin-top: var(--s3); }
+.hero-actions { position: relative; z-index: 1; width: 32rem; max-width: 100%; margin-top: var(--s3); }
 .hero-note { font-weight: 500; }
-.hero-buttons { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin-top: var(--s3); }
+.voice-note { flex-basis: 100%; }
 .market { position: absolute; bottom: 0; right: max(0px, (100vw - 1440px) / 2); width: min(60vw, 55rem, (100svh - var(--header)) * 1.2); aspect-ratio: 880 / 600; }
 .market svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .market .ground { fill: #F6E7C1; }
@@ -273,8 +274,8 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .scene-column { grid-column: 1; }
 .scene-frame { position: relative; overflow: hidden; border-radius: var(--radius); }
 .scene-plate .scene { display: block; width: 100%; height: auto; }
-.scene-enlarge { position: absolute; right: var(--s1); bottom: var(--s1); width: var(--touch); height: var(--touch); display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius); background: var(--color-surface); }
-.scene-enlarge svg { width: 1.5rem; height: 1.5rem; }
+.scene-tools { display: flex; gap: var(--s1); margin-top: var(--s1); }
+.scene-enlarge svg { flex: none; width: 1.25rem; height: 1.25rem; }
 .scene-zoom { width: min(96vw, 1200px); max-width: none; max-height: 94vh; margin: auto; padding: var(--s2); border: 0; border-radius: var(--radius); background: var(--color-surface); }
 .scene-zoom::backdrop { background: rgb(23 48 42 / 0.8); }
 .scene-zoom .frame { overflow: auto; max-height: 80vh; border-radius: var(--radius); }
@@ -282,7 +283,6 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .scene-zoom form { display: flex; justify-content: flex-end; margin-top: var(--s1); }
 .scene-zoom button { min-height: var(--touch); padding: var(--s1) var(--s3); border: 0; border-radius: var(--radius); background: var(--color-action); color: #fff; font-weight: 600; }
 .record-panel { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: var(--s2); }
-.listen-btn { width: 100%; }
 .instructions .record-help { margin-top: var(--s1); }
 .record-block { display: grid; gap: var(--s2); }
 .record-help { color: var(--color-ink-soft); }
@@ -505,7 +505,19 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .page-title { margin-bottom: var(--s3); }
   .stepper { justify-content: space-between; gap: var(--s1); margin-bottom: var(--s2); }
   .step-dot { width: 1.5rem; height: 1.5rem; }
-  .screen-layout { gap: var(--s2); }
+  .stepper, .stepper li { gap: 4px; }
+  .screen-layout { gap: var(--s1); }
+  /* Picture, consent and record button share the first screen; the longer hint follows. */
+  .screen-main { padding-top: var(--s1); }
+  .screen-main .stepper { margin-bottom: var(--s1); }
+  .scene-column { margin-inline: calc(-1 * var(--gutter)); }
+  .scene-frame { border-radius: 0; }
+  .scene-tools { padding-inline: var(--gutter); }
+  .scene-tools .button { padding-inline: var(--s1); }
+  .listen-btn { flex: 1; }
+  .record-panel, .record-block { gap: var(--s1); }
+  .record-block > .record-help { order: 1; margin-top: var(--s1); }
+  .record-block .consent { padding: var(--s1) var(--s2); }
   .screen-layout[data-state="recording"] .screen-title { display: none; }
   .recording-layout { gap: var(--s2); }
   .visualizer { height: 3rem; }
@@ -530,6 +542,8 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 @media (max-width: 359px) {
   .header-row .brand-lockup { display: none; }
   .header-row .brand-monogram { display: block; }
+  .stepper { flex-wrap: wrap; justify-content: flex-start; }
+  .scene-label[data-for="girl"] { translate: calc(-100% + 16px) -50%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

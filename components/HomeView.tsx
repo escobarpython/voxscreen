@@ -6,6 +6,7 @@ import { localeFor } from "@/lib/i18n";
 import { LANDING_SAMPLES, type WordMark } from "@/lib/landing/samples";
 import { MODEL_CARD } from "@/lib/scoring/model";
 import { useI18n } from "./I18nProvider";
+import ExampleButton from "./ExampleButton";
 import Icon from "./Icon";
 import MarketScene from "./scene/MarketScene";
 import SiteFooter from "./SiteFooter";
@@ -70,6 +71,7 @@ export default function HomeView() {
                 <Link className="button primary" href="/screen">
                   <Icon name="mic" /> {c.start}
                 </Link>
+                <ExampleButton key={lang} lang={lang} copy={c.example} />
               </div>
             </div>
           </div>

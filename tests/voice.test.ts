@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { HOME } from "@/lib/copy";
 
 const LANGS = ["pt", "en", "es"] as const;
 const audioPath = (lang: string) => path.resolve(__dirname, `../public/audio/instructions-${lang}.mp3`);
@@ -44,5 +45,18 @@ describe("Spoken instructions audio", () => {
     expect(source).toContain("/audio/instructions-${lang}.mp3");
     expect(source).toContain("speakInstructionsFallback");
     expect(source).toContain("ref={instructionsRef}");
+  });
+
+  it("plays the hero example only on request and says the voice is synthetic", () => {
+    const source = readFileSync(path.resolve(__dirname, "../components/ExampleButton.tsx"), "utf8");
+    expect(source).toContain("/audio/example-${lang}.mp3");
+    expect(source).not.toMatch(/autoplay/i);
+    for (const lang of LANGS) {
+      const file = path.resolve(__dirname, `../public/audio/example-${lang}.mp3`);
+      expect(statSync(file).size).toBeLessThan(150_000);
+      const info = mp3Info(readFileSync(file));
+      expect([info.sync, info.layerBits]).toEqual([0x7ff, 0b01]);
+      expect(HOME[lang].example.voice).toMatch(/sint[ée]tica|synthetic/);
+    }
   });
 });
