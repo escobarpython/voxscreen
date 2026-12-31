@@ -52,4 +52,23 @@ describe("Interface copy and disclosure", () => {
     expect(screen).toContain('"tab-panel screen-hide"');
     expect(read("app/globals.css")).toContain("@media screen { .screen-hide { display: none !important; } }");
   });
+
+  it("leads the result with a neutral count, never with what was left out", () => {
+    expect([RESULT.pt.count, RESULT.en.count, RESULT.es.count]).toEqual([
+      "{n} de {total} elementos citados",
+      "{n} of {total} details mentioned",
+      "{n} de {total} elementos mencionados",
+    ]);
+    expect(JSON.stringify([RESULT, FLOW]) + read("components/ScreenView.tsx")).not.toMatch(/esquecid|perdid|forgotten|olvidad/i);
+  });
+
+  it("does not call a built-in sample the visitor's speech", () => {
+    const own = { pt: /sua fala/i, en: /your speech/i, es: /tu habla/i };
+    const sample = { pt: "fala do exemplo", en: "sample's speech", es: "habla del ejemplo" };
+    for (const lang of ["pt", "en", "es"] as const)
+      for (const text of [...Object.values(RESULT[lang].sampleSummary), RESULT[lang].sampleClinicalLow]) {
+        expect(text).not.toMatch(own[lang]);
+        expect(text).toContain(sample[lang]);
+      }
+  });
 });

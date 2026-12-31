@@ -86,7 +86,7 @@ const COPY = {
     analyzingTitle: "Obrigado! Estamos preparando o seu resultado…",
     analyzingSteps: [
       "Organizando o áudio",
-      "Observando as pausas e o ritmo da sua fala",
+      "Observando as pausas e o ritmo da fala",
       "Lendo com atenção o que você contou",
       "Juntando tudo no seu resultado",
     ],
@@ -186,7 +186,7 @@ const COPY = {
     analyzingTitle: "Thank you! We're preparing your result…",
     analyzingSteps: [
       "Getting the audio ready",
-      "Looking at the pauses and rhythm of your speech",
+      "Looking at the pauses and rhythm of the speech",
       "Reading carefully what you told us",
       "Putting it all together in your result",
     ],
@@ -286,7 +286,7 @@ const COPY = {
     analyzingTitle: "¡Gracias! Estamos preparando tu resultado…",
     analyzingSteps: [
       "Organizando el audio",
-      "Observando las pausas y el ritmo de tu habla",
+      "Observando las pausas y el ritmo del habla",
       "Leyendo con atención lo que contaste",
       "Reuniendo todo en tu resultado",
     ],
@@ -960,8 +960,14 @@ export default function ScreenView() {
   const needsTranscript = Boolean(result && (result.insufficientWords || result.mode === "acoustic-only"));
   const gateMessage = result ? r.gate[result.transcriptGateReason ?? "too_few_words"] : "";
   const validated = result ? hasValidatedBands(result.lang) : true;
+  const isSample = result?.source === "demo";
+  // The headline of the page. Without a score there is no count to celebrate or to judge, so it says that instead.
+  const sceneCount =
+    result?.icu && result.mode !== "acoustic-only"
+      ? r.count.replace("{n}", String(result.icu.icuCount)).replace("{total}", String(result.icu.icuTotal))
+      : null;
   const clinicalNextStep = result
-    ? c.nextSteps[result.band]
+    ? (isSample && result.band === "low" ? r.sampleClinicalLow : c.nextSteps[result.band])
         .replace("{threshold}", fmt(MODEL_CARD.highSensThreshold * 100, 1))
         .replace("{sensitivity}", fmt(MODEL_CARD.highSensSensitivity * 100, 1))
     : "";
@@ -1255,11 +1261,6 @@ export default function ScreenView() {
               </p>
             </div>
 
-            <div className="page-title screen-only">
-              <h1>{result.source === "demo" ? r.demoTitle : r.title}</h1>
-              {result.source === "demo" && <p className="lede">{r.demoNote}</p>}
-            </div>
-
             {result.quality.status === "warning" && (
               <div className="quality-warn-banner" role="status">
                 <strong>{c.qualityWarn}</strong> (SNR {fmt(result.quality.snrDb, 1)} dB)
@@ -1274,57 +1275,26 @@ export default function ScreenView() {
             </div>
 
             <div className="result-grid">
-              <div className="result-overview sheet">
-                <div>
-                  <ScoreGauge score={result.score} band={result.band} lang={lang} />
-                  {result.band !== "inconclusive" && <p className="gauge-hint">{r.gauge.hint}</p>}
-                  {validated && (
-                    <div className="band-chips screen-hide">
-                      {[c.low, c.moderate, c.elevated].map((label, i) => (
-                        <span
-                          key={label}
-                          className={`band-chip ${result.band !== "inconclusive" && i === (result.band === "low" ? 0 : result.band === "moderate" ? 1 : 2) ? "current" : ""}`}
-                        >
-                          {label}
-                          <br />
-                          {i === 0 ? `< ${lowLimit}` : i === 1 ? `${lowLimit}–64` : "65–100"}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div>
-                  <h2 className="band-title" data-band={result.band}>
-                    {bandLabel}
-                  </h2>
-                  <div className="meta-badges screen-hide">
-                    <span className="meta-badge mono">SNR {fmt(result.quality.snrDb, 1)} dB</span>
-                    <span className="meta-badge mono">{result.algorithmVersion}</span>
-                    {result.mode === "acoustic-only" && <span className="meta-badge warn">{c.acousticOnlyBadge}</span>}
-                  </div>
-                  {baseline && baseline.count > 0 && result.source === "mic" && (
-                    <p className="baseline-note screen-hide">
-                      {lang === "pt" ? "Linha de base pessoal" : lang === "es" ? "Línea base personal" : "Personal baseline"}:{" "}
-                      <strong>
-                        {baseline.meanScore} {r.gauge.of}
-                      </strong>{" "}
-                      ({baseline.count}{" "}
-                      {lang === "pt" ? "sessões" : lang === "es" ? "sesiones" : "sessions"}) · Δ{" "}
-                      <strong>
-                        {baseline.latestDelta !== null && baseline.latestDelta >= 0 ? "+" : ""}
-                        {baseline.latestDelta ?? 0} pts
-                      </strong>
-                    </p>
-                  )}
-                  <p className={result.band === "experimental" || result.band === "inconclusive" ? "result-summary" : "result-summary screen-only"}>
-                    {result.band === "inconclusive" ? `${gateMessage} ${r.inconclusiveNote}` : r.summary[result.band]}
+              <div className="result-count">
+                <h1>{result.band === "inconclusive" ? bandLabel : (sceneCount ?? bandLabel)}</h1>
+                {result.band === "inconclusive" && (
+                  <p>
+                    {gateMessage} {r.inconclusiveNote}
                   </p>
-                  <p className="ethics-note">{c.disclaimer}</p>
-                  <p className="ethics-note">{r.ageNote}</p>
-                </div>
+                )}
+                {isSample && <p className="lede">{r.demoNote}</p>}
+                {sceneCount && result.icu && result.icu.icuCount > 0 && (
+                  <ul className="icu-chips screen-only" aria-label={c.icuMentioned}>
+                    {result.icu.mentioned.map((item) => (
+                      <li key={item.id} className="icu-chip hit">
+                        ✓ {item.label[lang]}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
-              <div className="result-next sheet screen-only">
+              <div className="result-next screen-only">
                 {result.band !== "inconclusive" && (
                   <div>
                     <h2>{r.nextTitle}</h2>
@@ -1370,20 +1340,77 @@ export default function ScreenView() {
                   )}
                 </div>
               </div>
+
+              <section className="result-level sheet" data-scored={result.band !== "inconclusive" || undefined}>
+                {result.band !== "inconclusive" && (
+                  <>
+                    {validated ? (
+                      <div>
+                        <ScoreGauge score={result.score} band={result.band} lang={lang} />
+                        <p className="gauge-hint">{r.gauge.hint}</p>
+                      </div>
+                    ) : null}
+                    <div>
+                      {validated ? (
+                        <h2>{bandLabel}</h2>
+                      ) : (
+                        <>
+                          <div className="level-line">
+                            <h2>
+                              {r.gauge.level}: {result.score} {r.gauge.of}
+                            </h2>
+                            <span className="tag">{r.experimentalTag}</span>
+                          </div>
+                          <p className="gauge-hint">{r.gauge.hint}</p>
+                        </>
+                      )}
+                      <p className={validated ? "result-summary screen-only" : "result-summary"}>
+                        {(isSample ? r.sampleSummary : r.summary)[result.band]}
+                      </p>
+                    </div>
+                  </>
+                )}
+                <div className="level-notes">
+                  {validated && (
+                    <div className="band-chips screen-hide">
+                      {[c.low, c.moderate, c.elevated].map((label, i) => (
+                        <span
+                          key={label}
+                          className={`band-chip ${result.band !== "inconclusive" && i === (result.band === "low" ? 0 : result.band === "moderate" ? 1 : 2) ? "current" : ""}`}
+                        >
+                          {label}
+                          <br />
+                          {i === 0 ? `< ${lowLimit}` : i === 1 ? `${lowLimit}–64` : "65–100"}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="meta-badges screen-hide">
+                    <span className="meta-badge mono">SNR {fmt(result.quality.snrDb, 1)} dB</span>
+                    <span className="meta-badge mono">{result.algorithmVersion}</span>
+                    {result.mode === "acoustic-only" && <span className="meta-badge warn">{c.acousticOnlyBadge}</span>}
+                  </div>
+                  {baseline && baseline.count > 0 && result.source === "mic" && (
+                    <p className="baseline-note screen-hide">
+                      {lang === "pt" ? "Linha de base pessoal" : lang === "es" ? "Línea base personal" : "Personal baseline"}:{" "}
+                      <strong>
+                        {baseline.meanScore} {r.gauge.of}
+                      </strong>{" "}
+                      ({baseline.count}{" "}
+                      {lang === "pt" ? "sessões" : lang === "es" ? "sesiones" : "sessions"}) · Δ{" "}
+                      <strong>
+                        {baseline.latestDelta !== null && baseline.latestDelta >= 0 ? "+" : ""}
+                        {baseline.latestDelta ?? 0} pts
+                      </strong>
+                    </p>
+                  )}
+                  <p className="ethics-note">{c.disclaimer}</p>
+                  <p className="ethics-note">{r.ageNote}</p>
+                </div>
+              </section>
             </div>
 
             <dl className="glance screen-only" aria-label={flow.glance}>
-              {result.icu && result.mode !== "acoustic-only" && (
-                <div>
-                  <dt>{flow.tiles.scene}</dt>
-                  <dd>
-                    {result.icu.icuCount}{" "}
-                    <small>
-                      {flow.of} {result.icu.icuTotal}
-                    </small>
-                  </dd>
-                </div>
-              )}
               <div>
                 <dt>{flow.tiles.speech}</dt>
                 <dd>

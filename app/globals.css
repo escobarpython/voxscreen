@@ -145,9 +145,9 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .gauge-track { fill: none; stroke: var(--color-line); stroke-width: 16; stroke-linecap: round; }
 .gauge-track.current { stroke: var(--color-ink); }
 .gauge-marker { fill: var(--color-surface); stroke: var(--color-ink); stroke-width: 6; }
-.gauge-number { font: 700 44px var(--font-sans); fill: var(--color-ink); }
-.gauge-caption { font: 500 16px var(--font-sans); fill: var(--color-ink-soft); }
-.gauge-end { font: 600 16px var(--font-sans); fill: var(--color-ink); }
+.gauge-number { font: 700 32px var(--font-sans); fill: var(--color-ink); }
+.gauge-caption { font: 500 18px var(--font-sans); fill: var(--color-ink-soft); }
+.gauge-end { font: 600 18px var(--font-sans); fill: var(--color-ink); }
 .gauge-hint { margin-top: var(--s1); font-size: var(--text-min); font-weight: 500; line-height: 1.4; color: var(--color-ink-soft); }
 
 /* ---------- Home ---------- */
@@ -302,12 +302,21 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 /* ---------- Result ---------- */
 .results { scroll-margin-top: 6rem; }
 .result-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s4) var(--s5); }
-.result-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--s4); align-items: center; padding: var(--s4); }
-.band-title { font-size: var(--text-subtitle); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
-.result-summary { margin-top: var(--s2); }
-.ethics-note { margin-top: var(--s2); font-size: var(--text-min); font-weight: 500; line-height: 1.4; color: var(--color-ink-soft); }
+.result-count { align-self: start; }
+.result-count h1 { max-width: 10em; font-size: var(--text-hero); line-height: 1.05; letter-spacing: -0.02em; }
+.result-count > p { margin-top: var(--s2); }
+.result-count .icu-chips { margin-top: var(--s3); }
+.result-level { grid-column: 1 / -1; display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: var(--s3) var(--s4); padding: var(--s3); }
+.result-level:not(:has(.gauge)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.result-level h2 { font-size: var(--text-subtitle); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+.level-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.result-level > :has(.gauge) { grid-row: span 2; }
+.result-level:has(.gauge) .level-notes { grid-column: 2; }
+.result-level:not([data-scored]) .level-notes { grid-column: 1 / -1; }
+.result-summary { margin-top: var(--s1); }
+.ethics-note + .ethics-note { margin-top: var(--s1); }
+.ethics-note { font-size: var(--text-min); font-weight: 500; line-height: 1.4; color: var(--color-ink-soft); }
 .result-next { display: flex; flex-direction: column; gap: var(--s3); }
-.result-next.sheet { padding: var(--s3); }
 .result-next h2 { font-size: var(--text-subtitle); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
 .next-list { display: grid; gap: var(--s2); margin-top: var(--s2); }
 .next-list li { position: relative; padding-left: var(--s3); }
@@ -477,7 +486,8 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .recording-layout { gap: var(--s2); }
   .visualizer { height: 3rem; }
   .encourage { min-height: 0; margin-top: var(--s1); }
-  .result-overview { grid-template-columns: minmax(0, 1fr); padding: var(--s3); }
+  .result-level, .result-level:not(:has(.gauge)) { grid-template-columns: minmax(0, 1fr); padding: var(--s2); }
+  .result-level:has(.gauge) .level-notes { grid-column: auto; }
   .glance { grid-template-columns: 1fr 1fr; margin-block: var(--s4); }
   .clinician-toggle { flex-wrap: wrap; padding: var(--s2); }
   .clinician-toggle .icon-tile { display: none; }
@@ -520,9 +530,12 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .result-grid { display: block; }
   .clinician { overflow: visible; border: 0; }
   .clinician-view { padding: 0; border: 0; }
-  .result-overview { grid-template-columns: 58mm 1fr; gap: 8mm; margin-block: 3mm; padding: 0; border: 0; break-inside: avoid; }
+  .result-count { margin-top: 3mm; }
+  .result-count h1 { max-width: none; font-size: 20pt; }
+  .result-count .lede { margin-top: 1mm; }
+  .result-level, .result-level:not(:has(.gauge)) { grid-template-columns: 58mm 1fr; gap: 2mm 8mm; margin-block: 3mm; padding: 0; border: 0; break-inside: avoid; }
+  .result-level:not(:has(.gauge)) > * { grid-column: 1 / -1; }
   .gauge { width: 46mm; }
-  .result-overview h2 { padding: 1mm 3mm; font-size: 16pt; }
   .gauge-hint { margin-top: 1mm; font-size: 8.5pt; }
   .result-summary { margin-top: 2mm; font-size: 10pt; }
   .band-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2mm; margin-top: 2mm; }

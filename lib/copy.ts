@@ -416,32 +416,29 @@ export const FLOW = {
     steps: ["Instruções", "Gravação", "Resultado"],
     upTo: "Até 60 segundos",
     glance: "Resumo desta gravação",
-    tiles: { scene: "Elementos da cena citados", pauses: "Pausas por minuto", pace: "Palavras por minuto", speech: "Tempo de fala" },
-    of: "de",
+    tiles: { pauses: "Pausas por minuto", pace: "Palavras por minuto", speech: "Tempo de fala" },
   },
   en: {
     progress: "Screening steps",
     steps: ["Instructions", "Record", "Result"],
     upTo: "Up to 60 seconds",
     glance: "This recording at a glance",
-    tiles: { scene: "Scene details mentioned", pauses: "Pauses per minute", pace: "Words per minute", speech: "Speech time" },
-    of: "of",
+    tiles: { pauses: "Pauses per minute", pace: "Words per minute", speech: "Speech time" },
   },
   es: {
     progress: "Etapas del cribado",
     steps: ["Instrucciones", "Grabación", "Resultado"],
     upTo: "Hasta 60 segundos",
     glance: "Resumen de esta grabación",
-    tiles: { scene: "Elementos de la escena citados", pauses: "Pausas por minuto", pace: "Palabras por minuto", speech: "Tiempo de habla" },
-    of: "de",
+    tiles: { pauses: "Pausas por minuto", pace: "Palabras por minuto", speech: "Tiempo de habla" },
   },
 } as const satisfies Record<Language, unknown>;
 
 export const RESULT = {
   pt: {
-    title: "Seu resultado",
-    demoTitle: "Resultado de exemplo",
-    demoNote: "Amostra sintética, não é a gravação de uma pessoa.",
+    /** The one headline of the result page. */
+    count: "{n} de {total} elementos citados",
+    demoNote: "Este é um resultado de exemplo, de uma amostra sintética. Não é a gravação de uma pessoa.",
     summary: {
       low: "Nesta gravação, a sua fala ficou dentro do que esperamos.",
       moderate:
@@ -449,8 +446,20 @@ export const RESULT = {
       elevated:
         "Vários pontos desta gravação ficaram diferentes do esperado. Isso não é um diagnóstico, mas vale a pena conversar com um profissional de saúde.",
       experimental:
-        "Este número vem de um modelo treinado só com fala em inglês e não foi validado em português. Ele não serve de alarme nem de garantia. Abaixo você vê o que contou da cena e o ritmo da sua fala.",
+        "Este número vem de um modelo treinado só com fala em inglês e não foi validado em português. Ele não serve de alarme nem de garantia. Veja também o que você contou da cena e o ritmo da sua fala.",
     },
+    /** Built-in samples are nobody's speech, so they never say "your speech". */
+    sampleSummary: {
+      low: "Nesta gravação, a fala do exemplo ficou dentro do que esperamos.",
+      moderate:
+        "Alguns pontos da fala do exemplo chamaram um pouco a atenção. Isso pode acontecer por muitos motivos, como cansaço ou barulho, e uma única gravação não basta para saber.",
+      elevated:
+        "Vários pontos da fala do exemplo ficaram diferentes do esperado. Isso não é um diagnóstico. Em um caso real, valeria a pena conversar com um profissional de saúde.",
+      experimental:
+        "Este número vem de um modelo treinado só com fala em inglês e não foi validado em português. Ele não serve de alarme nem de garantia. Veja também o que a fala do exemplo contou da cena e o ritmo dela.",
+    },
+    sampleClinicalLow:
+      "Nesta gravação, a fala do exemplo ficou dentro das faixas esperadas. Em um caso real, repetir a triagem em 3–6 meses no mesmo perfil constrói a linha de base pessoal.",
     inconclusiveNote: "Isso não diz nada sobre a sua memória. Se acontecer de novo ou se algo preocupa você, converse com um profissional de saúde.",
     gate: {
       too_few_words: "Ouvimos menos de 40 palavras, pouco para uma leitura justa. Grave de novo e conte a cena por uns 30 segundos ou mais.",
@@ -483,6 +492,7 @@ export const RESULT = {
     },
     gauge: { level: "Nível de atenção", of: "de 100", hint: "Quanto maior, mais sinais de alerta", low: "Baixo", high: "Alto" },
     experimentalBand: "Leitura experimental",
+    experimentalTag: "Experimental",
     ageNote: "O modelo foi treinado com gravações de idosos (DementiaBank Pitt Corpus). Para pessoas mais jovens, o resultado é menos certo.",
     scope: "O Vox-1 foi treinado com 497 transcrições em inglês de idosos (Pitt Corpus), com validação cruzada de 5 partes. Não há identificação dos participantes, então não dá para excluir a mesma pessoa no treino e no teste. Em português e espanhol, só 8 das 18 medidas entram e não existe limiar validado.",
     recordAgain: "Gravar de novo",
@@ -504,9 +514,8 @@ export const RESULT = {
     samplesLead: "Quer só conhecer?",
   },
   en: {
-    title: "Your result",
-    demoTitle: "Example result",
-    demoNote: "Synthetic sample, not a real person's recording.",
+    count: "{n} of {total} details mentioned",
+    demoNote: "This is an example result from a synthetic sample. It is not a real person's recording.",
     summary: {
       low: "In this recording, your speech was within the range we expect.",
       moderate:
@@ -514,8 +523,19 @@ export const RESULT = {
       elevated:
         "Several things in this recording were different from what we expect. This is not a diagnosis, but it is worth talking to a health professional.",
       experimental:
-        "This number comes from a model trained only on English speech and has not been validated in this recording's language. It is neither an alarm nor an all-clear. Below you can see what you described and the pace of your speech.",
+        "This number comes from a model trained only on English speech and has not been validated in this recording's language. It is neither an alarm nor an all-clear. See also what you described and the pace of your speech.",
     },
+    sampleSummary: {
+      low: "In this recording, the sample's speech was within the range we expect.",
+      moderate:
+        "Some things in the sample's speech stood out a little. That can happen for many reasons, such as tiredness or noise, and one recording is not enough to know.",
+      elevated:
+        "Several things in the sample's speech were different from what we expect. This is not a diagnosis. In a real case, it would be worth talking to a health professional.",
+      experimental:
+        "This number comes from a model trained only on English speech and has not been validated in this recording's language. It is neither an alarm nor an all-clear. See also what the sample's speech described and its pace.",
+    },
+    sampleClinicalLow:
+      "In this recording, the sample's speech was within the expected reference ranges. In a real case, repeating the screening in 3–6 months under the same profile builds the personal baseline.",
     inconclusiveNote: "This says nothing about your memory. If it happens again, or something worries you, talk to a health professional.",
     gate: {
       too_few_words: "We heard fewer than 40 words, too few for a fair reading. Record again and describe the scene for about 30 seconds or more.",
@@ -548,6 +568,7 @@ export const RESULT = {
     },
     gauge: { level: "Attention level", of: "of 100", hint: "Higher means more warning signs", low: "Low", high: "High" },
     experimentalBand: "Experimental reading",
+    experimentalTag: "Experimental",
     ageNote: "The model was trained on recordings of older adults (DementiaBank Pitt Corpus). For younger people, the result is less certain.",
     scope: "Vox-1 was trained on 497 English transcripts of older adults (Pitt Corpus) with 5-fold cross-validation. Participants are not identified, so the same person in both training and test cannot be excluded. In Portuguese and Spanish only 8 of the 18 measures are used and no threshold is validated.",
     recordAgain: "Record again",
@@ -563,9 +584,8 @@ export const RESULT = {
     samplesLead: "Just looking?",
   },
   es: {
-    title: "Tu resultado",
-    demoTitle: "Resultado de ejemplo",
-    demoNote: "Muestra sintética, no es la grabación de una persona.",
+    count: "{n} de {total} elementos mencionados",
+    demoNote: "Este es un resultado de ejemplo, de una muestra sintética. No es la grabación de una persona.",
     summary: {
       low: "En esta grabación, tu habla quedó dentro de lo que esperamos.",
       moderate:
@@ -573,8 +593,19 @@ export const RESULT = {
       elevated:
         "Varios puntos de esta grabación fueron distintos de lo esperado. Esto no es un diagnóstico, pero vale la pena hablar con un profesional de salud.",
       experimental:
-        "Este número viene de un modelo entrenado solo con habla en inglés y no ha sido validado en español. No sirve como alarma ni como garantía. Abajo ves lo que contaste de la escena y el ritmo de tu habla.",
+        "Este número viene de un modelo entrenado solo con habla en inglés y no ha sido validado en español. No sirve como alarma ni como garantía. Mira también lo que contaste de la escena y el ritmo de tu habla.",
     },
+    sampleSummary: {
+      low: "En esta grabación, el habla del ejemplo quedó dentro de lo que esperamos.",
+      moderate:
+        "Algunos puntos del habla del ejemplo llamaron un poco la atención. Esto puede pasar por muchos motivos, como el cansancio o el ruido, y una sola grabación no basta para saberlo.",
+      elevated:
+        "Varios puntos del habla del ejemplo fueron distintos de lo esperado. Esto no es un diagnóstico. En un caso real, valdría la pena hablar con un profesional de salud.",
+      experimental:
+        "Este número viene de un modelo entrenado solo con habla en inglés y no ha sido validado en español. No sirve como alarma ni como garantía. Mira también lo que el habla del ejemplo contó de la escena y su ritmo.",
+    },
+    sampleClinicalLow:
+      "En esta grabación, el habla del ejemplo quedó dentro de los rangos esperados. En un caso real, repetir el cribado en 3–6 meses en el mismo perfil construye la línea base personal.",
     inconclusiveNote: "Esto no dice nada sobre tu memoria. Si vuelve a pasar o algo te preocupa, habla con un profesional de salud.",
     gate: {
       too_few_words: "Escuchamos menos de 40 palabras, muy pocas para una lectura justa. Graba de nuevo y cuenta la escena durante unos 30 segundos o más.",
@@ -607,6 +638,7 @@ export const RESULT = {
     },
     gauge: { level: "Nivel de atención", of: "de 100", hint: "Cuanto más alto, más señales de alerta", low: "Bajo", high: "Alto" },
     experimentalBand: "Lectura experimental",
+    experimentalTag: "Experimental",
     ageNote: "El modelo se entrenó con grabaciones de personas mayores (DementiaBank Pitt Corpus). Para personas más jóvenes, el resultado es menos seguro.",
     scope: "Vox-1 se entrenó con 497 transcripciones en inglés de personas mayores (Pitt Corpus), con validación cruzada de 5 partes. No se identifica a los participantes, así que no se puede excluir a la misma persona en entrenamiento y prueba. En español y portugués solo se usan 8 de las 18 medidas y no hay umbral validado.",
     recordAgain: "Grabar de nuevo",
