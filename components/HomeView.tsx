@@ -7,10 +7,13 @@ import { LANDING_SAMPLES, type WordMark } from "@/lib/landing/samples";
 import { MODEL_CARD } from "@/lib/scoring/model";
 import { useI18n } from "./I18nProvider";
 import Icon from "./Icon";
+import MarketScene from "./scene/MarketScene";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
 const MODEL_CARD_URL = "https://github.com/escobarpython/voxscreen/blob/main/ml/MODEL_CARD.md";
+/** Elements already in colour when the page opens. */
+const HERO_CITED = ["stand", "girl"] as const;
 const STEP_ICONS = ["look", "mic", "result"] as const;
 const MARK_CLASS: Record<Exclude<WordMark, "">, string> = {
   scene: "said scene-word",
@@ -58,13 +61,17 @@ export default function HomeView() {
       <SiteHeader />
       <main>
         <section className="hero">
-          <div className="container">
+          <div className="container hero-grid">
             <h1>{c.title}</h1>
-            <p className="hero-body">{c.body}</p>
-            <Link className="button primary" href="/screen">
-              <Icon name="mic" /> {c.start}
-            </Link>
-            <p className="hero-note">{c.note}</p>
+            <MarketScene cited={HERO_CITED} labels={c.scene.parts} description={c.scene.description} />
+            <div className="hero-actions">
+              <p className="hero-note">{c.note}</p>
+              <div className="hero-buttons">
+                <Link className="button primary" href="/screen">
+                  <Icon name="mic" /> {c.start}
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -107,6 +114,7 @@ export default function HomeView() {
         <section id="how" className="container section">
           <div className="section-head">
             <h2>{c.howTitle}</h2>
+            <p>{c.body}</p>
           </div>
           <ol className="steps">
             {c.steps.map(([title, body], i) => (

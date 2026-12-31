@@ -114,6 +114,10 @@ export const HOME = {
     pilot: "Fale conosco sobre um piloto",
     pilotSubject: "Piloto do VoxScreen",
     note: "Um apoio à triagem, não um diagnóstico.",
+    scene: {
+      description: "Ilustração de uma feira na praça, com barraca de frutas, homem tocando violão, menina com balão, bicicleta e dois pombos.",
+      parts: { stand: "Barraca de frutas", guitarist: "Violão", girl: "Menina com balão", bicycle: "Bicicleta", pigeons: "Pombos" },
+    },
     why: {
       title: "A maioria dos casos de demência não é diagnosticada.",
       facts: [
@@ -214,6 +218,10 @@ export const HOME = {
     pilot: "Talk to us about a pilot",
     pilotSubject: "VoxScreen pilot",
     note: "A screening aid, not a diagnosis.",
+    scene: {
+      description: "Illustration of a market in a town square, with a fruit stand, a man playing guitar, a girl with a balloon, a bicycle and two pigeons.",
+      parts: { stand: "Fruit stand", guitarist: "Guitar", girl: "Girl with balloon", bicycle: "Bicycle", pigeons: "Pigeons" },
+    },
     why: {
       title: "Most dementia goes undiagnosed.",
       facts: [
@@ -314,6 +322,10 @@ export const HOME = {
     pilot: "Hablemos de un piloto",
     pilotSubject: "Piloto de VoxScreen",
     note: "Una ayuda para el cribado, no un diagnóstico.",
+    scene: {
+      description: "Ilustración de un mercado en la plaza, con un puesto de frutas, un hombre que toca la guitarra, una niña con un globo, una bicicleta y dos palomas.",
+      parts: { stand: "Puesto de frutas", guitarist: "Guitarra", girl: "Niña con globo", bicycle: "Bicicleta", pigeons: "Palomas" },
+    },
     why: {
       title: "La mayoría de los casos de demencia no se diagnostica.",
       facts: [

@@ -1,6 +1,9 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import MarketScene, { MARKET_PARTS } from "@/components/scene/MarketScene";
 import benchmark from "@/ml/benchmark.json";
 import { assembleResultAsync } from "@/lib/analysis/assemble";
 import { SAMPLE_SCRIPTS, synthSample } from "@/lib/audio/samples";
@@ -94,5 +97,16 @@ describe("Landing page", () => {
   it("keeps the kitchen drawing inside the screening flow", () => {
     expect(read("app/page.tsx") + read("components/HomeView.tsx")).not.toContain("KitchenScene");
     expect(read("components/ScreenView.tsx") + read("app/screen/page.tsx")).toContain("KitchenScene");
+  });
+
+  it("opens on a different scene, with five separate elements and some of them in colour", () => {
+    const { parts, description } = HOME.en.scene;
+    const html = renderToStaticMarkup(createElement(MarketScene, { cited: ["stand", "girl"], labels: parts, description }));
+    expect(MARKET_PARTS).toHaveLength(5);
+    for (const part of MARKET_PARTS) expect(html).toContain(`data-part="${part}"`);
+    expect(html.match(/data-cited/g)).toHaveLength(2);
+    // Colour never stands alone: a cited element also carries its name.
+    for (const part of MARKET_PARTS) expect(html.includes(`>${parts[part]}<`)).toBe(part === "stand" || part === "girl");
+    expect(Object.values(HOME).map((c) => c.scene.description).join(" ")).not.toMatch(/kitchen|cozinha|cocina/i);
   });
 });
