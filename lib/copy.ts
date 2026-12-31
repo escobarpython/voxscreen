@@ -86,6 +86,25 @@ export const HISTORY_PAGE = {
   },
 } as const satisfies Record<Language, unknown>;
 
+/** Browser tab title and page description, as [title, description]. */
+export const META = {
+  pt: {
+    home: ["VoxScreen: triagem cognitiva a partir de um minuto de fala", "Descreva uma imagem em voz alta e veja se vale a pena fazer uma avaliação de memória mais completa. Um apoio à triagem, não um diagnóstico."],
+    screen: ["Triagem | VoxScreen", "Descreva a imagem em voz alta por até um minuto e veja o resultado da triagem. Não é um diagnóstico."],
+    history: ["Histórico | VoxScreen", "Acompanhe as triagens salvas neste dispositivo."],
+  },
+  en: {
+    home: ["VoxScreen: cognitive screening from one minute of speech", "Describe a picture out loud and see whether a fuller memory check may be worth it. A screening aid, not a diagnosis."],
+    screen: ["Screening | VoxScreen", "Describe the picture out loud for up to one minute and see your screening result. This is not a diagnosis."],
+    history: ["History | VoxScreen", "Follow the screenings saved on this device."],
+  },
+  es: {
+    home: ["VoxScreen: cribado cognitivo a partir de un minuto de habla", "Describe una imagen en voz alta y mira si vale la pena una evaluación de memoria más completa. Una ayuda para el cribado, no un diagnóstico."],
+    screen: ["Cribado | VoxScreen", "Describe la imagen en voz alta durante un minuto como máximo y mira el resultado del cribado. No es un diagnóstico."],
+    history: ["Historial | VoxScreen", "Sigue los cribados guardados en este dispositivo."],
+  },
+} as const satisfies Record<Language, unknown>;
+
 /** Landing page. Every figure written here is checked against ml/benchmark.json, the model card and the README in tests/landing.test.ts. */
 export const HOME = {
   pt: {
@@ -96,7 +115,6 @@ export const HOME = {
     pilotSubject: "Piloto do VoxScreen",
     note: "Um apoio à triagem, não um diagnóstico.",
     why: {
-      label: "Por que importa",
       title: "A maioria dos casos de demência não é diagnosticada.",
       facts: [
         ["Mais de 55 milhões", "de pessoas vivem com demência no mundo"],
@@ -197,7 +215,6 @@ export const HOME = {
     pilotSubject: "VoxScreen pilot",
     note: "A screening aid, not a diagnosis.",
     why: {
-      label: "Why it matters",
       title: "Most dementia goes undiagnosed.",
       facts: [
         ["55 million+", "people live with dementia worldwide"],
@@ -298,7 +315,6 @@ export const HOME = {
     pilotSubject: "Piloto de VoxScreen",
     note: "Una ayuda para el cribado, no un diagnóstico.",
     why: {
-      label: "Por qué importa",
       title: "La mayoría de los casos de demencia no se diagnostica.",
       facts: [
         ["Más de 55 millones", "de personas viven con demencia en el mundo"],

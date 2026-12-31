@@ -220,7 +220,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
       </div>
 
       <div className="profile-bar">
-        <label htmlFor="profile-select" className="eyebrow">
+        <label htmlFor="profile-select" className="field-label">
           {c.profile}
         </label>
         <div className="profile-controls">
@@ -276,7 +276,7 @@ export default function HistoryPanel({ hideBaseline = false }: { hideBaseline?: 
               <polyline
                 points={points}
                 fill="none"
-                stroke="var(--color-brand)"
+                stroke="var(--color-action)"
                 strokeWidth="3"
                 strokeLinejoin="round"
                 strokeLinecap="round"

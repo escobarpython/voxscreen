@@ -27,7 +27,6 @@ import { MODEL_CARD } from "@/lib/scoring/model";
 import { hasValidatedBands, preloadOnnxSession } from "@/lib/scoring/onnx";
 import HistoryPanel from "./HistoryPanel";
 import { useI18n } from "./I18nProvider";
-import DottedWave from "./DottedWave";
 import Icon from "./Icon";
 import KitchenScene from "./scene/KitchenScene";
 import SceneFigure from "./scene/SceneFigure";
@@ -1075,11 +1074,8 @@ export default function ScreenView() {
                       {String((60 - recordingSec) % 60).padStart(2, "0")}
                     </p>
                   </div>
-                  <button type="button" className="stop record-action record-round" onClick={stopRecording}>
-                    <span className="record-disc">
-                      <Icon name="stop" size={32} />
-                    </span>
-                    <span className="record-label">{c.stop}</span>
+                  <button type="button" className="button stop record-action" onClick={stopRecording}>
+                    <Icon name="stop" size={24} /> {c.stop}
                   </button>
                 </div>
               ) : state === "analyzing" ? (
@@ -1152,11 +1148,11 @@ export default function ScreenView() {
                 <>
                   <div className="instructions">
                     {speakingHelp ? (
-                      <button type="button" className="button tint listen-btn" onClick={stopInstructions}>
+                      <button type="button" className="button outline listen-btn" onClick={stopInstructions}>
                         <Icon name="stop" /> {c.stopListen}
                       </button>
                     ) : (
-                      <button type="button" className="button tint listen-btn" onClick={playInstructions}>
+                      <button type="button" className="button outline listen-btn" onClick={playInstructions}>
                         <Icon name={instructionsEnded ? "replay" : "speaker"} /> {instructionsEnded ? c.replay : c.listen}
                       </button>
                     )}
@@ -1189,11 +1185,8 @@ export default function ScreenView() {
                         {err}
                       </p>
                     )}
-                    <button type="button" className="record-action record-round" onClick={() => void startRecording()}>
-                      <span className="record-disc">
-                        <Icon name="mic" size={40} />
-                      </span>
-                      <span className="record-label">{c.record}</span>
+                    <button type="button" className="button primary record-action" onClick={() => void startRecording()}>
+                      <Icon name="mic" size={24} /> {c.record}
                     </button>
                     <p className="record-limit">{flow.upTo}</p>
                   </div>
@@ -1329,7 +1322,6 @@ export default function ScreenView() {
                   <p className="ethics-note">{c.disclaimer}</p>
                   <p className="ethics-note">{r.ageNote}</p>
                 </div>
-                <DottedWave className="result-wave screen-only" count={72} />
               </div>
 
               <div className="result-next sheet screen-only">
@@ -1506,7 +1498,7 @@ export default function ScreenView() {
                       </div>
                       <div className="icu-groups">
                         <div>
-                          <span className="eyebrow">{c.icuMentioned}</span>
+                          <span className="field-label">{c.icuMentioned}</span>
                           <div className="icu-chips">
                             {result.icu.mentioned.map((item) => (
                               <span key={item.id} className="icu-chip hit">
@@ -1517,7 +1509,7 @@ export default function ScreenView() {
                         </div>
                         {result.icu.missed.length > 0 && (
                           <div>
-                            <span className="eyebrow">{c.icuMissed}</span>
+                            <span className="field-label">{c.icuMissed}</span>
                             <div className="icu-chips">
                               {result.icu.missed.map((item) => (
                                 <span key={item.id} className="icu-chip miss">
@@ -1598,7 +1590,7 @@ export default function ScreenView() {
                     </div>
                     {result.ml && (
                       <div className="ml-contrib-list">
-                        <span className="eyebrow">
+                        <span className="field-label">
                           {lang === "pt"
                             ? "Principais contribuições do modelo (log-odds)"
                             : lang === "es"
@@ -1680,10 +1672,10 @@ export default function ScreenView() {
                     </div>
                     <p className="record-help">
                       {lang === "pt"
-                        ? "Verde: fala. Linha âmbar: pausa acima de 0,5 s. Linha vermelha: pausa acima de 1 s."
+                        ? "Verde: fala. Faixa cinza e baixa: pausa acima de 0,5 s. Faixa terracota e alta: pausa acima de 1 s."
                         : lang === "es"
-                          ? "Verde: habla. Línea ámbar: pausa superior a 0,5 s. Línea roja: pausa superior a 1 s."
-                          : "Green: speech. Amber line: pause over 0.5 s. Red line: pause over 1 s."}
+                          ? "Verde: habla. Franja gris y baja: pausa superior a 0,5 s. Franja terracota y alta: pausa superior a 1 s."
+                          : "Green: speech. Short grey band: pause over 0.5 s. Tall terracotta band: pause over 1 s."}
                     </p>
                     <details className="disclosure">
                       <summary>
@@ -1744,10 +1736,10 @@ export default function ScreenView() {
                         </p>
                         <p className="record-help">
                           {lang === "pt"
-                            ? "Terracota: hesitação. Sublinhado ocre duplo: repetição. Clique ou pressione Enter em qualquer palavra para ouvir."
+                            ? "Sublinhado ondulado: hesitação. Sublinhado duplo: repetição. Clique ou pressione Enter em qualquer palavra para ouvir."
                             : lang === "es"
-                              ? "Terracota: vacilación. Subrayado ocre doble: repetición. Haz clic o pulsa Enter en cualquier palabra para escuchar."
-                              : "Terracotta: hesitation. Double ochre underline: repetition. Click or press Enter on any word to listen."}
+                              ? "Subrayado ondulado: vacilación. Subrayado doble: repetición. Haz clic o pulsa Enter en cualquier palabra para escuchar."
+                              : "Wavy underline: hesitation. Double underline: repetition. Click or press Enter on any word to listen."}
                         </p>
                       </>
                     )}
@@ -1898,9 +1890,9 @@ function Timeline({ result, seek, current }: { result: AnalysisResult; seek: (x:
             key={i}
             className={`timeline-pause ${p.kind}`}
             x={(p.startSec / duration) * W}
-            y="20"
+            y={p.kind === "long" ? 8 : 32}
             width={Math.max(4, (p.durationMs / 1000 / duration) * W)}
-            height="106"
+            height={p.kind === "long" ? 130 : 82}
           />
         ))}
       <polygon points={`${upper} ${lower}`} className="thread-area" />
@@ -1910,7 +1902,7 @@ function Timeline({ result, seek, current }: { result: AnalysisResult; seek: (x:
         const sec = i * 5;
         if (sec > duration) return null;
         return (
-          <text key={sec} x={(sec / duration) * W} y="158" fontSize="13" fill="var(--color-ink-2)">
+          <text key={sec} x={(sec / duration) * W} y="158" fontSize="16" fill="var(--color-ink-soft)">
             {sec}s
           </text>
         );
@@ -1956,7 +1948,7 @@ function LiveVisualizer({ stream }: { stream: MediaStream | null }) {
         g.clearRect(0, 0, w, h);
         levels.forEach((level, i) => {
           const height = Math.max(8, level * h);
-          g.fillStyle = level < 0.06 ? "#93D9BE" : "#162F2A";
+          g.fillStyle = level < 0.06 ? "#6F7F77" : "#1F5C49";
           g.beginPath();
           g.roundRect(i * step + step / 2 - 4, (h - height) / 2, 8, height, 4);
           g.fill();

@@ -6,7 +6,6 @@ import { localeFor } from "@/lib/i18n";
 import { LANDING_SAMPLES, type WordMark } from "@/lib/landing/samples";
 import { MODEL_CARD } from "@/lib/scoring/model";
 import { useI18n } from "./I18nProvider";
-import DottedWave from "./DottedWave";
 import Icon from "./Icon";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
@@ -67,12 +66,10 @@ export default function HomeView() {
             </Link>
             <p className="hero-note">{c.note}</p>
           </div>
-          <DottedWave className="hero-wave" />
         </section>
 
         <section className="container section why">
           <div>
-            <p className="eyebrow">{c.why.label}</p>
             <h2>{c.why.title}</h2>
             <dl className="why-facts">
               {c.why.facts.map(([value, label]) => (

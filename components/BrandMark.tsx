@@ -1,4 +1,4 @@
-/** Logo outlines traced from the brand artwork. They take the text colour, so the same mark works on ivory and on forest. */
+/** Logo outlines traced from the brand artwork. The monogram is in the action colour and the wordmark takes the text colour (ink), both on surface. */
 const MONOGRAM =
   "M726.1 405.9L609.2 251.7L501.7 405.9L367.8 405.9L533.6 182.4L559.8 182.4L509.3 115.4L299.7 405.9L232.5 405.9L0 64.5L130.8 64.5L265.4 271.1L466.4 0L538.6 0L617 101.6L696.5 0L822.5 0L681.3 181.5L857.9 405.9L726.1 405.9Z";
 const WORDMARK =
@@ -9,11 +9,11 @@ export default function BrandMark() {
   return (
     <>
       <svg className="brand-lockup" viewBox="0 0 2627.3 362.7" fill="currentColor" aria-hidden="true">
-        <path transform="scale(0.8936)" d={MONOGRAM} />
+        <path className="brand-mono" transform="scale(0.8936)" d={MONOGRAM} />
         <path transform="translate(776 72.1)" d={WORDMARK} />
       </svg>
       <svg className="brand-monogram" viewBox="0 0 857.9 405.9" fill="currentColor" aria-hidden="true">
-        <path d={MONOGRAM} />
+        <path className="brand-mono" d={MONOGRAM} />
       </svg>
     </>
   );
