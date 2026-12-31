@@ -18,8 +18,8 @@ const MARK_CLASS: Record<Exclude<WordMark, "">, string> = {
   hesitation: "said hesitation",
   repetition: "said repetition",
 };
-/** People without a diagnosis, out of 100: worldwide, then low- and middle-income countries. */
-const UNDIAGNOSED = [75, 90];
+/** People without a diagnosis worldwide, out of 100. */
+const UNDIAGNOSED = 75;
 
 /** One hundred people; the filled dots are the ones with a diagnosis. */
 function Dots({ missing }: { missing: number }) {
@@ -60,159 +60,115 @@ export default function HomeView() {
       <main>
         <Hero key={lang} lang={lang} />
 
-        <section className="container section why">
+        <section id="how" className="section" data-block="how">
+          <div className="container">
+            <div className="section-head">
+              <h2>{c.howTitle}</h2>
+              <p>{c.body}</p>
+            </div>
+            <ol className="steps">
+              {c.steps.map(([title, body], i) => (
+                <li key={title}>
+                  <span className="icon-tile">
+                    <Icon name={STEP_ICONS[i]} size={26} />
+                  </span>
+                  <h3>
+                    {i + 1}. {title}
+                  </h3>
+                  <p>{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="section-tint">
+            <div className="container">
+              <div className="section-head">
+                <h2>{c.compare.title}</h2>
+                <ul className="word-key">
+                  {(["scene", "hesitation", "repetition"] as const).map((mark) => (
+                    <li key={mark}>
+                      <span className={MARK_CLASS[mark]}>{c.compare.legend[mark]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="compare">
+                {LANDING_SAMPLES[lang].map((sample, i) => (
+                  <article key={c.compare.names[i]}>
+                    <div className="compare-head">
+                      <h3>{c.compare.names[i]}</h3>
+                      <Link className="text-link" href={`/screen?sample=${i + 1}`} aria-label={`${c.compare.open}: ${c.compare.names[i]}`}>
+                        {c.compare.open}
+                      </Link>
+                    </div>
+                    <blockquote>
+                      {sample.excerpt.map(([text, mark], w) => (
+                        <Fragment key={w}>
+                          <Said text={text} mark={mark} />{" "}
+                        </Fragment>
+                      ))}
+                    </blockquote>
+                    <dl>
+                      <div>
+                        <dt>{c.compare.stats[0]}</dt>
+                        <dd>
+                          {sample.icuCount}
+                          <small>/12</small>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{c.compare.stats[1]}</dt>
+                        <dd>{num(sample.fillerRate, 1)}</dd>
+                      </div>
+                      <div>
+                        <dt>{c.compare.stats[2]}</dt>
+                        <dd>
+                          {sample.score} <small>{c.compare.of}</small>
+                        </dd>
+                      </div>
+                    </dl>
+                  </article>
+                ))}
+              </div>
+              <p className="fine compare-note">{c.compare.note}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="container section why" data-block="why">
           <div>
             <h2>{c.why.title}</h2>
-            <dl className="why-facts">
-              {c.why.facts.map(([value, label]) => (
-                <div key={value}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="fine">{c.why.source}</p>
-          </div>
-          <div className="why-gaps">
-            {c.why.gaps.map(([value, label], i) => (
-              <div key={value}>
-                <Dots missing={UNDIAGNOSED[i]} />
-                <dl className="why-gap">
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </dl>
-              </div>
-            ))}
-            <ul className="dot-key">
-              {c.why.legend.map((label, i) => (
-                <li key={label}>
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <circle className={i ? "missing" : undefined} cx="8" cy="8" r="7" />
-                  </svg>
-                  {label}
+            <ul className="why-facts">
+              {[...c.why.facts, c.why.gaps[1]].map(([value, label]) => (
+                <li key={value}>
+                  <b>{value}</b> {label}
                 </li>
               ))}
             </ul>
+            <p className="fine">{c.why.source}</p>
           </div>
-        </section>
-
-        <section id="how" className="container section">
-          <div className="section-head">
-            <h2>{c.howTitle}</h2>
-            <p>{c.body}</p>
-          </div>
-          <ol className="steps">
-            {c.steps.map(([title, body], i) => (
-              <li key={title}>
-                <span className="icon-tile">
-                  <Icon name={STEP_ICONS[i]} size={26} />
-                </span>
-                <h3>
-                  {i + 1}. {title}
-                </h3>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="section-tint">
-          <div className="container">
-            <div className="section-head">
-              <h2>{c.compare.title}</h2>
-              <ul className="word-key">
-                {(["scene", "hesitation", "repetition"] as const).map((mark) => (
-                  <li key={mark}>
-                    <span className={MARK_CLASS[mark]}>{c.compare.legend[mark]}</span>
+          <div className="why-chart">
+            <Dots missing={UNDIAGNOSED} />
+            <div>
+              <dl className="why-gap">
+                <dt>{c.why.gaps[0][1]}</dt>
+                <dd>{c.why.gaps[0][0]}</dd>
+              </dl>
+              <ul className="dot-key">
+                {c.why.legend.map((label, i) => (
+                  <li key={label}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <circle className={i ? "missing" : undefined} cx="8" cy="8" r="7" />
+                    </svg>
+                    {label}
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="compare">
-              {LANDING_SAMPLES[lang].map((sample, i) => (
-                <article key={c.compare.names[i]}>
-                  <div className="compare-head">
-                    <h3>{c.compare.names[i]}</h3>
-                    <Link className="text-link" href={`/screen?sample=${i + 1}`} aria-label={`${c.compare.open}: ${c.compare.names[i]}`}>
-                      {c.compare.open}
-                    </Link>
-                  </div>
-                  <blockquote>
-                    {sample.excerpt.map(([text, mark], w) => (
-                      <Fragment key={w}>
-                        <Said text={text} mark={mark} />{" "}
-                      </Fragment>
-                    ))}
-                  </blockquote>
-                  <dl>
-                    <div>
-                      <dt>{c.compare.stats[0]}</dt>
-                      <dd>
-                        {sample.icuCount}
-                        <small>/12</small>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{c.compare.stats[1]}</dt>
-                      <dd>{num(sample.fillerRate, 1)}</dd>
-                    </div>
-                    <div>
-                      <dt>{c.compare.stats[2]}</dt>
-                      <dd>
-                        {sample.score} <small>{c.compare.of}</small>
-                      </dd>
-                    </div>
-                  </dl>
-                </article>
-              ))}
-            </div>
-            <div className="compare-notes">
-              <p>{c.compare.scored}</p>
-              <p className="fine">{c.compare.note}</p>
-            </div>
           </div>
         </section>
 
-        <section id="clinics" className="container section">
-          <div className="section-head">
-            <h2>{c.pathsTitle}</h2>
-          </div>
-          <div className="paths">
-            <article className="path">
-              <h3>{c.family.title}</h3>
-              <p>{c.family.body}</p>
-              <ul className="check-list">
-                {c.family.items.map((item) => (
-                  <li key={item}>
-                    <Icon name="check" /> {item}
-                  </li>
-                ))}
-              </ul>
-              <Link className="button primary" href="/screen">
-                <Icon name="mic" /> {c.start}
-              </Link>
-            </article>
-            <article className="path clinic">
-              <h3>{c.clinic.title}</h3>
-              <p>{c.clinic.body}</p>
-              <ol className="two-step">
-                {c.clinic.steps.map(([title, body], i) => (
-                  <li key={title}>
-                    <h4>
-                      <span>{i + 1}</span> {title}
-                    </h4>
-                    <p>{body}</p>
-                  </li>
-                ))}
-              </ol>
-              <a className="button outline" href={pilotHref}>
-                {c.pilot}
-              </a>
-            </article>
-          </div>
-        </section>
-
-        <section id="evidence" className="container section">
+        <section id="evidence" className="container section" data-block="evidence">
           <div className="evidence">
             <div className="section-head">
               <h2>{c.evidence.title}</h2>
@@ -221,8 +177,8 @@ export default function HomeView() {
             <div className="evidence-top">
               <div>
                 <p className="auc">{num(MODEL_CARD.auc, 2)}</p>
+                <p className="auc-plain">{c.evidence.plain}</p>
                 <p>{c.evidence.auc}</p>
-                <p className="evidence-model">{c.evidence.model}</p>
                 <a href={MODEL_CARD_URL}>{c.evidence.link}</a>
               </div>
               <div className="rates">
@@ -251,7 +207,7 @@ export default function HomeView() {
           </div>
         </section>
 
-        <section id="privacy" className="container section privacy">
+        <section id="privacy" className="container section privacy" data-block="privacy">
           <div>
             <h2>{c.privacy.title}</h2>
             <p className="privacy-lede">{c.privacy.body}</p>
@@ -260,7 +216,7 @@ export default function HomeView() {
             {c.privacy.routes.map(([name, body, where], i) => (
               <li className="route" key={name}>
                 <h3>{name}</h3>
-                <span className="tag" data-stays={i === 2 || undefined}>
+                <span className="tag" data-stays={i === 0 || undefined}>
                   {where}
                 </span>
                 <p>{body}</p>
@@ -269,42 +225,29 @@ export default function HomeView() {
           </ul>
         </section>
 
-        <section className="container section">
-          <div className="section-head">
-            <div className="planned">
-              <h2>{c.roadmap.title}</h2>
-              <span className="tag">{c.roadmap.tag}</span>
-            </div>
-            <p>{c.roadmap.body}</p>
-          </div>
-          <ul className="roadmap">
-            {c.roadmap.items.map(([title, body]) => (
-              <li key={title}>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="faq" className="container section faq">
-          <div className="section-head">
+        <section id="faq" className="container section closing" data-block="closing">
+          <div>
             <h2>{c.faqTitle}</h2>
+            <div className="accordion">
+              {c.faq.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>
+                    {question}
+                    <Icon name="chevron" />
+                  </summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
-          <div className="accordion">
-            {c.faq.map(([question, answer]) => (
-              <details key={question}>
-                <summary>
-                  {question}
-                  <Icon name="chevron" />
-                </summary>
-                <p>{answer}</p>
-              </details>
-            ))}
+          <div id="clinics" className="clinics">
+            <h3>{c.clinic.title}</h3>
+            <p>{c.clinic.body}</p>
+            <a className="button outline" href={pilotHref}>
+              {c.pilot}
+            </a>
+            <p className="fine">{c.clinic.next}</p>
           </div>
-          <Link className="button primary" href="/screen">
-            <Icon name="mic" /> {c.start}
-          </Link>
         </section>
       </main>
       <SiteFooter />

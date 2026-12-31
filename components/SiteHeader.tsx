@@ -20,14 +20,14 @@ export default function SiteHeader({ cta = true }: { cta?: boolean }) {
       <Link href="/#how" onClick={close}>
         {c.how}
       </Link>
-      <Link href="/#clinics" onClick={close}>
-        {c.clinics}
-      </Link>
       <Link href="/#evidence" onClick={close}>
         {c.evidence}
       </Link>
       <Link href="/#privacy" onClick={close}>
         {c.privacy}
+      </Link>
+      <Link href="/#clinics" onClick={close}>
+        {c.clinics}
       </Link>
       <Link href="/history" onClick={close}>
         {c.history}

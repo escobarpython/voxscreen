@@ -30,7 +30,7 @@ describe("Interface copy and disclosure", () => {
 
   it("names the model Vox-1 in every language without changing its internal ids", () => {
     for (const lang of ["en", "pt", "es"] as const)
-      for (const text of [HOME[lang].evidence.model, HOME[lang].evidence.link, RESULT[lang].scope]) expect(text).toContain("Vox-1");
+      for (const text of [HOME[lang].faq[3][1], HOME[lang].evidence.plain, HOME[lang].evidence.link, RESULT[lang].scope]) expect(text).toContain("Vox-1");
     expect(read("components/ScreenView.tsx").match(/modelCardTitle: "Vox-1: /g)).toHaveLength(3);
     expect([benchmark.display_name, metadata.display_name]).toEqual(["Vox-1", "Vox-1"]);
     expect([benchmark.model_version, metadata.model_name]).toEqual([MODEL_CARD.modelName, MODEL_CARD.modelName]);

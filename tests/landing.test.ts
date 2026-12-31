@@ -91,7 +91,18 @@ describe("Landing page", () => {
     expect(c.why.gaps.map(([value]) => value.match(/\d+/)![0])).toEqual(["75", "90"]);
     expect(c.faq[2][1]).toContain(String(MIN_SCORED_WORDS));
     expect(c.faq[2][1]).toContain(String(MIN_SCENE_ELEMENTS));
-    expect(c.compare.scored).toContain(String(FEATURE_NAMES.length));
+    expect(c.faq[3][1]).toContain(String(FEATURE_NAMES.length));
+    // The plain sentence about the AUC says the same as the figure beside it.
+    expect(c.evidence.plain).toContain(` ${Math.round(model.auc * 100)} `);
+  });
+
+  it("has six blocks in the planned order, with the most private option first", () => {
+    const home = read("components/HomeView.tsx");
+    expect([...home.matchAll(/<Hero |data-block="(\w+)"/g)].map((m) => m[1] ?? "hero")).toEqual(["hero", "how", "why", "evidence", "privacy", "closing"]);
+    expect(read("components/Hero.tsx")).toContain('data-block="hero"');
+    expect(LANGS.map((lang) => HOME[lang].compare.names[1])).toEqual(["Speech with fewer details", "Fala com menos detalhes", "Habla con menos detalles"]);
+    expect(LANGS.map((lang) => HOME[lang].privacy.routes[0][2])).toEqual(["Stays on device", "Fica no aparelho", "Queda en el equipo"]);
+    expect(JSON.stringify(HOME)).not.toMatch(/esquecid|perdid|forgotten|olvidad/i);
   });
 
   it("keeps the kitchen drawing inside the screening flow", () => {
