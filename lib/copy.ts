@@ -116,6 +116,7 @@ export const HOME = {
     note: "Um apoio à triagem, não um diagnóstico.",
     example: {
       play: "Ouvir exemplo",
+      invite: "Clique e veja a cena ganhar cor",
       pause: "Pausar exemplo",
       voice: "O exemplo usa uma voz sintética.",
       label: "Voz sintética:",
@@ -210,6 +211,7 @@ export const HOME = {
     note: "A screening aid, not a diagnosis.",
     example: {
       play: "Hear example",
+      invite: "Click to bring the scene to life",
       pause: "Pause example",
       voice: "The example uses a synthetic voice.",
       label: "Synthetic voice:",
@@ -304,6 +306,7 @@ export const HOME = {
     note: "Una ayuda para el cribado, no un diagnóstico.",
     example: {
       play: "Escuchar ejemplo",
+      invite: "Haz clic y dale color a la escena",
       pause: "Pausar ejemplo",
       voice: "El ejemplo usa una voz sintética.",
       label: "Voz sintética:",

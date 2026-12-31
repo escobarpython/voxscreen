@@ -158,6 +158,16 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .hero-actions { position: relative; z-index: 1; width: 32rem; max-width: 100%; margin-top: var(--s3); }
 .hero-note { font-weight: 500; }
 .hero-buttons { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin-top: var(--s3); }
+/* The invitation to the example hangs from its button, in the lines kept free for the caption, so it moves nothing. */
+.example-cta { position: relative; }
+.invite { position: absolute; top: 100%; right: 2rem; display: flex; align-items: flex-end; gap: var(--s1); padding-top: var(--s1); color: var(--color-action); font-size: var(--text-subtitle); font-weight: 700; line-height: 1.55; white-space: nowrap; pointer-events: none; }
+.invite span { rotate: -1.5deg; }
+.invite svg { flex: none; width: 3rem; height: 4.75rem; margin-bottom: 0.5rem; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.invite path { vector-effect: non-scaling-stroke; }
+/* Three soft rings, then rest. */
+.example-cta[data-invite] .button::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--color-action); border-radius: var(--radius); opacity: 0; pointer-events: none; animation: invite 1.6s ease-out 1.2s 3; }
+@keyframes invite-narrow { from { opacity: 0.7; } to { opacity: 0; inset: -6px; } }
+@keyframes invite { from { opacity: 0.7; } to { opacity: 0; inset: -8px; } }
 .caption { min-height: 3.1em; margin-top: var(--s2); color: var(--color-ink-soft); }
 .caption b { font-weight: 600; color: var(--color-ink); }
 .spoken { color: var(--color-ink); }
@@ -495,6 +505,8 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .hero-actions { width: 100%; margin-top: 0; padding-block: var(--s2) var(--s1); }
   .hero-buttons { margin-top: var(--s1); }
   .caption { margin-top: var(--s1); }
+  .invite { font-size: var(--text-body); }
+  .invite svg { height: 4rem; margin-bottom: 0.25rem; }
 }
 @media (max-width: 767px) {
   :root { --text-hero: 2.5rem; --text-section: 1.875rem; --text-subtitle: 1.375rem; --text-body: 1.125rem; --section: var(--s5); --gutter: 1rem; --header: 4rem; }
@@ -502,7 +514,13 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .header-row .brand-lockup { width: 8.5rem; }
   .header-tools { flex: none; gap: 0; }
   .font-toggle, .header-cta { display: none; }
-  .hero .button, .clinics .button { width: 100%; }
+  .hero .button, .clinics .button, .example-cta { width: 100%; }
+  .invite { right: 50%; translate: 50%; align-items: flex-start; padding-top: 0; font-size: min(var(--text-body), 5vw); }
+  .invite span { margin-top: 6px; }
+  .invite svg { width: 2.25rem; height: 2rem; margin: 4px 0 0; }
+  .example-cta[data-invite] .button::after { animation-name: invite-narrow; }
+  .hero-buttons:has([data-invite]) + * + .caption { padding-top: 2em; }
+  .caption { min-height: 3.55em; }
   .section-head { margin-bottom: var(--s3); }
   .section-tint { padding-block: var(--s3); }
   .compare, .limits, .steps { grid-template-columns: minmax(0, 1fr); }
@@ -592,6 +610,7 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .market .scene-label[data-for="girl"] { translate: calc(-100% + 16px) -50%; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .example-cta .button::after { display: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .scene * { animation: none !important; }
 }

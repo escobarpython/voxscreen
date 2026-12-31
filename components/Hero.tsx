@@ -42,6 +42,7 @@ export default function Hero({ lang }: { lang: Language }) {
   const [phase, setPhase] = useState<"rest" | "playing" | "paused" | "done">("rest");
   const [at, setAt] = useState(() => exampleAt(lines, 0));
   const [failed, setFailed] = useState(false);
+  const [tried, setTried] = useState(false);
 
   // Leaving the page or changing the language stops the voice.
   useEffect(() => {
@@ -66,6 +67,7 @@ export default function Hero({ lang }: { lang: Language }) {
     if (!element) return;
     if (!element.paused) return element.pause();
     setFailed(false);
+    setTried(true);
     element.play().catch((error: unknown) => {
       // Pausing before the clip loads rejects with AbortError, which is not a failure.
       if (!(error instanceof DOMException && error.name === "AbortError")) {
@@ -77,6 +79,8 @@ export default function Hero({ lang }: { lang: Language }) {
 
   const started = phase === "playing" || phase === "paused";
   const cited = !moving || phase === "done" ? MARKET_PARTS : started ? at.cited : AT_REST;
+  // Until the first click. Without motion the scene is already in colour, so there is nothing to invite to.
+  const invite = moving && !tried;
   return (
     <section className="hero" data-block="hero">
       <div className="container hero-grid">
@@ -88,9 +92,19 @@ export default function Hero({ lang }: { lang: Language }) {
             <Link className="button primary" href="/screen">
               <Icon name="mic" /> {c.start}
             </Link>
-            <button type="button" className="button outline" data-example aria-describedby="example-voice" onClick={toggle}>
-              <Icon name={phase === "playing" ? "pause" : phase === "done" ? "replay" : "play"} /> {phase === "playing" ? c.example.pause : c.example.play}
-            </button>
+            <div className="example-cta" data-invite={invite || undefined}>
+              <button type="button" className="button outline" data-example aria-describedby="example-voice" onClick={toggle}>
+                <Icon name={phase === "playing" ? "pause" : phase === "done" ? "replay" : "play"} /> {phase === "playing" ? c.example.pause : c.example.play}
+              </button>
+              {invite && (
+                <p className="invite" aria-hidden="true">
+                  <span>{c.example.invite}</span>
+                  <svg viewBox="0 0 44 60" preserveAspectRatio="none" focusable="false">
+                    <path d="M3 50C17 55 33 44 30 5M19 18C24 14 28 9 30 4 33 9 37 13 42 16" />
+                  </svg>
+                </p>
+              )}
+            </div>
           </div>
           {/* The caption repeats the voice, so screen readers get the whole text once instead of word by word. */}
           <p id="example-voice" className="visually-hidden">
