@@ -471,6 +471,7 @@ export const RESULT = {
   pt: {
     /** The one headline of the result page. */
     count: "{n} de {total} elementos citados",
+    scene: { cited: "Em cor, os elementos citados", outlined: "Em contorno, os outros elementos", key: "Em cor, o que foi citado. Em contorno, os outros elementos da contagem. O fundo claro não conta." },
     demoNote: "Este é um resultado de exemplo, de uma amostra sintética. Não é a gravação de uma pessoa.",
     summary: {
       low: "Nesta gravação, a sua fala ficou dentro do que esperamos.",
@@ -548,6 +549,7 @@ export const RESULT = {
   },
   en: {
     count: "{n} of {total} details mentioned",
+    scene: { cited: "In colour, the details mentioned", outlined: "In outline, the other details", key: "In colour, what was mentioned. In outline, the other details in the count. The pale background is not counted." },
     demoNote: "This is an example result from a synthetic sample. It is not a real person's recording.",
     summary: {
       low: "In this recording, your speech was within the range we expect.",
@@ -618,6 +620,7 @@ export const RESULT = {
   },
   es: {
     count: "{n} de {total} elementos mencionados",
+    scene: { cited: "En color, los elementos mencionados", outlined: "En contorno, los otros elementos", key: "En color, lo que se mencionó. En contorno, los otros elementos del conteo. El fondo claro no cuenta." },
     demoNote: "Este es un resultado de ejemplo, de una muestra sintética. No es la grabación de una persona.",
     summary: {
       low: "En esta grabación, tu habla quedó dentro de lo que esperamos.",

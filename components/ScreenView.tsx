@@ -29,6 +29,7 @@ import HistoryPanel from "./HistoryPanel";
 import { useI18n } from "./I18nProvider";
 import Icon from "./Icon";
 import KitchenScene from "./scene/KitchenScene";
+import ResultScene from "./scene/ResultScene";
 import SceneFigure from "./scene/SceneFigure";
 import ScoreGauge from "./ScoreGauge";
 import SiteFooter from "./SiteFooter";
@@ -1292,15 +1293,7 @@ export default function ScreenView() {
                   </p>
                 )}
                 {isSample && <p className="lede">{r.demoNote}</p>}
-                {sceneCount && result.icu && result.icu.icuCount > 0 && (
-                  <ul className="icu-chips screen-only" aria-label={c.icuMentioned}>
-                    {result.icu.mentioned.map((item) => (
-                      <li key={item.id} className="icu-chip hit">
-                        ✓ {item.label[lang]}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {sceneCount && result.icu && result.band !== "inconclusive" && <ResultScene icu={result.icu} lang={lang} copy={r.scene} />}
               </div>
 
               <div className="result-next screen-only">
