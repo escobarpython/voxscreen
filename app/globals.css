@@ -164,24 +164,37 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .spoken[data-now] { text-decoration: underline 3px; text-underline-offset: 4px; }
 .spoken-phrase { border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .spoken-phrase[data-cited] { background: var(--color-cited); }
-.market { position: absolute; bottom: 0; right: max(0px, (100vw - 1440px) / 2); width: min(60vw, 55rem, (100svh - var(--header)) * 1.2); aspect-ratio: 880 / 600; }
+/* The strip of ground under the drawing holds the pigeons' name. */
+.market { --strip: var(--s4); position: absolute; bottom: var(--strip); right: max(0px, (100vw - 1440px) / 2); width: min(60vw, 55rem, (100svh - var(--header)) * 1.2); aspect-ratio: 880 / 600; }
 .market svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .market .ground { fill: #F6E7C1; }
+.market .paving { fill: none; stroke: #EBD6A4; stroke-width: 3; stroke-linecap: round; }
 .market .town { fill: #E6ECE8; }
+.market .town-roofs { fill: #D9E2DC; }
 .market .town-openings { fill: var(--color-surface); }
-.market .shape { fill: var(--color-surface); stroke: var(--color-outline); stroke-width: 3; stroke-linejoin: round; }
-.market .line { fill: none; stroke: var(--color-outline); stroke-linecap: round; stroke-linejoin: round; }
+.market .town-lines { fill: none; stroke: #D9E2DC; stroke-width: 2.5; }
+/* One outline for everything that is not mentioned yet: 2.5 units, round joins. */
+.market .shape { fill: var(--color-surface); stroke: var(--color-outline); stroke-width: 2.5; stroke-linejoin: round; }
+.market .line { fill: none; stroke: var(--color-outline); stroke-width: min(var(--w), 2.5px); stroke-linecap: round; stroke-linejoin: round; }
 .market .limb path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .market .limb-edge { stroke: var(--color-outline); }
 .market .limb-core { stroke: var(--color-surface); }
-.market [data-cited] .shape { fill: var(--tone); stroke: var(--tone); stroke-width: 1; }
-.market [data-cited] :is(.line, .limb path) { stroke: var(--tone); }
+.market .dot { fill: var(--color-outline); }
+.market .tint { opacity: 0; stroke-linecap: round; stroke-linejoin: round; }
+.market [data-cited] .shape { fill: var(--tone); stroke: var(--tone); stroke-width: 0.5; }
+.market [data-cited] .line { stroke: var(--tone); stroke-width: var(--w); }
+.market [data-cited] .limb-edge { stroke: var(--edge); }
+.market [data-cited] .limb-core { stroke: var(--tone); }
+.market [data-cited] .dot { fill: #2B2320; }
+.market [data-cited] .tint { opacity: var(--o); }
 /* Line to colour, the only motion on the page: an element takes its colour and its name when the voice says it. */
-.market :is(.shape, .line, .limb path) { transition: fill 400ms ease-out, stroke 400ms ease-out; }
+.market :is(.shape, .line, .limb path, .dot, .tint) { transition: fill 400ms ease-out, stroke 400ms ease-out, stroke-width 400ms ease-out, opacity 400ms ease-out; }
 .market[data-live] .scene-label { transition: opacity 400ms ease-out; @starting-style { opacity: 0; } }
 [data-motion="off"] .market * { transition: none; }
 .scene-label { position: absolute; translate: -50% -50%; padding: 0 var(--s1); border-radius: var(--radius); background: var(--color-cited); color: var(--color-ink); font-size: var(--text-min); font-weight: 600; line-height: 1.75; white-space: nowrap; }
-.scene-label[data-for="girl"] { translate: -100% -50%; }
+.market .scene-label { translate: -50% calc(-100% - 8px); }
+.market .scene-label[data-for="girl"] { translate: calc(-100% - 6px) -50%; }
+.market .scene-label[data-for="pigeons"] { translate: -50% 6px; }
 
 .section { margin-top: var(--section); }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2) var(--s4); margin-bottom: var(--s4); }
@@ -477,8 +490,8 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .hero { height: auto; min-height: 0; max-height: none; }
   .hero-grid { height: auto; display: flex; flex-direction: column; padding-block: var(--s2); }
   .hero h1 { max-width: none; }
-  .market { position: relative; right: auto; align-self: center; width: min(100vw, 48rem); margin: var(--s2) calc(-1 * var(--gutter)) 0; }
-  .market svg { overflow-x: visible; overflow-y: clip; }
+  .market { position: relative; right: auto; align-self: center; width: min(100vw, 48rem); bottom: auto; margin: var(--s2) calc(-1 * var(--gutter)) var(--strip); }
+  .market svg { height: calc(100% + var(--strip)); overflow-x: visible; overflow-y: clip; }
   .hero-actions { width: 100%; margin-top: 0; padding-block: var(--s2) var(--s1); }
   .hero-buttons { margin-top: var(--s1); }
   .caption { margin-top: var(--s1); }
@@ -576,7 +589,7 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .header-row .brand-lockup { display: none; }
   .header-row .brand-monogram { display: block; }
   .stepper { flex-wrap: wrap; justify-content: flex-start; }
-  .scene-label[data-for="girl"] { translate: calc(-100% + 16px) -50%; }
+  .market .scene-label[data-for="girl"] { translate: calc(-100% + 16px) -50%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
