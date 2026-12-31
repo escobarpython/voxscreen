@@ -15,8 +15,8 @@ const subscribe = (notify: () => void) => {
   };
 };
 
-/** True when ambient motion may run. The server renders the still version. */
-export const useMotionAllowed = () => useSyncExternalStore(subscribe, allowed, () => false);
+/** True when ambient motion may run. The server renders the still version unless `onServer` says otherwise. */
+export const useMotionAllowed = (onServer = false) => useSyncExternalStore(subscribe, allowed, () => onServer);
 
 export function setMotion(on: boolean) {
   try {

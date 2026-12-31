@@ -160,19 +160,19 @@ const LAYERS: MarketPart[] = ["stand", "guitarist", "bicycle", "girl", "pigeons"
 /** Where each name sits, in the 880 x 600 drawing, clear of its neighbours. The girl's ends there, beside the balloon; the rest are centred. */
 const LABEL_AT: Record<MarketPart, [x: number, y: number]> = {
   stand: [664, 66],
-  guitarist: [336, 184],
+  guitarist: [290, 182],
   girl: [368, 84],
   bicycle: [130, 384],
-  pigeons: [625, 508],
+  pigeons: [652, 474],
 };
 
 /**
  * The hero drawing: market day in a square. It is deliberately not the kitchen, so nobody sees the test picture early.
  * An element in `cited` is in colour and carries its name; the others are outlines.
  */
-export default function MarketScene({ cited, labels, description }: { cited: readonly MarketPart[]; labels: Record<MarketPart, string>; description: string }) {
+export default function MarketScene({ cited, labels, description, live = false }: { cited: readonly MarketPart[]; labels: Record<MarketPart, string>; description: string; live?: boolean }) {
   return (
-    <figure className="market" role="img" aria-label={description}>
+    <figure className="market" data-live={live || undefined} role="img" aria-label={description}>
       <svg viewBox="0 0 880 600" aria-hidden="true" focusable="false">
         <g className="backdrop">
           <path className="ground" d="M-4000 470H5000V1600H-4000Z" />

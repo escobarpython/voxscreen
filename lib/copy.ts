@@ -118,6 +118,7 @@ export const HOME = {
       play: "Ouvir exemplo",
       pause: "Pausar exemplo",
       voice: "O exemplo usa uma voz sintética.",
+      label: "Voz sintética:",
       error: "Não conseguimos tocar o exemplo agora. Tente de novo.",
     },
     scene: {
@@ -228,6 +229,7 @@ export const HOME = {
       play: "Hear example",
       pause: "Pause example",
       voice: "The example uses a synthetic voice.",
+      label: "Synthetic voice:",
       error: "We couldn't play the example just now. Please try again.",
     },
     scene: {
@@ -338,6 +340,7 @@ export const HOME = {
       play: "Escuchar ejemplo",
       pause: "Pausar ejemplo",
       voice: "El ejemplo usa una voz sintética.",
+      label: "Voz sintética:",
       error: "No pudimos reproducir el ejemplo ahora. Inténtalo de nuevo.",
     },
     scene: {

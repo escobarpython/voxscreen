@@ -158,7 +158,12 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .hero-actions { position: relative; z-index: 1; width: 32rem; max-width: 100%; margin-top: var(--s3); }
 .hero-note { font-weight: 500; }
 .hero-buttons { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin-top: var(--s3); }
-.voice-note { flex-basis: 100%; }
+.caption { min-height: 3.1em; margin-top: var(--s2); color: var(--color-ink-soft); }
+.caption b { font-weight: 600; color: var(--color-ink); }
+.spoken { color: var(--color-ink); }
+.spoken[data-now] { text-decoration: underline 3px; text-underline-offset: 4px; }
+.spoken-phrase { border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.spoken-phrase[data-cited] { background: var(--color-cited); }
 .market { position: absolute; bottom: 0; right: max(0px, (100vw - 1440px) / 2); width: min(60vw, 55rem, (100svh - var(--header)) * 1.2); aspect-ratio: 880 / 600; }
 .market svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .market .ground { fill: #F6E7C1; }
@@ -171,6 +176,10 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .market .limb-core { stroke: var(--color-surface); }
 .market [data-cited] .shape { fill: var(--tone); stroke: var(--tone); stroke-width: 1; }
 .market [data-cited] :is(.line, .limb path) { stroke: var(--tone); }
+/* Line to colour, the only motion on the page: an element takes its colour and its name when the voice says it. */
+.market :is(.shape, .line, .limb path) { transition: fill 400ms ease-out, stroke 400ms ease-out; }
+.market[data-live] .scene-label { transition: opacity 400ms ease-out; @starting-style { opacity: 0; } }
+[data-motion="off"] .market * { transition: none; }
 .scene-label { position: absolute; translate: -50% -50%; padding: 0 var(--s1); border-radius: var(--radius); background: var(--color-cited); color: var(--color-ink); font-size: var(--text-min); font-weight: 600; line-height: 1.75; white-space: nowrap; }
 .scene-label[data-for="girl"] { translate: -100% -50%; }
 
@@ -483,6 +492,7 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .market svg { overflow-x: visible; overflow-y: clip; }
   .hero-actions { width: 100%; margin-top: 0; padding-block: var(--s2) var(--s1); }
   .hero-buttons { margin-top: var(--s1); }
+  .caption { margin-top: var(--s1); }
 }
 @media (max-width: 767px) {
   :root { --text-hero: 2.5rem; --text-section: 1.875rem; --text-subtitle: 1.375rem; --text-body: 1.125rem; --section: var(--s5); --gutter: 1rem; --header: 4rem; }

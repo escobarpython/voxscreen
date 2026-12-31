@@ -6,15 +6,12 @@ import { localeFor } from "@/lib/i18n";
 import { LANDING_SAMPLES, type WordMark } from "@/lib/landing/samples";
 import { MODEL_CARD } from "@/lib/scoring/model";
 import { useI18n } from "./I18nProvider";
-import ExampleButton from "./ExampleButton";
+import Hero from "./Hero";
 import Icon from "./Icon";
-import MarketScene from "./scene/MarketScene";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
 const MODEL_CARD_URL = "https://github.com/escobarpython/voxscreen/blob/main/ml/MODEL_CARD.md";
-/** Elements already in colour when the page opens. */
-const HERO_CITED = ["stand", "girl"] as const;
 const STEP_ICONS = ["look", "mic", "result"] as const;
 const MARK_CLASS: Record<Exclude<WordMark, "">, string> = {
   scene: "said scene-word",
@@ -61,21 +58,7 @@ export default function HomeView() {
     <>
       <SiteHeader />
       <main>
-        <section className="hero">
-          <div className="container hero-grid">
-            <h1>{c.title}</h1>
-            <MarketScene cited={HERO_CITED} labels={c.scene.parts} description={c.scene.description} />
-            <div className="hero-actions">
-              <p className="hero-note">{c.note}</p>
-              <div className="hero-buttons">
-                <Link className="button primary" href="/screen">
-                  <Icon name="mic" /> {c.start}
-                </Link>
-                <ExampleButton key={lang} lang={lang} copy={c.example} />
-              </div>
-            </div>
-          </div>
-        </section>
+        <Hero key={lang} lang={lang} />
 
         <section className="container section why">
           <div>
