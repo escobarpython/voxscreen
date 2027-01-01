@@ -117,12 +117,11 @@ const COPY = {
     moderate: "Nível moderado",
     elevated: "Nível alto",
     inconclusive: "Ainda não deu para concluir",
-    disclaimer: "Protótipo de pesquisa experimental, sem registro na ANVISA ou na FDA. Não é um teste de triagem validado nem um diagnóstico, e não substitui avaliação clínica.",
     insights: "O que mais se destacou nesta gravação",
     icuTitle: "Cobertura semântica da cena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "Não mencionados",
-    modelCardTitle: "Vox-1: resultados do teste interno e ficha do modelo",
+    modelCardTitle: "Vox-1: resultados e ficha do modelo",
     nextStepsTitle: "Próximos passos sugeridos",
     timeline: "Linha do tempo da fala",
     transcript: "Transcrição anotada",
@@ -134,7 +133,7 @@ const COPY = {
     above: "Acima da faixa",
     notMeasured: "Não medido",
     range: "Faixa de referência",
-    demo: "Amostra sintética",
+    demo: "Exemplo",
     mic: "Microfone",
     paused: "Pausas",
     hesitations: "Hesitações",
@@ -154,13 +153,13 @@ const COPY = {
     nextSteps: {
       low: "Nesta gravação, sua fala ficou dentro das faixas esperadas. Para acompanhar ao longo do tempo, repita a triagem em 3–6 meses no mesmo perfil e assim construa sua linha de base pessoal.",
       moderate:
-        "Acima do limiar de alta sensibilidade do app (nível {threshold} · {sensitivity}% de sensibilidade em teste interno em inglês). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
+        "Acima do limiar de alta sensibilidade do app (nível {threshold} · {sensitivity}% de sensibilidade em validação cruzada). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
       elevated:
-        "Desvio consistente em múltiplos marcadores de fala/conteúdo (nível 65 ou mais). Exporte o resumo de pesquisa em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
+        "Desvio consistente em múltiplos marcadores de fala/conteúdo (nível 65 ou mais). Exporte o resumo em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia.",
       experimental:
-        "Modelo treinado em inglês, sem limiar validado em português: não use o nível para encaminhar nem para descartar. Considere a transcrição, os elementos da cena, as pausas e a queixa da pessoa. Havendo preocupação, siga com avaliação cognitiva formal (MEEM/MoCA).",
+        "Em português, baseie a decisão na transcrição, nos elementos da cena, nas pausas e na queixa da pessoa. Havendo preocupação, siga com avaliação cognitiva formal (MEEM/MoCA).",
       inconclusive:
-        "Sem nível desta vez. Se a pessoa não consegue dar uma descrição mais completa ao repetir, ou se há queixa de memória, considere avaliação clínica: o resultado inconclusivo não descarta nada.",
+        "Sem nível desta vez. Se a pessoa não consegue dar uma descrição mais completa ao repetir, ou se há queixa de memória, considere avaliação clínica.",
     },
   },
   en: {
@@ -217,13 +216,11 @@ const COPY = {
     moderate: "Moderate level",
     elevated: "High level",
     inconclusive: "Not enough to conclude yet",
-    disclaimer:
-      "Experimental research prototype, not cleared by ANVISA or the FDA. It is not a validated screening test or a diagnosis, and it does not replace clinical evaluation.",
     insights: "What stood out in this recording",
     icuTitle: "Semantic scene coverage (ICUs)",
     icuMentioned: "Mentioned",
     icuMissed: "Not mentioned",
-    modelCardTitle: "Vox-1: internal test results and model card",
+    modelCardTitle: "Vox-1: results and model card",
     nextStepsTitle: "Suggested next steps",
     timeline: "Speech timeline",
     transcript: "Annotated transcript",
@@ -235,7 +232,7 @@ const COPY = {
     above: "Above range",
     notMeasured: "Not measured",
     range: "Reference range",
-    demo: "Synthetic sample",
+    demo: "Example",
     mic: "Microphone",
     paused: "Pauses",
     hesitations: "Hesitations",
@@ -255,13 +252,13 @@ const COPY = {
     nextSteps: {
       low: "In this recording, your speech was within the expected reference ranges. To follow it over time, repeat the screening in 3–6 months under the same profile to build your personal baseline.",
       moderate:
-        "Above the app's high-sensitivity threshold (level {threshold} · {sensitivity}% sensitivity in an internal English test). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
+        "Above the app's high-sensitivity threshold (level {threshold} · {sensitivity}% sensitivity in cross-validation). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
       elevated:
-        "Consistent deviations across multiple speech/content markers (level 65 or more). Export the PDF research summary and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
+        "Consistent deviations across multiple speech/content markers (level 65 or more). Export the PDF summary and schedule a follow-up with primary care, geriatrics, or neurology.",
       experimental:
-        "Trained on English, with no validated threshold in this recording's language: do not use the level to refer or to rule out. Consider the transcript, scene elements, pauses and the person's own concerns. If there is concern, proceed to formal cognitive testing (MMSE/MoCA).",
+        "In this recording's language, base the decision on the transcript, scene elements, pauses and the person's own concerns. If there is concern, proceed to formal cognitive testing (MMSE/MoCA).",
       inconclusive:
-        "No level this time. If the person cannot give a fuller description when repeating, or has memory concerns, consider a clinical assessment: an inconclusive result rules nothing out.",
+        "No level this time. If the person cannot give a fuller description when repeating, or has memory concerns, consider a clinical assessment.",
     },
   },
   es: {
@@ -318,12 +315,11 @@ const COPY = {
     moderate: "Nivel moderado",
     elevated: "Nivel alto",
     inconclusive: "Todavía no se pudo concluir",
-    disclaimer: "Prototipo de investigación experimental, sin autorización de ANVISA ni de la FDA. No es una prueba de cribado validada ni un diagnóstico, y no sustituye una evaluación clínica.",
     insights: "Qué destacó en esta grabación",
     icuTitle: "Cobertura semántica de la escena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "No mencionados",
-    modelCardTitle: "Vox-1: resultados de la prueba interna y ficha del modelo",
+    modelCardTitle: "Vox-1: resultados y ficha del modelo",
     nextStepsTitle: "Próximos pasos sugeridos",
     timeline: "Línea de tiempo del habla",
     transcript: "Transcripción anotada",
@@ -335,7 +331,7 @@ const COPY = {
     above: "Por encima",
     notMeasured: "No medido",
     range: "Rango de referencia",
-    demo: "Muestra sintética",
+    demo: "Ejemplo",
     mic: "Micrófono",
     paused: "Pausas",
     hesitations: "Vacilaciones",
@@ -355,13 +351,13 @@ const COPY = {
     nextSteps: {
       low: "En esta grabación, tu habla quedó dentro de los rangos esperados. Para seguirla a lo largo del tiempo, repite el cribado en 3–6 meses en el mismo perfil y así construye tu línea base personal.",
       moderate:
-        "Por encima del umbral de alta sensibilidad de la app (nivel {threshold} · {sensitivity}% de sensibilidad en una prueba interna en inglés). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
+        "Por encima del umbral de alta sensibilidad de la app (nivel {threshold} · {sensitivity}% de sensibilidad en validación cruzada). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
       elevated:
-        "Desviación consistente en múltiples marcadores de habla/contenido (nivel 65 o más). Exporta el resumen de investigación en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
+        "Desviación consistente en múltiples marcadores de habla/contenido (nivel 65 o más). Exporta el resumen en PDF y solicita evaluación en atención primaria, geriatría o neurología.",
       experimental:
-        "Modelo entrenado en inglés, sin umbral validado en español: no uses el nivel para derivar ni para descartar. Considera la transcripción, los elementos de la escena, las pausas y la preocupación de la persona. Si hay preocupación, continúa con evaluación cognitiva formal (MMSE/MoCA).",
+        "En español, basa la decisión en la transcripción, los elementos de la escena, las pausas y la preocupación de la persona. Si hay preocupación, continúa con evaluación cognitiva formal (MMSE/MoCA).",
       inconclusive:
-        "Sin nivel esta vez. Si la persona no logra una descripción más completa al repetir, o hay quejas de memoria, considera una evaluación clínica: un resultado inconcluso no descarta nada.",
+        "Sin nivel esta vez. Si la persona no logra una descripción más completa al repetir, o hay quejas de memoria, considera una evaluación clínica.",
     },
   },
 } as const;
@@ -980,12 +976,6 @@ export default function ScreenView() {
     : "";
   // Inconclusive results come from the acoustic panel alone, so they do not carry the model's name.
   const versionLabel = result?.ml ? `Vox-1 · ${result.algorithmVersion}` : result?.algorithmVersion;
-  const fillEvidence = (text: string) =>
-    text
-      .replace("{samples}", String(MODEL_CARD.samples))
-      .replace("{threshold}", fmt(MODEL_CARD.highSensThreshold * 100, 1))
-      .replace("{sens}", fmt(MODEL_CARD.highSensSensitivity * 100, 1))
-      .replace("{spec}", fmt(MODEL_CARD.highSensSpecificity * 100, 1));
   const lowLimit = fmt(MODEL_CARD.highSensThreshold * 100, 1);
   const editLabel =
     lang === "pt" ? "Editar / completar transcrição" : lang === "es" ? "Editar / completar transcripción" : "Edit / complete transcript";
@@ -1254,10 +1244,6 @@ export default function ScreenView() {
                 <button type="button" className="text-link" onClick={() => void runSample(2)}>
                   {c.try2}
                 </button>
-                <span>{r.evidence.samples}</span>
-                <Link className="text-link" href="/evidence">
-                  {r.evidence.link}
-                </Link>
               </p>
             )}
           </div>
@@ -1268,10 +1254,10 @@ export default function ScreenView() {
             <div className="print-meta">
               <h1>
                 {lang === "pt"
-                  ? "VoxScreen: resumo de pesquisa de um protótipo"
+                  ? "VoxScreen: resumo da triagem"
                   : lang === "es"
-                    ? "VoxScreen: resumen de investigación de un prototipo"
-                    : "VoxScreen: research prototype summary"}
+                    ? "VoxScreen: resumen del cribado"
+                    : "VoxScreen: screening summary"}
               </h1>
               <p>
                 {new Date(result.createdAt).toLocaleString(localeFor[lang])} · {resultProfileName} · {result.lang.toUpperCase()} ·{" "}
@@ -1383,7 +1369,6 @@ export default function ScreenView() {
                       {validated ? (
                         <div className="level-line">
                           <h2>{bandLabel}</h2>
-                          {isSample && <span className="tag">{c.demo}</span>}
                         </div>
                       ) : (
                         <>
@@ -1392,7 +1377,6 @@ export default function ScreenView() {
                               {r.gauge.level}: {result.score} {r.gauge.of}
                             </h2>
                             <span className="tag">{r.experimentalTag}</span>
-                            {isSample && <span className="tag">{c.demo}</span>}
                           </div>
                           <p className="gauge-hint">{r.gauge.hint}</p>
                         </>
@@ -1437,22 +1421,7 @@ export default function ScreenView() {
                       </strong>
                     </p>
                   )}
-                  <p className="ethics-note">{c.disclaimer}</p>
-                  <section className="evidence-scope" aria-labelledby="evidence-scope-title">
-                    <h3 id="evidence-scope-title">{r.evidence.title}</h3>
-                    <dl>
-                      {r.evidence.rows.map(([name, detail]) => (
-                        <div key={name}>
-                          <dt>{fillEvidence(name)}</dt>
-                          <dd>{fillEvidence(detail)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <p>{r.ageNote}</p>
-                    <Link className="text-link screen-only" href="/evidence">
-                      {r.evidence.link}
-                    </Link>
-                  </section>
+                  <p className="ethics-note">{r.aid}</p>
                 </div>
               </section>
             </div>

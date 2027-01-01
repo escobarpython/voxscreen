@@ -378,12 +378,6 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .toggle-state { display: inline-flex; align-items: center; gap: var(--s1); font-weight: 600; color: var(--color-action); }
 .clinician-view { padding: 0 var(--s3) var(--s3); }
 .clinician-view .sheet { background: var(--color-surface); }
-.evidence-scope { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--color-outline); font-size: var(--text-min); line-height: 1.4; }
-.evidence-scope h3 { margin-bottom: var(--s1); font-size: var(--text-body); }
-.evidence-scope dl > div { padding-block: 4px; }
-.evidence-scope dt { display: inline; font-weight: 700; }
-.evidence-scope dt::after { content: ": "; }
-.evidence-scope dd { display: inline; margin: 0; font-weight: 500; }
 .facts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); padding-block: var(--s3); font-size: var(--text-min); line-height: 1.4; }
 .facts dt { font-weight: 500; color: var(--color-ink-soft); }
 .facts dd { font-weight: 600; }
@@ -653,9 +647,6 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .band-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2mm; margin-top: 2mm; }
   .band-chip { padding: 3px 2px; border: 1px solid var(--color-outline); border-radius: 3px; font-size: 7.5pt; line-height: 1.25; text-align: center; }
   .band-chip.current { font-weight: 700; }
-  .evidence-scope { margin-top: 2mm; padding-top: 2mm; font-size: 8pt; }
-  .evidence-scope h3 { font-size: 9pt; }
-  .evidence-scope dl > div { padding-block: 0; }
   .ethics-note { margin-top: 2mm; padding: 2mm 0 0; font-size: 8.5pt; }
   .result-section { margin: 0 0 4mm; }
   .next-steps-card, .icu-panel, .model-card-panel, .timeline-box { padding: 4mm; }

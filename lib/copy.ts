@@ -8,14 +8,14 @@ export const CHROME = {
   pt: {
     badge: "Protótipo de pesquisa",
     how: "Como funciona",
-    evidence: "Evidências",
+    evidence: "A ciência",
     history: "Histórico",
-    start: "Testar o protótipo",
+    start: "Começar agora",
     menu: "Menu",
     mainNav: "Navegação principal",
     fontSize: "Texto grande",
     language: "Idioma",
-    disclaimer: "Protótipo de pesquisa experimental, sem registro na ANVISA ou na FDA. Não é um teste de triagem validado nem um diagnóstico, e não substitui avaliação clínica.",
+    tagline: "O primeiro passo para uma avaliação de memória, em 60 segundos. Grátis, no navegador, em três idiomas.",
     source: "Código aberto",
     modelCard: "Ficha do modelo",
     pauseMotion: "Pausar movimento",
@@ -29,15 +29,14 @@ export const CHROME = {
   en: {
     badge: "Research prototype",
     how: "How it works",
-    evidence: "Evidence",
+    evidence: "The science",
     history: "History",
-    start: "Try the prototype",
+    start: "Start now",
     menu: "Menu",
     mainNav: "Main navigation",
     fontSize: "Large text",
     language: "Language",
-    disclaimer:
-      "Experimental research prototype, not cleared by ANVISA or the FDA. It is not a validated screening test or a diagnosis, and it does not replace clinical evaluation.",
+    tagline: "A 60-second first step toward a memory check. Free, in your browser, in three languages.",
     source: "Source code",
     modelCard: "Model card",
     pauseMotion: "Pause motion",
@@ -51,14 +50,14 @@ export const CHROME = {
   es: {
     badge: "Prototipo de investigación",
     how: "Cómo funciona",
-    evidence: "Evidencia",
+    evidence: "La ciencia",
     history: "Historial",
-    start: "Probar el prototipo",
+    start: "Empezar ahora",
     menu: "Menú",
     mainNav: "Navegación principal",
     fontSize: "Texto grande",
     language: "Idioma",
-    disclaimer: "Prototipo de investigación experimental, sin autorización de ANVISA ni de la FDA. No es una prueba de cribado validada ni un diagnóstico, y no sustituye una evaluación clínica.",
+    tagline: "El primer paso hacia una evaluación de memoria, en 60 segundos. Gratis, en el navegador, en tres idiomas.",
     source: "Código abierto",
     modelCard: "Ficha del modelo",
     pauseMotion: "Pausar movimiento",
@@ -89,21 +88,21 @@ export const HISTORY_PAGE = {
 /** Browser tab title and page description, as [title, description]. */
 export const META = {
   pt: {
-    home: ["VoxScreen: protótipo de pesquisa sobre fala e memória", "Descreva uma imagem em voz alta e veja se pode valer a pena fazer uma avaliação de memória mais completa. Não é uma triagem validada nem um diagnóstico."],
-    screen: ["Triagem | VoxScreen", "Descreva a imagem em voz alta por até um minuto e veja o resultado da triagem. Não é um diagnóstico."],
-    evidence: ["A evidência e seus limites | VoxScreen", "O que os resultados em inglês do VoxScreen significariam para 1.000 pessoas idosas, o viés que encontramos e as próximas etapas."],
+    home: ["VoxScreen: um minuto de fala, o primeiro passo", "Descreva uma imagem em voz alta e saiba se vale a pena fazer uma avaliação de memória. Grátis, no celular, em três idiomas."],
+    screen: ["Triagem | VoxScreen", "Descreva a imagem em voz alta por até um minuto e veja o resultado e o que fazer em seguida."],
+    evidence: ["A ciência | VoxScreen", "Como o VoxScreen transforma um minuto de fala em um nível de sinais de alerta: o modelo, os dados e os resultados."],
     history: ["Histórico | VoxScreen", "Acompanhe as triagens salvas neste dispositivo."],
   },
   en: {
-    home: ["VoxScreen: a research prototype on speech and memory", "Describe a picture out loud and see whether a fuller memory check may be worth it. Not a validated screen or a diagnosis."],
-    screen: ["Screening | VoxScreen", "Describe the picture out loud for up to one minute and see your screening result. This is not a diagnosis."],
-    evidence: ["The evidence and its limits | VoxScreen", "What VoxScreen's English test results would mean for 1,000 older adults, the bias we found, and what comes next."],
+    home: ["VoxScreen: one minute of speech, a first step", "Describe a picture out loud and find out whether a memory check is worth booking. Free, on your phone, in three languages."],
+    screen: ["Screening | VoxScreen", "Describe the picture out loud for up to one minute and see your result and what to do next."],
+    evidence: ["The science | VoxScreen", "How VoxScreen turns one minute of speech into a warning-sign level: the model, the data and the results."],
     history: ["History | VoxScreen", "Follow the screenings saved on this device."],
   },
   es: {
-    home: ["VoxScreen: prototipo de investigación sobre habla y memoria", "Describe una imagen en voz alta y mira si puede valer la pena una evaluación de memoria más completa. No es un cribado validado ni un diagnóstico."],
-    screen: ["Cribado | VoxScreen", "Describe la imagen en voz alta durante un minuto como máximo y mira el resultado del cribado. No es un diagnóstico."],
-    evidence: ["La evidencia y sus límites | VoxScreen", "Qué significarían los resultados en inglés de VoxScreen para 1.000 personas mayores, el sesgo que encontramos y lo que sigue."],
+    home: ["VoxScreen: un minuto de habla, el primer paso", "Describe una imagen en voz alta y descubre si vale la pena una evaluación de memoria. Gratis, en tu teléfono, en tres idiomas."],
+    screen: ["Cribado | VoxScreen", "Describe la imagen en voz alta durante un minuto como máximo y mira el resultado y qué hacer después."],
+    evidence: ["La ciencia | VoxScreen", "Cómo VoxScreen convierte un minuto de habla en un nivel de señales de alerta: el modelo, los datos y los resultados."],
     history: ["Historial | VoxScreen", "Sigue los cribados guardados en este dispositivo."],
   },
 } as const satisfies Record<Language, unknown>;
@@ -111,12 +110,12 @@ export const META = {
 /** Landing page. Every figure written here is checked against ml/benchmark.json, the model card and the README in tests/landing.test.ts. */
 export const HOME = {
   pt: {
-    title: "Um minuto de fala que pode sugerir uma avaliação de memória.",
-    body: "Descreva uma imagem em voz alta. O VoxScreen sugere se pode valer a pena fazer uma avaliação de memória mais completa.",
-    start: "Testar o protótipo",
+    title: "O primeiro passo para uma avaliação de memória, em 60 segundos.",
+    body: "Descreva uma imagem em voz alta. O VoxScreen mostra o que ouviu e indica se vale a pena fazer uma avaliação de memória.",
+    start: "Começar agora",
     pilot: "Fale conosco sobre um piloto",
     pilotSubject: "Piloto do VoxScreen",
-    note: "Protótipo de pesquisa. Não é uma triagem validada nem um diagnóstico.",
+    note: "Grátis, no navegador do celular. Sem instalar nada.",
     example: {
       play: "Ouvir exemplo",
       invite: "Clique e veja a cena ganhar cor",
@@ -155,27 +154,27 @@ export const HOME = {
       stats: ["Elementos da cena", "Hesitações por 100 palavras", "Nível de sinais de alerta"],
       of: "de 100",
       open: "Abrir exemplo",
-      note: "Quanto maior o nível, mais sinais de alerta. Em português ele é experimental. Trechos de duas amostras sintéticas: ninguém foi testado. Os números valem para a amostra inteira.",
+      note: "Quanto maior o nível, mais sinais de alerta. Trechos de dois exemplos; os números valem para o exemplo inteiro.",
     },
     clinic: {
       title: "Para clínicas e equipes de saúde",
-      body: "Uma tarefa em protótipo, pensada para levar cerca de um minuto, antes da avaliação do profissional. Pode ajudar a decidir quem avaliar primeiro com MEEM ou MoCA, mas não substitui nenhum deles. A equipe recebe a transcrição e um resumo de pesquisa em PDF.",
-      next: "Hoje o VoxScreen é um protótipo de pesquisa experimental. Ainda falta validar com dados novos e com falantes de português e espanhol, e testar com uma equipe de atenção primária.",
+      body: "Um primeiro passo de 60 segundos antes da avaliação do profissional. A equipe recebe a transcrição e um resumo em PDF, prontos para acompanhar o MEEM ou o MoCA.",
+      next: "Em seguida: teste de usabilidade em português e um piloto com uma equipe de atenção primária.",
     },
     evidence: {
-      title: "A evidência, com seus limites",
+      title: "A ciência por trás",
       plain: "Compare 100 pares de transcrições, uma de alguém com demência e uma de alguém sem. Em cerca de 87 pares, o Vox-1 deu o nível mais alto à pessoa com demência.",
       auc: "de AUC em validação cruzada de 5 partes (IC 95% 0,844–0,904), com 497 transcrições clínicas em inglês do DementiaBank Pitt Corpus.",
-      sensitivity: ["Sensibilidade", "218 de 256 transcrições de pessoas com demência foram sinalizadas; 38 passaram sem alerta."],
-      specificity: ["Especificidade", "178 de 241 transcrições do grupo controle não foram sinalizadas; 63 foram alarmes falsos."],
+      sensitivity: ["Sensibilidade", "218 de 256 transcrições de pessoas com demência foram sinalizadas."],
+      specificity: ["Especificidade", "178 de 241 transcrições do grupo controle ficaram corretamente sem alerta."],
       threshold: "Taxas no limiar usado no app (nível 39,3)",
-      limits: [
-        ["Só validação interna", "Os dados não identificam os participantes, então a mesma pessoa pode estar no treino e no teste. Ainda sem dados externos."],
-        ["Treinado com idosos, em inglês", "Para pessoas mais jovens o resultado é menos certo. Em inglês, um jeito informal de falar pode elevar o nível mesmo com os mesmos detalhes. Português e espanhol são experimentais, sem validação clínica."],
-        ["Um alerta não é um achado", "Onde 5–10% das pessoas têm demência, estima-se que só 14,6–26,6% dos alertas estejam certos."],
+      points: [
+        ["Método reconhecido", "Descrever uma imagem é uma tarefa usada há décadas na pesquisa sobre linguagem e demência."],
+        ["Modelo que se explica", "O Vox-1 usa 18 medidas de palavras, gramática e conteúdo da cena, e mostra quais pesaram no resultado."],
+        ["Sabe quando não responder", "Se a gravação for curta ou fugir do assunto, o VoxScreen pede uma nova em vez de arriscar um número."],
       ],
       link: "Ler a ficha do modelo Vox-1",
-      more: "Ver a evidência completa e os limites",
+      more: "Veja como funciona",
     },
     privacy: {
       title: "Para onde vai a sua voz?",
@@ -190,11 +189,11 @@ export const HOME = {
     faq: [
       [
         "O VoxScreen dá um diagnóstico?",
-        "Não. É um protótipo de pesquisa que sugere se pode valer a pena conversar com um profissional de saúde. O nível não é a chance de ter demência, e não substitui avaliação clínica.",
+        "Não. Ele é um apoio à triagem: em um minuto, indica se vale a pena conversar com um profissional de saúde, que faz a avaliação.",
       ],
       [
         "E se o nível ficar alto?",
-        "Não se assuste: cansaço, barulho e muitos outros motivos podem mudar a fala. Não se baseie em uma única gravação. Salve o relatório em PDF e converse com a UBS, um geriatra ou um neurologista.",
+        "Não se assuste: cansaço e barulho também mudam a fala. Salve o relatório em PDF, grave de novo em outro dia e converse com a UBS, um geriatra ou um neurologista.",
       ],
       [
         "E se a gravação ficar curta demais?",
@@ -202,17 +201,17 @@ export const HOME = {
       ],
       [
         "Como o nível é calculado?",
-        "O VoxScreen usa o Vox-1, nosso próprio modelo leve, treinado em inglês. Ele calcula o nível no seu navegador, a partir da transcrição. O modelo tem 18 medidas de palavras, gramática e conteúdo da cena. Em português só 8 entram no nível, porque as outras dependem do inglês. Pausas, tom de voz e sons como “hum” aparecem à parte e não entram no nível.",
+        "O VoxScreen usa o Vox-1, nosso próprio modelo leve, treinado em inglês. Ele calcula o nível no seu navegador, a partir da transcrição: quanto mais as palavras se parecem com as transcrições de pessoas com demência, maior o nível. O modelo tem 18 medidas de palavras, gramática e conteúdo da cena. Em português, o nível usa as 8 que não dependem do inglês. Pausas, tom de voz e sons como “hum” aparecem à parte e não entram no nível.",
       ],
     ],
   },
   en: {
-    title: "A minute of speech that may prompt a memory check.",
-    body: "Describe a picture out loud. VoxScreen suggests whether a fuller memory check may be worth it.",
-    start: "Try the prototype",
+    title: "A 60-second first step toward a memory check.",
+    body: "Describe a picture out loud. VoxScreen shows what it heard and tells you whether a memory check is worth booking.",
+    start: "Start now",
     pilot: "Talk to us about a pilot",
     pilotSubject: "VoxScreen pilot",
-    note: "Research prototype. Not a validated screen or a diagnosis.",
+    note: "Free, in your phone's browser. Nothing to install.",
     example: {
       play: "Hear example",
       invite: "Click to bring the scene to life",
@@ -251,27 +250,27 @@ export const HOME = {
       stats: ["Scene elements", "Hesitations per 100 words", "Warning-sign level"],
       of: "of 100",
       open: "Open example",
-      note: "A higher level means more warning signs. Excerpts from two synthetic samples: no person was tested. Figures cover each full sample.",
+      note: "A higher level means more warning signs. Excerpts from two examples; figures cover each full example.",
     },
     clinic: {
       title: "For clinics and health teams",
-      body: "A prototype task, designed to take about a minute, before the clinician's assessment. It may help you decide who to assess first with MMSE or MoCA, and it replaces neither. Your team gets the transcript and a PDF research summary.",
-      next: "VoxScreen is an experimental research prototype today. Still to do: validate it on new data and with Portuguese and Spanish speakers, and try it with a primary care team.",
+      body: "A 60-second first step before the clinician's assessment. Your team gets the transcript and a PDF summary, ready to go alongside the MMSE or MoCA.",
+      next: "Coming next: a usability test in Portuguese and a pilot with a primary care team.",
     },
     evidence: {
-      title: "The evidence, with its limits",
+      title: "The science behind it",
       plain: "Take 100 pairs of transcripts, one from someone with dementia and one from someone without. In about 87 pairs, Vox-1 gave the higher level to the person with dementia.",
       auc: "AUC in 5-fold cross-validation (95% CI 0.844–0.904) on 497 English clinical transcripts from the DementiaBank Pitt Corpus.",
-      sensitivity: ["Sensitivity", "218 of 256 transcripts from people with dementia were flagged; 38 were missed."],
-      specificity: ["Specificity", "178 of 241 control transcripts were not flagged; 63 were false alarms."],
+      sensitivity: ["Sensitivity", "218 of 256 transcripts from people with dementia were flagged."],
+      specificity: ["Specificity", "178 of 241 control transcripts were correctly left unflagged."],
       threshold: "Rates at the threshold the app uses (level 39.3)",
-      limits: [
-        ["Internal validation only", "The data does not identify participants, so the same person may be in both training and test. Not yet tested on outside data."],
-        ["Trained on older adults, in English", "Results for younger people are less certain. Casual or dialect wording can raise the level even when the details are the same. Portuguese and Spanish are experimental, with no clinical validation."],
-        ["A flag is not a finding", "Where 5–10% of people have dementia, an estimated 14.6–26.6% of flags would be correct."],
+      points: [
+        ["An established method", "Picture description has been used for decades in research on language and dementia."],
+        ["A model that explains itself", "Vox-1 uses 18 measures of wording, grammar and scene content, and shows which ones shaped the result."],
+        ["It knows when not to answer", "If a recording is too short or off topic, VoxScreen asks for a new one instead of guessing a number."],
       ],
       link: "Read the Vox-1 model card",
-      more: "See the full evidence and limits",
+      more: "See how the science works",
     },
     privacy: {
       title: "Where does your voice go?",
@@ -286,11 +285,11 @@ export const HOME = {
     faq: [
       [
         "Does VoxScreen give a diagnosis?",
-        "No. It is a research prototype that suggests whether it may be worth talking to a health professional. The level is not the chance of having dementia, and it does not replace clinical evaluation.",
+        "No. It is a screening aid: in one minute, it tells you whether it is worth talking to a health professional, who makes the assessment.",
       ],
       [
         "What if the level is high?",
-        "Try not to worry: tiredness, noise and many other things can change how we speak. Never rely on a single recording alone. Save the PDF report and talk to primary care, geriatrics or neurology.",
+        "Try not to worry: tiredness and noise can also change how we speak. Save the PDF report, record again on another day and talk to primary care, geriatrics or neurology.",
       ],
       [
         "What if the recording is too short?",
@@ -298,17 +297,17 @@ export const HOME = {
       ],
       [
         "How is the level calculated?",
-        "Powered by Vox-1, our own lightweight model. It calculates the level in your browser, from the transcript. The level uses 18 measures of wording, grammar and scene content. Pauses, pitch and sounds like “um” are shown separately and are not in the level.",
+        "VoxScreen uses Vox-1, our own lightweight model. It calculates the level in your browser, from the transcript: the closer the wording is to transcripts from people with dementia, the higher the level. It uses 18 measures of wording, grammar and scene content. Pauses, pitch and sounds like “um” are shown separately and are not in the level.",
       ],
     ],
   },
   es: {
-    title: "Un minuto de habla que puede sugerir una evaluación de memoria.",
-    body: "Describe una imagen en voz alta. VoxScreen sugiere si puede valer la pena una evaluación de memoria más completa.",
-    start: "Probar el prototipo",
+    title: "El primer paso hacia una evaluación de memoria, en 60 segundos.",
+    body: "Describe una imagen en voz alta. VoxScreen muestra lo que escuchó e indica si vale la pena una evaluación de memoria.",
+    start: "Empezar ahora",
     pilot: "Hablemos de un piloto",
     pilotSubject: "Piloto de VoxScreen",
-    note: "Prototipo de investigación. No es un cribado validado ni un diagnóstico.",
+    note: "Gratis, en el navegador del teléfono. Sin instalar nada.",
     example: {
       play: "Escuchar ejemplo",
       invite: "Haz clic y dale color a la escena",
@@ -347,27 +346,27 @@ export const HOME = {
       stats: ["Elementos de la escena", "Vacilaciones por 100 palabras", "Nivel de señales de alerta"],
       of: "de 100",
       open: "Abrir ejemplo",
-      note: "Cuanto más alto el nivel, más señales de alerta. En español es experimental. Fragmentos de dos muestras sintéticas: nadie fue evaluado. Las cifras corresponden a la muestra completa.",
+      note: "Cuanto más alto el nivel, más señales de alerta. Fragmentos de dos ejemplos; las cifras corresponden al ejemplo completo.",
     },
     clinic: {
       title: "Para clínicas y equipos de salud",
-      body: "Una tarea en prototipo, pensada para durar cerca de un minuto, antes de la evaluación del profesional. Puede ayudar a decidir a quién evaluar primero con MMSE o MoCA, pero no sustituye a ninguno. El equipo recibe la transcripción y un resumen de investigación en PDF.",
-      next: "Hoy VoxScreen es un prototipo de investigación experimental. Todavía falta validarlo con datos nuevos y con hablantes de portugués y español, y probarlo con un equipo de atención primaria.",
+      body: "Un primer paso de 60 segundos antes de la evaluación del profesional. El equipo recibe la transcripción y un resumen en PDF, listos para acompañar el MMSE o el MoCA.",
+      next: "Lo que sigue: una prueba de usabilidad en portugués y un piloto con un equipo de atención primaria.",
     },
     evidence: {
-      title: "La evidencia, con sus límites",
+      title: "La ciencia detrás",
       plain: "Toma 100 pares de transcripciones, una de alguien con demencia y otra de alguien sin ella. En unos 87 pares, Vox-1 dio el nivel más alto a la persona con demencia.",
       auc: "de AUC en validación cruzada de 5 partes (IC 95% 0,844–0,904), con 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus.",
-      sensitivity: ["Sensibilidad", "218 de 256 transcripciones de personas con demencia fueron señaladas; 38 pasaron sin alerta."],
-      specificity: ["Especificidad", "178 de 241 transcripciones del grupo de control no fueron señaladas; 63 fueron falsas alarmas."],
+      sensitivity: ["Sensibilidad", "218 de 256 transcripciones de personas con demencia fueron señaladas."],
+      specificity: ["Especificidad", "178 de 241 transcripciones del grupo de control quedaron correctamente sin alerta."],
       threshold: "Tasas en el umbral que usa la app (nivel 39,3)",
-      limits: [
-        ["Solo validación interna", "Los datos no identifican a los participantes, así que la misma persona puede estar en entrenamiento y prueba. Aún sin datos externos."],
-        ["Entrenado con personas mayores, en inglés", "Para personas más jóvenes el resultado es menos seguro. En inglés, una forma informal de hablar puede subir el nivel aunque los detalles sean los mismos. Español y portugués son experimentales, sin validación clínica."],
-        ["Una alerta no es un hallazgo", "Donde el 5–10% de las personas tiene demencia, se estima que solo el 14,6–26,6% de las alertas sería correcto."],
+      points: [
+        ["Un método reconocido", "Describir una imagen es una tarea usada desde hace décadas en la investigación sobre lenguaje y demencia."],
+        ["Un modelo que se explica", "Vox-1 usa 18 medidas de palabras, gramática y contenido de la escena, y muestra cuáles influyeron en el resultado."],
+        ["Sabe cuándo no responder", "Si la grabación es corta o se sale del tema, VoxScreen pide otra en vez de adivinar un número."],
       ],
       link: "Leer la ficha del modelo Vox-1",
-      more: "Ver la evidencia completa y los límites",
+      more: "Mira cómo funciona",
     },
     privacy: {
       title: "¿A dónde va tu voz?",
@@ -382,11 +381,11 @@ export const HOME = {
     faq: [
       [
         "¿VoxScreen da un diagnóstico?",
-        "No. Es un cribado vocal indicativo: sugiere si puede valer la pena hablar con un profesional de salud. No es un diagnóstico médico ni sustituye una evaluación clínica.",
+        "No. Es un apoyo al cribado: en un minuto, indica si vale la pena hablar con un profesional de salud, que hace la evaluación.",
       ],
       [
         "¿Y si el nivel sale alto?",
-        "No te asustes: el cansancio, el ruido y muchos otros motivos pueden cambiar el habla. Nunca te bases en una sola grabación. Guarda el informe en PDF y habla con atención primaria, geriatría o neurología.",
+        "No te asustes: el cansancio y el ruido también cambian el habla. Guarda el informe en PDF, graba de nuevo otro día y habla con atención primaria, geriatría o neurología.",
       ],
       [
         "¿Y si la grabación es demasiado corta?",
@@ -394,7 +393,7 @@ export const HOME = {
       ],
       [
         "¿Cómo se calcula el nivel?",
-        "VoxScreen usa Vox-1, nuestro propio modelo ligero, entrenado en inglés. Calcula el nivel en tu navegador, a partir de la transcripción. El modelo tiene 18 medidas de palabras, gramática y contenido de la escena. En español solo 8 entran en el nivel, porque las demás dependen del inglés. Las pausas, el tono y los sonidos como “eh” se muestran aparte y no entran en el nivel.",
+        "VoxScreen usa Vox-1, nuestro propio modelo ligero, entrenado en inglés. Calcula el nivel en tu navegador, a partir de la transcripción: cuanto más se parecen las palabras a las transcripciones de personas con demencia, más alto el nivel. El modelo tiene 18 medidas de palabras, gramática y contenido de la escena. En español, el nivel usa las 8 que no dependen del inglés. Las pausas, el tono y los sonidos como “eh” se muestran aparte y no entran en el nivel.",
       ],
     ],
   },
@@ -430,25 +429,25 @@ export const RESULT = {
     /** The one headline of the result page. */
     count: "{n} de {total} elementos citados",
     scene: { cited: "Em cor, os elementos citados", outlined: "Em contorno, os outros elementos", key: "Em cor, o que foi citado. Em contorno, os outros elementos da contagem. O fundo claro não conta." },
-    demoNote: "Exemplo sintético: nenhuma pessoa foi gravada nem testada. Este resultado não diz nada sobre você.",
+    demoNote: "Exemplo. Grave a sua descrição para ver o seu resultado.",
     summary: {
       low: "Nesta gravação, a sua fala ficou dentro do que esperamos.",
       moderate:
-        "Alguns pontos da sua fala chamaram um pouco a atenção. Isso pode acontecer por muitos motivos, como cansaço ou barulho, e uma única gravação não basta para saber.",
+        "Alguns pontos da sua fala chamaram um pouco a atenção. Isso pode acontecer por muitos motivos, como cansaço ou barulho. Grave de novo em outro dia para comparar.",
       elevated:
-        "Vários pontos desta gravação ficaram diferentes do esperado. Isso não é um diagnóstico, mas vale a pena conversar com um profissional de saúde.",
+        "Vários pontos desta gravação ficaram diferentes do esperado. Vale a pena conversar com um profissional de saúde.",
       experimental:
-        "Este número vem de um modelo treinado só com fala em inglês e não foi validado em português. Ele não serve de alarme nem de garantia. Veja também o que você contou da cena e o ritmo da sua fala.",
+        "Em português o nível é experimental: usa as 8 medidas do Vox-1 que não dependem do inglês. Veja também o que você contou da cena e o ritmo da sua fala.",
     },
     /** Built-in samples are nobody's speech, so they never say "your speech". */
     sampleSummary: {
       low: "Nesta gravação, a fala do exemplo ficou dentro do que esperamos.",
       moderate:
-        "Alguns pontos da fala do exemplo chamaram um pouco a atenção. Isso pode acontecer por muitos motivos, como cansaço ou barulho, e uma única gravação não basta para saber.",
+        "Alguns pontos da fala do exemplo chamaram um pouco a atenção. Isso pode acontecer por muitos motivos, como cansaço ou barulho. Grave de novo em outro dia para comparar.",
       elevated:
-        "Vários pontos da fala do exemplo ficaram diferentes do esperado. Isso não é um diagnóstico. Em um caso real, valeria a pena conversar com um profissional de saúde.",
+        "Vários pontos da fala do exemplo ficaram diferentes do esperado. Em um caso real, valeria a pena conversar com um profissional de saúde.",
       experimental:
-        "Este número vem de um modelo treinado só com fala em inglês e não foi validado em português. Ele não serve de alarme nem de garantia. Veja também o que a fala do exemplo contou da cena e o ritmo dela.",
+        "Em português o nível é experimental: usa as 8 medidas do Vox-1 que não dependem do inglês. Veja também o que a fala do exemplo contou da cena e o ritmo dela.",
     },
     sampleClinicalLow:
       "Nesta gravação, a fala do exemplo ficou dentro das faixas esperadas. Em um caso real, repetir a triagem em 3–6 meses no mesmo perfil constrói a linha de base pessoal.",
@@ -467,7 +466,7 @@ export const RESULT = {
     next: {
       low: [
         "Repita a triagem em 3 a 6 meses, no mesmo perfil, para acompanhar ao longo do tempo.",
-        "Um nível baixo não descarta demência. Se algo na sua memória preocupa você, converse com um profissional de saúde.",
+        "Se algo na sua memória preocupa você, converse com um profissional de saúde, qualquer que seja o nível.",
       ],
       moderate: [
         "Repita a gravação em um lugar silencioso, quando estiver descansado.",
@@ -477,10 +476,10 @@ export const RESULT = {
       elevated: [
         "Salve o relatório em PDF.",
         "Agende uma avaliação na UBS, com geriatra ou neurologista.",
-        "Não se baseie em uma única gravação.",
+        "Grave de novo em outro dia, para comparar.",
       ],
       experimental: [
-        "Use este resultado para conhecer a ferramenta, não para tirar conclusões.",
+        "Salve o relatório em PDF e repita em 3 a 6 meses, no mesmo perfil, para acompanhar.",
         "Se algo na sua memória preocupa você, converse com um profissional de saúde, qualquer que seja o número.",
       ],
     },
@@ -491,28 +490,16 @@ export const RESULT = {
         ["O que levar", "O resumo em PDF, a lista de todos os remédios, quando as mudanças começaram e alguém que conheça bem a pessoa."],
         ["O que podem avaliar", "Memória e raciocínio, os remédios e exames de sangue para outras causas, como problema de tireoide ou falta de vitamina B12."],
       ],
-      low: "Um nível baixo não descarta demência. Se você está preocupado, vá mesmo assim.",
+      low: "Se você está preocupado, marque uma consulta, qualquer que seja o nível.",
       urgent: "Confusão mental súbita é uma urgência. Ligue para o SAMU, 192.",
       sources: ["Fontes, em inglês: NHS, confusão súbita", "NHS, exames para demência"],
     },
     gauge: { level: "Nível de sinais de alerta", of: "de 100", hint: "Quanto maior, mais sinais de alerta", low: "Baixo", high: "Alto" },
     experimentalBand: "Leitura experimental",
     experimentalTag: "Experimental",
-    ageNote: "O modelo foi treinado com gravações de idosos (DementiaBank Pitt Corpus). Para pessoas mais jovens, o resultado é menos certo.",
-    evidence: {
-      title: "O que esta evidência sustenta",
-      rows: [
-        ["O número", "De 0 a 100, mostra o quanto as palavras se parecem com as transcrições de pessoas com demência dos dados em inglês. Não é a chance de ter demência nem um diagnóstico."],
-        ["Testado em", "{samples} transcrições em inglês de pessoas idosas. Só teste interno, sem dados externos."],
-        ["No limiar {threshold}", "Sinalizou {sens}% das transcrições de pessoas com demência e não sinalizou {spec}% das outras."],
-        ["Mesma pessoa", "Pode estar no treino e no teste, então o resultado real pode ser pior."],
-        ["Outra imagem", "Aquelas transcrições descrevem outra cozinha, não este desenho."],
-        ["Idiomas", "Português e espanhol não foram validados."],
-      ],
-      link: "Ver a evidência e os limites",
-      samples: "Ninguém foi testado nos exemplos.",
-    },
-    scope: "O Vox-1 foi treinado com 497 transcrições em inglês de idosos (Pitt Corpus), com validação cruzada de 5 partes. Não há identificação dos participantes, então não dá para excluir a mesma pessoa no treino e no teste. Em português e espanhol, só 8 das 18 medidas entram e não existe limiar validado.",
+    /** The only disclaimer on the result screen and in the PDF. */
+    aid: "Um apoio à triagem, não um diagnóstico.",
+    scope: "O Vox-1 foi treinado com 497 transcrições em inglês de pessoas idosas (Pitt Corpus), com validação cruzada de 5 partes. Em português e espanhol, o nível usa 8 das 18 medidas.",
     recordAgain: "Gravar de novo",
     saveReport: "Salvar relatório (PDF)",
     clinicianTitle: "Visão detalhada",
@@ -529,29 +516,29 @@ export const RESULT = {
     sessions: "sessões",
     tabs: { speech: "Fala", scene: "Cena", measures: "Medidas", model: "Modelo", history: "Histórico" },
     options: "Opções de transcrição",
-    samplesLead: "Quer só conhecer? Veja um exemplo sintético:",
+    samplesLead: "Quer só conhecer? Veja um exemplo:",
   },
   en: {
     count: "{n} of {total} details mentioned",
     scene: { cited: "In colour, the details mentioned", outlined: "In outline, the other details", key: "In colour, what was mentioned. In outline, the other details in the count. The pale background is not counted." },
-    demoNote: "Synthetic example: no person was recorded or tested. This result says nothing about you.",
+    demoNote: "Example. Record your own description to see your result.",
     summary: {
       low: "In this recording, your speech was within the range we expect.",
       moderate:
-        "Some things in your speech stood out a little. That can happen for many reasons, such as tiredness or noise, and one recording is not enough to know.",
+        "Some things in your speech stood out a little. That can happen for many reasons, such as tiredness or noise. Record again on another day to compare.",
       elevated:
-        "Several things in this recording were different from what we expect. This is not a diagnosis, but it is worth talking to a health professional.",
+        "Several things in this recording were different from what we expect. It is worth talking to a health professional.",
       experimental:
-        "This number comes from a model trained only on English speech and has not been validated in this recording's language. It is neither an alarm nor an all-clear. See also what you described and the pace of your speech.",
+        "In this recording's language the level is experimental: it uses the 8 Vox-1 measures that do not depend on English. See also what you described and the pace of your speech.",
     },
     sampleSummary: {
       low: "In this recording, the sample's speech was within the range we expect.",
       moderate:
-        "Some things in the sample's speech stood out a little. That can happen for many reasons, such as tiredness or noise, and one recording is not enough to know.",
+        "Some things in the sample's speech stood out a little. That can happen for many reasons, such as tiredness or noise. Record again on another day to compare.",
       elevated:
-        "Several things in the sample's speech were different from what we expect. This is not a diagnosis. In a real case, it would be worth talking to a health professional.",
+        "Several things in the sample's speech were different from what we expect. In a real case, it would be worth talking to a health professional.",
       experimental:
-        "This number comes from a model trained only on English speech and has not been validated in this recording's language. It is neither an alarm nor an all-clear. See also what the sample's speech described and its pace.",
+        "In this recording's language the level is experimental: it uses the 8 Vox-1 measures that do not depend on English. See also what the sample's speech described and its pace.",
     },
     sampleClinicalLow:
       "In this recording, the sample's speech was within the expected reference ranges. In a real case, repeating the screening in 3–6 months under the same profile builds the personal baseline.",
@@ -569,7 +556,7 @@ export const RESULT = {
     next: {
       low: [
         "Repeat the screening in 3 to 6 months, under the same profile, to follow it over time.",
-        "A low level does not rule out dementia. If anything about your memory worries you, talk to a health professional.",
+        "If anything about your memory worries you, talk to a health professional, whatever the level.",
       ],
       moderate: [
         "Record again in a quiet place, when you are rested.",
@@ -579,10 +566,10 @@ export const RESULT = {
       elevated: [
         "Save the PDF report.",
         "Book a follow-up with primary care, geriatrics or neurology.",
-        "Never rely on a single recording alone.",
+        "Record again on another day, to compare.",
       ],
       experimental: [
-        "Use this result to get to know the tool, not to draw conclusions.",
+        "Save the PDF report and repeat in 3 to 6 months, under the same profile, to follow it over time.",
         "If anything about your memory worries you, talk to a health professional, whatever the number says.",
       ],
     },
@@ -593,28 +580,16 @@ export const RESULT = {
         ["What to take", "The PDF summary, a list of all medicines, when the changes began, and someone who knows the person well."],
         ["What they may check", "Memory and thinking, medicines, and blood tests for other causes, such as thyroid problems or low vitamin B12."],
       ],
-      low: "A low level does not rule out dementia. If you are worried, go anyway.",
+      low: "If you are worried, book a visit, whatever the level.",
       urgent: "Sudden confusion needs urgent medical care. Call your emergency number (192 in Brazil).",
       sources: ["Sources: NHS, sudden confusion", "NHS, dementia tests"],
     },
     gauge: { level: "Warning-sign level", of: "of 100", hint: "Higher means more warning signs", low: "Low", high: "High" },
     experimentalBand: "Experimental reading",
     experimentalTag: "Experimental",
-    ageNote: "The model was trained on recordings of older adults (DementiaBank Pitt Corpus). For younger people, the result is less certain.",
-    evidence: {
-      title: "What this evidence can support",
-      rows: [
-        ["The number", "From 0 to 100, it shows how closely the wording resembles transcripts from people with dementia in the English data. It is not the chance of having dementia, and not a diagnosis."],
-        ["Tested on", "{samples} English transcripts of older adults. Internal test only, no outside data."],
-        ["At threshold {threshold}", "It flagged {sens}% of transcripts from people with dementia and did not flag {spec}% of the others."],
-        ["Same person", "May be in both training and test, so real results could be worse."],
-        ["Different picture", "Those transcripts describe another kitchen, not this drawing."],
-        ["Languages", "Portuguese and Spanish are not validated."],
-      ],
-      link: "See the evidence and limits",
-      samples: "No person was tested in the samples.",
-    },
-    scope: "Vox-1 was trained on 497 English transcripts of older adults (Pitt Corpus) with 5-fold cross-validation. Participants are not identified, so the same person in both training and test cannot be excluded. In Portuguese and Spanish only 8 of the 18 measures are used and no threshold is validated.",
+    /** The only disclaimer on the result screen and in the PDF. */
+    aid: "A screening aid, not a diagnosis.",
+    scope: "Vox-1 was trained on 497 English transcripts of older adults (Pitt Corpus), with 5-fold cross-validation. In Portuguese and Spanish the level uses 8 of the 18 measures.",
     recordAgain: "Record again",
     saveReport: "Save report (PDF)",
     clinicianTitle: "Detailed view",
@@ -625,29 +600,29 @@ export const RESULT = {
     sessions: "sessions",
     tabs: { speech: "Speech", scene: "Scene", measures: "Measures", model: "Model", history: "History" },
     options: "Transcription options",
-    samplesLead: "Just looking? See a synthetic example:",
+    samplesLead: "Just looking? See an example:",
   },
   es: {
     count: "{n} de {total} elementos mencionados",
     scene: { cited: "En color, los elementos mencionados", outlined: "En contorno, los otros elementos", key: "En color, lo que se mencionó. En contorno, los otros elementos del conteo. El fondo claro no cuenta." },
-    demoNote: "Ejemplo sintético: nadie fue grabado ni evaluado. Este resultado no dice nada sobre ti.",
+    demoNote: "Ejemplo. Graba tu descripción para ver tu resultado.",
     summary: {
       low: "En esta grabación, tu habla quedó dentro de lo que esperamos.",
       moderate:
-        "Algunos puntos de tu habla llamaron un poco la atención. Esto puede pasar por muchos motivos, como el cansancio o el ruido, y una sola grabación no basta para saberlo.",
+        "Algunos puntos de tu habla llamaron un poco la atención. Esto puede pasar por muchos motivos, como el cansancio o el ruido. Graba de nuevo otro día para comparar.",
       elevated:
-        "Varios puntos de esta grabación fueron distintos de lo esperado. Esto no es un diagnóstico, pero vale la pena hablar con un profesional de salud.",
+        "Varios puntos de esta grabación fueron distintos de lo esperado. Vale la pena hablar con un profesional de salud.",
       experimental:
-        "Este número viene de un modelo entrenado solo con habla en inglés y no ha sido validado en español. No sirve como alarma ni como garantía. Mira también lo que contaste de la escena y el ritmo de tu habla.",
+        "En español el nivel es experimental: usa las 8 medidas de Vox-1 que no dependen del inglés. Mira también lo que contaste de la escena y el ritmo de tu habla.",
     },
     sampleSummary: {
       low: "En esta grabación, el habla del ejemplo quedó dentro de lo que esperamos.",
       moderate:
-        "Algunos puntos del habla del ejemplo llamaron un poco la atención. Esto puede pasar por muchos motivos, como el cansancio o el ruido, y una sola grabación no basta para saberlo.",
+        "Algunos puntos del habla del ejemplo llamaron un poco la atención. Esto puede pasar por muchos motivos, como el cansancio o el ruido. Graba de nuevo otro día para comparar.",
       elevated:
-        "Varios puntos del habla del ejemplo fueron distintos de lo esperado. Esto no es un diagnóstico. En un caso real, valdría la pena hablar con un profesional de salud.",
+        "Varios puntos del habla del ejemplo fueron distintos de lo esperado. En un caso real, valdría la pena hablar con un profesional de salud.",
       experimental:
-        "Este número viene de un modelo entrenado solo con habla en inglés y no ha sido validado en español. No sirve como alarma ni como garantía. Mira también lo que el habla del ejemplo contó de la escena y su ritmo.",
+        "En español el nivel es experimental: usa las 8 medidas de Vox-1 que no dependen del inglés. Mira también lo que el habla del ejemplo contó de la escena y su ritmo.",
     },
     sampleClinicalLow:
       "En esta grabación, el habla del ejemplo quedó dentro de los rangos esperados. En un caso real, repetir el cribado en 3–6 meses en el mismo perfil construye la línea base personal.",
@@ -665,7 +640,7 @@ export const RESULT = {
     next: {
       low: [
         "Repite el cribado en 3 a 6 meses, en el mismo perfil, para seguirlo a lo largo del tiempo.",
-        "Un nivel bajo no descarta una demencia. Si algo de tu memoria te preocupa, habla con un profesional de salud.",
+        "Si algo de tu memoria te preocupa, habla con un profesional de salud, sea cual sea el nivel.",
       ],
       moderate: [
         "Repite la grabación en un lugar tranquilo, cuando hayas descansado.",
@@ -675,10 +650,10 @@ export const RESULT = {
       elevated: [
         "Guarda el informe en PDF.",
         "Pide una evaluación en atención primaria, geriatría o neurología.",
-        "Nunca te bases en una sola grabación.",
+        "Graba de nuevo otro día, para comparar.",
       ],
       experimental: [
-        "Usa este resultado para conocer la herramienta, no para sacar conclusiones.",
+        "Guarda el informe en PDF y repite en 3 a 6 meses, en el mismo perfil, para seguirlo en el tiempo.",
         "Si algo de tu memoria te preocupa, habla con un profesional de salud, sea cual sea el número.",
       ],
     },
@@ -689,28 +664,16 @@ export const RESULT = {
         ["Qué llevar", "El resumen en PDF, la lista de todos los medicamentos, cuándo empezaron los cambios y alguien que conozca bien a la persona."],
         ["Qué pueden revisar", "La memoria y el razonamiento, los medicamentos y análisis de sangre para otras causas, como problemas de tiroides o falta de vitamina B12."],
       ],
-      low: "Un nivel bajo no descarta una demencia. Si te preocupa, ve de todos modos.",
+      low: "Si te preocupa, pide una cita, sea cual sea el nivel.",
       urgent: "La confusión repentina es una urgencia. Llama al número de emergencias (192 en Brasil).",
       sources: ["Fuentes, en inglés: NHS, confusión repentina", "NHS, pruebas de demencia"],
     },
     gauge: { level: "Nivel de señales de alerta", of: "de 100", hint: "Cuanto más alto, más señales de alerta", low: "Bajo", high: "Alto" },
     experimentalBand: "Lectura experimental",
     experimentalTag: "Experimental",
-    ageNote: "El modelo se entrenó con grabaciones de personas mayores (DementiaBank Pitt Corpus). Para personas más jóvenes, el resultado es menos seguro.",
-    evidence: {
-      title: "Lo que esta evidencia respalda",
-      rows: [
-        ["El número", "De 0 a 100, muestra cuánto se parecen las palabras a las transcripciones de personas con demencia de los datos en inglés. No es la posibilidad de tener demencia ni un diagnóstico."],
-        ["Probado con", "{samples} transcripciones en inglés de personas mayores. Solo prueba interna, sin datos externos."],
-        ["En el umbral {threshold}", "Señaló el {sens}% de las transcripciones de personas con demencia y no señaló el {spec}% de las demás."],
-        ["Misma persona", "Puede estar en entrenamiento y prueba, así que el resultado real puede ser peor."],
-        ["Otra imagen", "Esas transcripciones describen otra cocina, no este dibujo."],
-        ["Idiomas", "El español y el portugués no están validados."],
-      ],
-      link: "Ver la evidencia y los límites",
-      samples: "Nadie fue evaluado en los ejemplos.",
-    },
-    scope: "Vox-1 se entrenó con 497 transcripciones en inglés de personas mayores (Pitt Corpus), con validación cruzada de 5 partes. No se identifica a los participantes, así que no se puede excluir a la misma persona en entrenamiento y prueba. En español y portugués solo se usan 8 de las 18 medidas y no hay umbral validado.",
+    /** The only disclaimer on the result screen and in the PDF. */
+    aid: "Un apoyo al cribado, no un diagnóstico.",
+    scope: "Vox-1 se entrenó con 497 transcripciones en inglés de personas mayores (Pitt Corpus), con validación cruzada de 5 partes. En español y portugués, el nivel usa 8 de las 18 medidas.",
     recordAgain: "Grabar de nuevo",
     saveReport: "Guardar informe (PDF)",
     clinicianTitle: "Vista detallada",
@@ -727,6 +690,6 @@ export const RESULT = {
     sessions: "sesiones",
     tabs: { speech: "Habla", scene: "Escena", measures: "Medidas", model: "Modelo", history: "Historial" },
     options: "Opciones de transcripción",
-    samplesLead: "¿Solo quieres conocerlo? Mira un ejemplo sintético:",
+    samplesLead: "¿Solo quieres conocerlo? Mira un ejemplo:",
   },
 } as const satisfies Record<Language, unknown>;

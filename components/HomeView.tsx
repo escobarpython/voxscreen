@@ -201,7 +201,7 @@ export default function HomeView() {
               </div>
             </div>
             <ul className="limits">
-              {c.evidence.limits.map(([title, body]) => (
+              {c.evidence.points.map(([title, body]) => (
                 <li key={title}>
                   <h3>{title}</h3>
                   <p>{body}</p>

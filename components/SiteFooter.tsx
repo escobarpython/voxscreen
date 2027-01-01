@@ -18,7 +18,7 @@ export default function SiteFooter() {
           <Link className="brand" href="/" aria-label="VoxScreen">
             <BrandMark />
           </Link>
-          <p>{c.disclaimer}</p>
+          <p>{c.tagline}</p>
           <div className="footer-meta">
             <span className="proto-badge">{c.badge}</span>
             <a href={`mailto:${CONTACT_EMAIL}`}>{c.contact}</a>

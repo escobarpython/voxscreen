@@ -137,13 +137,11 @@ describe("Result wording", () => {
     const ui = ["ScreenView", "ScoreGauge", "HistoryPanel", "HomeView"].map((f) => read(`components/${f}.tsx`)).join("\n");
     expect(ui).not.toContain("/100");
     expect(ui + JSON.stringify([HOME, RESULT])).not.toMatch(/probabili|probabilidad/i);
-    expect(ui).toContain("{r.ageNote}");
   });
 
-  it("says the model was trained on older adults, without an unverified age range", () => {
-    expect(RESULT.en.ageNote).toContain("older adults");
-    expect(RESULT.pt.ageNote).toContain("idosos");
-    expect(RESULT.es.ageNote).toContain("personas mayores");
-    for (const lang of LANGS) expect(RESULT[lang].ageNote).not.toMatch(/\d/);
+  it("says the model was trained on older adults", () => {
+    expect(RESULT.en.scope).toContain("older adults");
+    expect(RESULT.pt.scope).toContain("pessoas idosas");
+    expect(RESULT.es.scope).toContain("personas mayores");
   });
 });

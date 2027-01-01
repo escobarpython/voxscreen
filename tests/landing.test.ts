@@ -69,8 +69,8 @@ describe("Landing page", () => {
 
     expect(c.evidence.auc).toContain(`${n(model.auc_ci95[0], 3)}–${n(model.auc_ci95[1], 3)}`);
     expect(c.evidence.auc).toContain(String(benchmark.dataset.unique_samples));
-    for (const count of [tp, tp + fn, fn]) expect(c.evidence.sensitivity[1]).toMatch(new RegExp(`\\b${count}\\b`));
-    for (const count of [tn, tn + fp, fp]) expect(c.evidence.specificity[1]).toMatch(new RegExp(`\\b${count}\\b`));
+    for (const count of [tp, tp + fn]) expect(c.evidence.sensitivity[1]).toMatch(new RegExp(`\\b${count}\\b`));
+    for (const count of [tn, tn + fp]) expect(c.evidence.specificity[1]).toMatch(new RegExp(`\\b${count}\\b`));
     expect(tp / (tp + fn)).toBeCloseTo(point.sensitivity, 4);
     expect(tn / (tn + fp)).toBeCloseTo(point.specificity, 4);
     expect(c.evidence.threshold).toContain(n(point.threshold * 100, 1));
@@ -80,8 +80,6 @@ describe("Landing page", () => {
     const [low, high] = [ppv["5%"] * 100, ppv["10%"] * 100];
     expect(card).toContain(`${low.toFixed(1)}%–${high.toFixed(1)}%`);
     expect(card).toContain("5%–10% prevalence");
-    expect(c.evidence.limits[2][1]).toContain(`${n(low, 1)}–${n(high, 1)}%`);
-    expect(c.evidence.limits[2][1]).toContain("5–10%");
 
     const readme = read("README.md").replaceAll("**", "");
     for (const fact of ["57 million people", "nearly 10 million new cases every year", "over 60% of them in low- and middle-income countries", "84.3% of people aged 60+ with dementia had no diagnosis in 2024"])
