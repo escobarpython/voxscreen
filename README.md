@@ -9,7 +9,7 @@
 
 > **Experimental research prototype.** Not a diagnosis, not a medical device, and not cleared by ANVISA or the FDA. The level counts warning signs; it is not the chance of having dementia. A low level does not rule out dementia.
 
-> **Tested on English transcripts only.** Portuguese and Spanish run as an experimental reading with no low, moderate or high label. Validating Portuguese is the next step, because Brazil is who it was built for. It has no users, clinic partner or pilot yet.
+> **Tested internally on English transcripts only, with no outside validation.** Portuguese and Spanish run as an experimental reading with no low, moderate or high label. Validating Portuguese is the next step, because Brazil is who it was built for. It has no users, clinic partner or pilot yet.
 
 **Try it in 60 seconds**
 1. Open [Sample 2](https://voxscreen.sterra.dev/screen?sample=2), a synthetic low-detail description.
@@ -43,20 +43,22 @@ About 1 in 4 flagged people would have dementia, so every flag needs a second ch
 
 ### How it compares
 
-| Tool | What the person does | Who runs it | Evidence | Where it beats VoxScreen |
+| Tool | What the person does | Who runs it | Source: year, people, setting | What the source reports |
 |---|---|---|---|---|
-| **Mini-Cog** | Word recall and clock drawing | Health worker | [60% sensitivity, 65% specificity](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5619223/) in Brazilians with up to 4 years of schooling | Studied in Brazil |
-| **RUDAS** | Short tasks and questions | Health worker | [81.5% / 76.1% in Brazil](https://www.scielo.br/j/rbp/a/35VyJZ39JDNjBzRXkgM3j7z/?lang=en), cutoff not affected by education | **A strong alternative, validated in Portuguese** |
-| **MoCA-Basic** | Tasks made for people with little schooling | Health worker | [Original study](https://doi.org/10.1111/jgs.13820) in Thailand found it accurate for mild impairment whether or not people could read | Made for low literacy |
-| **TELL** | Speech tasks in an app | Not checked | [Supports English, Spanish and Portuguese](https://gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health) | Already works across these languages |
-| **Linus Health** | Clock drawing and word recall on a tablet, with [speech recognition to score the recalled words](https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1280593) | Clinic | Published studies | Commercial clinical product |
-| **Canary Speech** | At least 40 seconds of speech | Clinician | [Registry entry](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-) | Commercial decision support |
-| **Winterlight** | Speech tasks | Trial teams | [Part of Cambridge Cognition](https://cambridgecognition.com/?p=23004) since 2023 | Used in clinical trials |
-| **Novoic** | Story recall on a phone | Self | [AUC 0.85 for mild impairment or mild Alzheimer's](https://doi.org/10.1002/dad2.12366), 133 people | Tested against clinical diagnosis and biomarkers |
-| **ki:elements** | Speech tasks, including by phone | Automated | [Validation study](https://karger.com/dib/article/6/3/107/823131/Validation-of-the-Remote-Automated-ki-e-Speech) | Works over a phone call |
-| **VoxScreen** | Describes one picture for a minute | Self or caregiver | English cross-validation only: 85% / 74% | Its own gap: free and open, but not yet validated in real use |
+| **RUDAS** | Short tasks and questions | Health worker | [2018, Rio de Janeiro](https://www.scielo.br/j/rbp/a/35VyJZ39JDNjBzRXkgM3j7z/?lang=en): 135 people over 60, hospital and research-centre patients and controls | For Alzheimer's dementia, 81.5% sensitivity, 76.1% specificity. With up to 4 years of schooling, 67.7% and 78.9% |
+| **Mini-Cog** | Word recall and clock drawing | Health worker | [2009, Rio de Janeiro](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5619223/): 211 older adults with up to 4 years of schooling, outpatient clinic | 60% sensitivity, 65% specificity. The authors advise against it for this group |
+| **MoCA-Basic** | Tasks made for people with little schooling | Health worker | [2015, Thailand](https://doi.org/10.1111/jgs.13820): older adults with little or no schooling | For mild impairment, 81% sensitivity, 86% specificity |
+| **TELL** | Speech tasks in a web app | Researchers and clinicians | [2023 announcement](https://www.gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health): 10 sites in six countries | Available in English, Spanish and Portuguese. No accuracy figure on that page |
+| **Novoic** | Story recall on a phone, at home | Self, within a study | [2022, UK](https://doi.org/10.1002/dad2.12366): 133 English speakers recruited through trial registries | AUC 0.85 for mild impairment or mild Alzheimer's |
+| **ki:elements** | Word-list and word-naming tasks, by phone or app | Automated, for trials | [2022, Netherlands and Scotland](https://karger.com/dib/article/6/3/107/823131/Validation-of-the-Remote-Automated-ki-e-Speech): memory clinic and research cohort | Its score follows a standard memory test and differs between clinical groups |
+| **Winterlight** | Speech tasks | Trial teams | [2023 company announcement](https://cambridgecognition.com/cambridge-cognition-and-winterlight-labs-aquisition/) | Joined Cambridge Cognition, for use in clinical trials |
+| **Canary Speech** | At least 40 seconds of speech | Clinician | [2026 registry entry](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-): patients aged 50 or older | Decision support for clinicians. No accuracy figure in what we read |
+| **Linus Health** | Clock drawing and word recall on a tablet | Clinic | [2023, United States](https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1280593): 199 outpatients without a diagnosis | Group comparisons, no accuracy figure |
+| **VoxScreen** | Describes one picture for a minute | Self or caregiver | 2026, internal test: 497 English transcripts, no outside data | 85.2% sensitivity, 73.9% specificity |
 
-Scoring picture descriptions with a simple model is an established research method, as in the [ADReSS challenge](https://arxiv.org/abs/2004.06833). VoxScreen does not claim to be first. It adds a free, open tool that colours in what it heard and refuses to guess when it cannot tell. Where a trained person is available, RUDAS is the better-proven choice.
+**Do not rank these numbers.** The people, conditions and settings differ. Being available is also not the same as being proven: none of the sources above shows that the general public can screen themselves unsupervised, and neither does VoxScreen.
+
+Scoring picture descriptions with a simple model is an established research method, as in the [ADReSS challenge](https://arxiv.org/abs/2004.06833), and TELL already works in Portuguese. VoxScreen does not claim to be first. What it adds is a free, open tool a family can open on a phone, which colours in what it heard, can refuse to give a number, and publishes the test it fails. Where a trained person is available, RUDAS is the better-proven choice.
 
 ---
 
@@ -68,9 +70,18 @@ Scoring picture descriptions with a simple model is an established research meth
 - [Pilot protocol](docs/PILOT_PROTOCOL.md): measures, stop rules, costs and who maintains it
 - [Usability test kit, in Portuguese](docs/USABILITY_TEST_KIT_PT.md): prepared for a future test
 
-**After a flag:** the family saves the PDF research summary, repeats the recording another day, and takes both to primary care, where a health worker decides on a full test.
+**From the picture to the clinic:**
 
-**Sustainability:** scoring runs on the person's device, so the running cost is the website plus under US$0.01 per recording for optional cloud transcription. The code is open, so a clinic or university could host its own copy. The data terms below rule out commercial use of the current model.
+| Step | Who | What happens |
+|---|---|---|
+| 1. Open the page | Older adult or caregiver | Instructions are spoken. The consent choice is written, so a caregiver may need to help |
+| 2. Describe the picture | Older adult | One minute. If it is too short or off topic, the result is inconclusive, with no number |
+| 3. Read the result | Family | A flag means: save the report, try again another day, book a check. A low level does not rule out dementia |
+| 4. Decide | The clinic | A health worker asks about memory and daily life and runs their own test. **The score never decides a referral** |
+
+This pathway is for English today. In Portuguese the number is experimental and should not guide any decision. No clinic uses VoxScreen yet, and the follow-up needs clinic time that we have not yet checked is available.
+
+**Sustainability:** scoring runs on the person's device, so the running cost is the website plus an estimated US$0.01 or less per recording for optional cloud transcription. The code is open, so a clinic or university could host its own copy. The data terms below rule out commercial use of the current model.
 
 ---
 
@@ -89,11 +100,23 @@ Scoring picture descriptions with a simple model is an established research meth
 
 **Same-speaker leakage cannot be excluded.** The public mirror has no speaker IDs, so these figures may be optimistic. At 5–10% prevalence, only about 14.6%–26.6% of flagged people would have dementia.
 
-**It is biased against casual English.** In 24 matched pairs with the same scene, it flagged 4 standard descriptions and 19 casual or dialect ones. A fix missed the limit we had set in advance, so it did not ship. See the [fairness test](ml/fairness/README.md).
+**It is biased against casual English.** In 24 matched pairs with the same scene, it flagged 4 standard descriptions and 19 casual or dialect ones. The median gap was 33.9 points. On held-out pairs a fix cut the median gap by 24%, short of the 30% set in advance, so it did not ship. See the [fairness test](ml/fairness/README.md).
 
 Vox-2, a heavier experimental model, is **not shipped**: see [docs/VOX2_EXPERIMENT.md](docs/VOX2_EXPERIMENT.md).
 
-### Visual Validation
+### How firm these figures are
+
+![What this evidence is, and isn't](docs/figures/evidence-scope.png)
+
+| Question | Answer |
+|---|---|
+| How was the model chosen? | From **32 candidates** compared on the same data, so part of its lead may be luck |
+| How was the threshold chosen? | On the same held-out predictions it is scored on. Chosen on training data only, in a repeated 5×5 check, it gave **85.2% sensitivity and 72.0% specificity** |
+| Who would get no result? | **27 of 256** dementia and **4 of 241** control transcripts. An inconclusive result is not reassuring |
+| Is there a figure with speakers kept apart? | **No.** The public copy has no speaker IDs, so it cannot be calculated. The same person may be in training and test |
+| Is there outside validation? | **No** |
+
+### Charts
 
 | 5-Fold OOF ROC Curve & Operating Points | Confusion Matrices (Default vs. High-Sens) |
 |---|---|
@@ -120,6 +143,8 @@ Vox-2, a heavier experimental model, is **not shipped**: see [docs/VOX2_EXPERIME
 ---
 
 ## Local Development & Reproducibility
+
+**This repository and the live site can differ.** The README describes the code checked in here. The live site shows the last deployment, which may be older. Quick check: if [/evidence](https://voxscreen.sterra.dev/evidence) has no section called "How firm the figures are", the live site is behind. To see this exact version, run it locally as below.
 
 ```bash
 # 1. Install & run the Next.js app

@@ -22,6 +22,10 @@ Siga na ordem. O texto falado está em `VIDEO_SCRIPT_3MIN30.md`.
 - Se o resultado ao vivo sair inconclusivo ou ruim, **não esconda nem troque o número na edição**. Grave de novo e diga no vídeo só o que aparece na tela.
 - Deixe visível o aviso de que a Amostra 2 é sintética.
 
+## Imagens prontas
+- `docs/figures/decision-pathway.png`: depois do resultado da Amostra 2.
+- `docs/figures/evidence-scope.png`: na parte das limitações.
+
 ## Edição
 - Duração máxima: **3:20**.
 - Legendas em inglês no vídeo todo. Corrija nomes e números à mão.
@@ -32,6 +36,6 @@ Siga na ordem. O texto falado está em `VIDEO_SCRIPT_3MIN30.md`.
 ## Conferência final
 - [ ] A duração é de 3:20 ou menos.
 - [ ] Os números do vídeo são iguais aos do site e do Devpost.
-- [ ] O vídeo não diz "diagnóstico", "validado em português" nem "substitui".
+- [ ] O vídeo não diz "diagnóstico", "validado" (nem em inglês: diga "testado internamente") nem "substitui".
 - [ ] Nenhum dado pessoal, e-mail ou notificação aparece na tela.
 - [ ] O link abre em uma janela anônima.

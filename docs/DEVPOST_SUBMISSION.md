@@ -1,6 +1,7 @@
 # VoxScreen: Devpost submission
 
-> **Pedro, before pasting:** read the rules on prior work, AI tools and tracks. Complete the two `[PEDRO: ...]` notes. Enter the lead track, **Disease Detection & Prevention**, unless the rules allow two.
+**Submitted by:** Pedro Escobar, 16, Porto Alegre, Brazil
+**Lead track:** Disease Detection & Prevention. Also relevant to Healthcare Access & Equity.
 
 ## Tagline
 One minute of speech, to help a family decide whether a proper memory check is worth it.
@@ -20,14 +21,37 @@ You describe a picture of a kitchen out loud for one minute. VoxScreen then show
 
 If a recording is too short, off topic or unusual, it gives no number. A low level does not rule out dementia.
 
-**VoxScreen is an experimental research prototype, not cleared by ANVISA or FDA, and it gives no diagnosis.** It has been tested on English transcripts only. In Portuguese and Spanish the number is experimental, with no low or high verdict. Validating Portuguese is the next step, because that is who I built it for.
+**VoxScreen is an experimental research prototype, not cleared by ANVISA or FDA, and it gives no diagnosis.** It has been tested internally on English transcripts only, with no outside validation. In Portuguese and Spanish the number is experimental, with no low or high verdict. Validating Portuguese is the next step, because that is who I built it for.
+
+## What happens after a result
+| Step | Who | What happens |
+|---|---|---|
+| 1. Open the page | Older adult or caregiver | Instructions are spoken. The consent choice is written, so a caregiver may need to help |
+| 2. Describe the picture | Older adult | One minute. If it is too short or off topic, the result is inconclusive, with no number |
+| 3. Read the result | Family | A flag means: save the report, try again another day, book a check. A low level does not rule out dementia |
+| 4. Decide | The clinic | A health worker asks about memory and daily life and runs their own test. **The score never decides a referral** |
+
+This pathway is for English today. In Portuguese the number is experimental and should not guide any decision. No clinic uses VoxScreen yet, and the follow-up needs clinic time that we have not yet checked is available.
+
+![From the picture to the clinic, in four steps](https://raw.githubusercontent.com/escobarpython/voxscreen/main/docs/figures/decision-pathway.png)
 
 ## How well it works
-On 497 English transcripts, in cross-validation:
+On 497 English transcripts, in an internal test (cross-validation):
 - Out of 100 people **with** dementia, it flagged about **85**.
 - Out of 100 people **without** dementia, it wrongly flagged about **26**.
 
 **Estimate for 1,000 older adults, 100 of them with dementia:** 320 flagged (85 correct, 235 false alarms), 15 missed, and 680 not flagged. So every flag needs a second check. This assumes the English rates hold in real use, which is untested.
+
+### How firm these figures are
+| Question | Answer |
+|---|---|
+| How was the model chosen? | From **32 candidates** compared on the same data, so part of its lead may be luck |
+| How was the threshold chosen? | On the same held-out predictions it is scored on. Chosen on training data only, in a repeated 5×5 check, it gave **85.2% sensitivity and 72.0% specificity** |
+| Who would get no result? | **27 of 256** dementia and **4 of 241** control transcripts. An inconclusive result is not reassuring |
+| Is there a figure with speakers kept apart? | **No.** The public copy has no speaker IDs, so it cannot be calculated. The same person may be in training and test |
+| Is there outside validation? | **No** |
+
+![What this evidence is, and isn't](https://raw.githubusercontent.com/escobarpython/voxscreen/main/docs/figures/evidence-scope.png)
 
 ## How I built it
 - **Model:** logistic regression on 18 measures of wording, grammar and scene content, trained on a public copy of the DementiaBank Pitt Corpus.
@@ -39,7 +63,7 @@ On 497 English transcripts, in cross-validation:
 [PEDRO: describe in your own words which AI tools you used and for what, as the rules require.]
 
 ## Challenges
-**I found a bias and could not fix it in time.** I wrote 24 pairs of English descriptions of the same scene, one standard and one casual or dialect. VoxScreen flagged 4 of 24 standard descriptions and 19 of 24 casual ones. I tried a fix that kept the same model. It cut the median gap on held-out pairs by 24%, but I had required 30%, so I did not ship it. The data, test and failed result are public.
+**I found a bias and could not fix it in time.** I wrote 24 synthetic matched pairs of English descriptions of the same scene, one standard and one casual or dialect. VoxScreen flagged 4 of 24 standard descriptions and 19 of 24 casual ones, with a median gap of 33.9 points. I tried a fix that kept the same model. On the 12 pairs held out for testing, it cut the median gap by 24% (22.5 to 17.2 points). I had required 30% in advance, so **it is not in the app**. The data, test and failed result are public.
 
 **The data has limits.** It has no speaker IDs, so the same person may be in both training and test, and the real figures may be worse.
 
@@ -52,20 +76,22 @@ On 497 English transcripts, in cross-validation:
 Good average accuracy can hide unfair errors. Most flags are false alarms when a condition is uncommon, so the next step matters as much as the score.
 
 ## How it compares
-Picture description with a simple classifier is an established method, used by the [ADReSS challenge](https://arxiv.org/abs/2004.06833) since 2020. I do not claim to be first.
+Scoring picture descriptions with a simple model is an established research method, as in the [ADReSS challenge](https://arxiv.org/abs/2004.06833), and TELL already works in Portuguese. VoxScreen does not claim to be first. What it adds is a free, open tool a family can open on a phone, which colours in what it heard, can refuse to give a number, and publishes the test it fails. Where a trained person is available, RUDAS is the better-proven choice.
 
-| Tool | What the person does | Who runs it | Evidence | Where it beats VoxScreen |
+| Tool | What the person does | Who runs it | Source: year, people, setting | What the source reports |
 |---|---|---|---|---|
-| **Mini-Cog** | Word recall and clock drawing | Health worker | [60% sensitivity, 65% specificity](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5619223/) in Brazilians with up to 4 years of schooling | Studied in Brazil |
-| **RUDAS** | Short tasks and questions | Health worker | [81.5% / 76.1% in Brazil](https://www.scielo.br/j/rbp/a/35VyJZ39JDNjBzRXkgM3j7z/?lang=en), cutoff not affected by education | **A strong alternative, validated in Portuguese** |
-| **MoCA-Basic** | Tasks made for people with little schooling | Health worker | [Original study](https://doi.org/10.1111/jgs.13820) in Thailand found it accurate for mild impairment whether or not people could read | Made for low literacy |
-| **TELL** | Speech tasks in an app | Not checked | [Supports English, Spanish and Portuguese](https://gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health) | Already works across these languages |
-| **Linus Health** | Clock drawing and word recall on a tablet, with [speech recognition to score the recalled words](https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1280593) | Clinic | Published studies | Commercial clinical product |
-| **Canary Speech** | At least 40 seconds of speech | Clinician | [Registry entry](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-) | Commercial decision support |
-| **Winterlight** | Speech tasks | Trial teams | [Part of Cambridge Cognition](https://cambridgecognition.com/?p=23004) since 2023 | Used in clinical trials |
-| **Novoic** | Story recall on a phone | Self | [AUC 0.85 for mild impairment or mild Alzheimer's](https://doi.org/10.1002/dad2.12366), 133 people | Tested against clinical diagnosis and biomarkers |
-| **ki:elements** | Speech tasks, including by phone | Automated | [Validation study](https://karger.com/dib/article/6/3/107/823131/Validation-of-the-Remote-Automated-ki-e-Speech) | Works over a phone call |
-| **VoxScreen** | Describes one picture for a minute | Self or caregiver | English cross-validation only: 85% / 74% | Its own gap: free and open, but not yet validated in real use |
+| **RUDAS** | Short tasks and questions | Health worker | [2018, Rio de Janeiro](https://www.scielo.br/j/rbp/a/35VyJZ39JDNjBzRXkgM3j7z/?lang=en): 135 people over 60, hospital and research-centre patients and controls | For Alzheimer's dementia, 81.5% sensitivity, 76.1% specificity. With up to 4 years of schooling, 67.7% and 78.9% |
+| **Mini-Cog** | Word recall and clock drawing | Health worker | [2009, Rio de Janeiro](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5619223/): 211 older adults with up to 4 years of schooling, outpatient clinic | 60% sensitivity, 65% specificity. The authors advise against it for this group |
+| **MoCA-Basic** | Tasks made for people with little schooling | Health worker | [2015, Thailand](https://doi.org/10.1111/jgs.13820): older adults with little or no schooling | For mild impairment, 81% sensitivity, 86% specificity |
+| **TELL** | Speech tasks in a web app | Researchers and clinicians | [2023 announcement](https://www.gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health): 10 sites in six countries | Available in English, Spanish and Portuguese. No accuracy figure on that page |
+| **Novoic** | Story recall on a phone, at home | Self, within a study | [2022, UK](https://doi.org/10.1002/dad2.12366): 133 English speakers recruited through trial registries | AUC 0.85 for mild impairment or mild Alzheimer's |
+| **ki:elements** | Word-list and word-naming tasks, by phone or app | Automated, for trials | [2022, Netherlands and Scotland](https://karger.com/dib/article/6/3/107/823131/Validation-of-the-Remote-Automated-ki-e-Speech): memory clinic and research cohort | Its score follows a standard memory test and differs between clinical groups |
+| **Winterlight** | Speech tasks | Trial teams | [2023 company announcement](https://cambridgecognition.com/cambridge-cognition-and-winterlight-labs-aquisition/) | Joined Cambridge Cognition, for use in clinical trials |
+| **Canary Speech** | At least 40 seconds of speech | Clinician | [2026 registry entry](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-): patients aged 50 or older | Decision support for clinicians. No accuracy figure in what we read |
+| **Linus Health** | Clock drawing and word recall on a tablet | Clinic | [2023, United States](https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1280593): 199 outpatients without a diagnosis | Group comparisons, no accuracy figure |
+| **VoxScreen** | Describes one picture for a minute | Self or caregiver | 2026, internal test: 497 English transcripts, no outside data | 85.2% sensitivity, 73.9% specificity |
+
+**Do not rank these numbers.** The people, conditions and settings differ. Being available is also not the same as being proven: none of the sources above shows that the general public can screen themselves unsupervised, and neither does VoxScreen.
 
 ## What's next
 All of this is planned. No partner has agreed yet.
@@ -74,7 +100,7 @@ All of this is planned. No partner has agreed yet.
 3. **After ethics approval:** a small pilot with about 5 community health workers and 30 older adults. It would measure completion, time, help needed, referrals and follow-up.
 4. **Accuracy in Portuguese**, in a separate study, and a model that does not penalise casual speech.
 
-**Sustainability:** scoring runs in the browser, so there is no model server to pay for. Cloud transcription costs under US$ 0.01 per recording. The code is MIT. DementiaBank is CC BY-NC-SA, so the model weights are for non-commercial use.
+**Sustainability:** scoring runs in the browser, so there is no model server to pay for. Cloud transcription is estimated at under US$0.01 per recording. The code is MIT. DementiaBank is CC BY-NC-SA, so the model weights are for non-commercial use.
 
 ## Built with
 Next.js, React, TypeScript, Tailwind CSS, ONNX Runtime Web, Python, scikit-learn, Groq Whisper (optional), Kokoro-82M, Vitest, Vercel
