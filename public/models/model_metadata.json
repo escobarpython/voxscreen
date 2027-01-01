@@ -1,7 +1,7 @@
 {
   "display_name": "Vox-1",
   "model_name": "voxscreen-pitt-logreg-v2.9",
-  "scoring_version": "voxscreen-pitt-onnx-v2.9",
+  "scoring_version": "voxscreen-pitt-onnx-v2.9.1",
   "model_file": "/models/voxscreen_model.onnx",
   "model_bytes": 818,
   "onnx_opset": 15,
@@ -157,7 +157,7 @@
         "control": 4
       }
     },
-    "auc_when_conclusive": 0.8651,
+    "auc_when_conclusive": 0.8647,
     "at_high_sensitivity_threshold_when_conclusive": {
       "threshold": 0.393,
       "accuracy": 0.7897,
@@ -588,15 +588,15 @@
     "maxDistanceSq": 106.963276
   },
   "validation_metrics_5fold_cv": {
-    "auc": 0.8741,
+    "auc": 0.8738,
     "auc_ci95": [
-      0.8437,
-      0.9038
+      0.8432,
+      0.9036
     ],
-    "brier_score": 0.1452,
+    "brier_score": 0.1455,
     "brier_ci95": [
-      0.1281,
-      0.1622
+      0.1284,
+      0.1625
     ],
     "threshold": 0.5,
     "accuracy": 0.7948,
@@ -692,17 +692,17 @@
   },
   "repeated_cv": {
     "scheme": "5x5-fold, threshold for 85% sensitivity chosen on training folds",
-    "auc": 0.8684,
-    "brier_score": 0.148,
+    "auc": 0.868,
+    "brier_score": 0.1482,
     "nested_threshold_sensitivity": 0.8523,
     "nested_threshold_specificity": 0.7203
   },
   "repeated_cv_near_duplicates_grouped": {
     "scheme": "5x5-fold, threshold for 85% sensitivity chosen on training folds",
-    "auc": 0.8677,
-    "brier_score": 0.1486,
+    "auc": 0.8673,
+    "brier_score": 0.1489,
     "nested_threshold_sensitivity": 0.8445,
-    "nested_threshold_specificity": 0.7137
+    "nested_threshold_specificity": 0.7129
   },
   "ablation_5fold_cv": {
     "scene_only": {
@@ -713,27 +713,27 @@
     },
     "wording_only": {
       "num_features": 8,
-      "auc": 0.7954,
-      "f1": 0.7214,
-      "brier": 0.1847
+      "auc": 0.795,
+      "f1": 0.724,
+      "brier": 0.1849
     },
     "without_scene": {
       "num_features": 15,
-      "auc": 0.8523,
-      "f1": 0.7692,
-      "brier": 0.1576
+      "auc": 0.8516,
+      "f1": 0.7708,
+      "brier": 0.158
     },
     "without_grammar": {
       "num_features": 11,
       "auc": 0.8404,
       "f1": 0.7571,
-      "brier": 0.1608
+      "brier": 0.1609
     },
     "full": {
       "num_features": 18,
-      "auc": 0.8741,
+      "auc": 0.8738,
       "f1": 0.7918,
-      "brier": 0.1452
+      "brier": 0.1455
     }
   },
   "dataset": {

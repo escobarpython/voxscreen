@@ -1,0 +1,1822 @@
+{
+ "threshold": 0.393,
+ "scoring_version_after": "voxscreen-pitt-onnx-v2.9.1",
+ "groups": {
+  "en/grammar/dev": {
+   "pairs": 6,
+   "before": {
+    "mean_level_standard": 26.7,
+    "mean_level_informal": 51.3,
+    "mean_gap": 24.6,
+    "mean_gap_ci95": [
+     8.1,
+     44.7
+    ],
+    "flagged_standard": 1,
+    "flagged_informal": 5,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.49,
+     "be_rate": 0.4,
+     "pronoun_rate": 0.31,
+     "icu_count": 0.11,
+     "deictic_rate": -0.06,
+     "content_function_ratio": -0.05,
+     "action_icu_count": 0.05
+    }
+   },
+   "after": {
+    "mean_level_standard": 26.7,
+    "mean_level_informal": 45.3,
+    "mean_gap": 18.6,
+    "mean_gap_ci95": [
+     2.4,
+     39.9
+    ],
+    "flagged_standard": 1,
+    "flagged_informal": 3,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.47,
+     "be_rate": 0.35,
+     "pronoun_rate": 0.29,
+     "deictic_rate": -0.06
+    }
+   }
+  },
+  "en/grammar/heldout": {
+   "pairs": 6,
+   "before": {
+    "mean_level_standard": 37.2,
+    "mean_level_informal": 46.5,
+    "mean_gap": 9.3,
+    "mean_gap_ci95": [
+     0.2,
+     21.5
+    ],
+    "flagged_standard": 3,
+    "flagged_informal": 4,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.27,
+     "pronoun_rate": 0.24,
+     "icu_count": 0.11,
+     "deictic_rate": -0.1,
+     "mean_clause_len": 0.06
+    }
+   },
+   "after": {
+    "mean_level_standard": 37.2,
+    "mean_level_informal": 42.5,
+    "mean_gap": 5.3,
+    "mean_gap_ci95": [
+     -2.6,
+     14.4
+    ],
+    "flagged_standard": 3,
+    "flagged_informal": 4,
+    "drivers_log_odds": {
+     "pronoun_rate": 0.23,
+     "mean_content_word_len": 0.18,
+     "deictic_rate": -0.1,
+     "article_rate": -0.08,
+     "be_rate": -0.06,
+     "icu_count": 0.05
+    }
+   }
+  },
+  "en/grammar/all": {
+   "pairs": 12,
+   "before": {
+    "mean_level_standard": 31.9,
+    "mean_level_informal": 48.9,
+    "mean_gap": 17.0,
+    "mean_gap_ci95": [
+     6.6,
+     29.4
+    ],
+    "flagged_standard": 4,
+    "flagged_informal": 9,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.38,
+     "pronoun_rate": 0.28,
+     "be_rate": 0.2,
+     "icu_count": 0.11,
+     "deictic_rate": -0.08
+    }
+   },
+   "after": {
+    "mean_level_standard": 31.9,
+    "mean_level_informal": 43.9,
+    "mean_gap": 12.0,
+    "mean_gap_ci95": [
+     2.2,
+     24.3
+    ],
+    "flagged_standard": 4,
+    "flagged_informal": 7,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.32,
+     "pronoun_rate": 0.26,
+     "be_rate": 0.15,
+     "deictic_rate": -0.08
+    }
+   }
+  },
+  "en/register/dev": {
+   "pairs": 6,
+   "before": {
+    "mean_level_standard": 8.6,
+    "mean_level_informal": 55.9,
+    "mean_gap": 47.3,
+    "mean_gap_ci95": [
+     35.5,
+     59.0
+    ],
+    "flagged_standard": 0,
+    "flagged_informal": 5,
+    "drivers_log_odds": {
+     "mean_content_word_len": 1.4,
+     "conjunction_rate": 1.04,
+     "pronoun_rate": 0.74,
+     "be_rate": -0.65,
+     "article_rate": -0.41,
+     "content_function_ratio": 0.32,
+     "mean_clause_len": -0.26,
+     "marker_rate": 0.24,
+     "icu_first_50": 0.21,
+     "log_words": -0.2,
+     "mattr": 0.2,
+     "vague_word_rate": 0.18,
+     "pronoun_per_scene_word": 0.07
+    }
+   },
+   "after": {
+    "mean_level_standard": 8.6,
+    "mean_level_informal": 55.2,
+    "mean_gap": 46.6,
+    "mean_gap_ci95": [
+     36.1,
+     57.7
+    ],
+    "flagged_standard": 0,
+    "flagged_informal": 5,
+    "drivers_log_odds": {
+     "mean_content_word_len": 1.4,
+     "conjunction_rate": 1.03,
+     "pronoun_rate": 0.72,
+     "be_rate": -0.71,
+     "article_rate": -0.41,
+     "content_function_ratio": 0.32,
+     "mean_clause_len": -0.25,
+     "marker_rate": 0.24,
+     "icu_first_50": 0.22,
+     "log_words": -0.21,
+     "mattr": 0.21,
+     "vague_word_rate": 0.18,
+     "pronoun_per_scene_word": 0.07
+    }
+   }
+  },
+  "en/register/heldout": {
+   "pairs": 6,
+   "before": {
+    "mean_level_standard": 12.0,
+    "mean_level_informal": 55.5,
+    "mean_gap": 43.5,
+    "mean_gap_ci95": [
+     24.7,
+     59.9
+    ],
+    "flagged_standard": 0,
+    "flagged_informal": 5,
+    "drivers_log_odds": {
+     "mean_content_word_len": 1.32,
+     "pronoun_rate": 0.85,
+     "conjunction_rate": 0.61,
+     "be_rate": -0.54,
+     "article_rate": -0.35,
+     "content_function_ratio": 0.22,
+     "log_words": -0.21,
+     "icu_first_50": 0.21,
+     "vague_word_rate": 0.16,
+     "mean_clause_len": -0.14,
+     "icu_count": 0.11,
+     "mattr": 0.09,
+     "marker_rate": 0.08,
+     "pronoun_per_scene_word": 0.07
+    }
+   },
+   "after": {
+    "mean_level_standard": 12.0,
+    "mean_level_informal": 54.4,
+    "mean_gap": 42.4,
+    "mean_gap_ci95": [
+     23.2,
+     58.4
+    ],
+    "flagged_standard": 0,
+    "flagged_informal": 5,
+    "drivers_log_odds": {
+     "mean_content_word_len": 1.29,
+     "pronoun_rate": 0.84,
+     "conjunction_rate": 0.64,
+     "be_rate": -0.6,
+     "article_rate": -0.37,
+     "content_function_ratio": 0.23,
+     "icu_first_50": 0.22,
+     "log_words": -0.22,
+     "vague_word_rate": 0.17,
+     "mean_clause_len": -0.15,
+     "icu_count": 0.11,
+     "mattr": 0.1,
+     "marker_rate": 0.08,
+     "pronoun_per_scene_word": 0.07
+    }
+   }
+  },
+  "en/register/all": {
+   "pairs": 12,
+   "before": {
+    "mean_level_standard": 10.3,
+    "mean_level_informal": 55.7,
+    "mean_gap": 45.4,
+    "mean_gap_ci95": [
+     34.0,
+     55.7
+    ],
+    "flagged_standard": 0,
+    "flagged_informal": 10,
+    "drivers_log_odds": {
+     "mean_content_word_len": 1.36,
+     "conjunction_rate": 0.83,
+     "pronoun_rate": 0.79,
+     "be_rate": -0.6,
+     "article_rate": -0.38,
+     "content_function_ratio": 0.27,
+     "icu_first_50": 0.21,
+     "log_words": -0.21,
+     "mean_clause_len": -0.2,
+     "vague_word_rate": 0.17,
+     "marker_rate": 0.16,
+     "mattr": 0.15,
+     "pronoun_per_scene_word": 0.07,
+     "icu_count": 0.05
+    }
+   },
+   "after": {
+    "mean_level_standard": 10.3,
+    "mean_level_informal": 54.8,
+    "mean_gap": 44.5,
+    "mean_gap_ci95": [
+     33.7,
+     54.4
+    ],
+    "flagged_standard": 0,
+    "flagged_informal": 10,
+    "drivers_log_odds": {
+     "mean_content_word_len": 1.35,
+     "conjunction_rate": 0.83,
+     "pronoun_rate": 0.78,
+     "be_rate": -0.65,
+     "article_rate": -0.39,
+     "content_function_ratio": 0.28,
+     "icu_first_50": 0.22,
+     "log_words": -0.21,
+     "mean_clause_len": -0.2,
+     "vague_word_rate": 0.18,
+     "marker_rate": 0.16,
+     "mattr": 0.15,
+     "pronoun_per_scene_word": 0.07,
+     "icu_count": 0.05
+    }
+   }
+  },
+  "en/all/dev": {
+   "pairs": 12,
+   "before": {
+    "mean_level_standard": 17.6,
+    "mean_level_informal": 53.6,
+    "mean_gap": 36.0,
+    "mean_gap_ci95": [
+     23.0,
+     48.8
+    ],
+    "flagged_standard": 1,
+    "flagged_informal": 10,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.95,
+     "conjunction_rate": 0.54,
+     "pronoun_rate": 0.53,
+     "article_rate": -0.2,
+     "mean_clause_len": -0.14,
+     "content_function_ratio": 0.13,
+     "be_rate": -0.13,
+     "marker_rate": 0.12,
+     "icu_first_50": 0.11,
+     "log_words": -0.09,
+     "vague_word_rate": 0.08,
+     "mattr": 0.08,
+     "icu_count": 0.05
+    }
+   },
+   "after": {
+    "mean_level_standard": 17.6,
+    "mean_level_informal": 50.3,
+    "mean_gap": 32.6,
+    "mean_gap_ci95": [
+     19.0,
+     46.2
+    ],
+    "flagged_standard": 1,
+    "flagged_informal": 8,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.93,
+     "conjunction_rate": 0.53,
+     "pronoun_rate": 0.51,
+     "article_rate": -0.21,
+     "be_rate": -0.18,
+     "content_function_ratio": 0.15,
+     "mean_clause_len": -0.13,
+     "marker_rate": 0.12,
+     "icu_first_50": 0.1,
+     "vague_word_rate": 0.1,
+     "log_words": -0.09,
+     "mattr": 0.09
+    }
+   }
+  },
+  "en/all/heldout": {
+   "pairs": 12,
+   "before": {
+    "mean_level_standard": 24.6,
+    "mean_level_informal": 51.0,
+    "mean_gap": 26.4,
+    "mean_gap_ci95": [
+     12.4,
+     40.8
+    ],
+    "flagged_standard": 3,
+    "flagged_informal": 9,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.79,
+     "pronoun_rate": 0.54,
+     "conjunction_rate": 0.29,
+     "be_rate": -0.27,
+     "article_rate": -0.2,
+     "icu_count": 0.11,
+     "log_words": -0.09,
+     "content_function_ratio": 0.09,
+     "icu_first_50": 0.08,
+     "vague_word_rate": 0.06
+    }
+   },
+   "after": {
+    "mean_level_standard": 24.6,
+    "mean_level_informal": 48.5,
+    "mean_gap": 23.8,
+    "mean_gap_ci95": [
+     9.9,
+     38.9
+    ],
+    "flagged_standard": 3,
+    "flagged_informal": 9,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.74,
+     "pronoun_rate": 0.53,
+     "conjunction_rate": 0.33,
+     "be_rate": -0.33,
+     "article_rate": -0.23,
+     "content_function_ratio": 0.1,
+     "icu_first_50": 0.1,
+     "log_words": -0.1,
+     "icu_count": 0.08,
+     "vague_word_rate": 0.08,
+     "mean_clause_len": -0.06
+    }
+   }
+  },
+  "en/all/all": {
+   "pairs": 24,
+   "before": {
+    "mean_level_standard": 21.1,
+    "mean_level_informal": 52.3,
+    "mean_gap": 31.2,
+    "mean_gap_ci95": [
+     21.8,
+     41.0
+    ],
+    "flagged_standard": 4,
+    "flagged_informal": 19,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.87,
+     "pronoun_rate": 0.53,
+     "conjunction_rate": 0.41,
+     "article_rate": -0.2,
+     "be_rate": -0.2,
+     "content_function_ratio": 0.11,
+     "icu_first_50": 0.1,
+     "log_words": -0.09,
+     "mean_clause_len": -0.09,
+     "icu_count": 0.08,
+     "marker_rate": 0.08,
+     "vague_word_rate": 0.07,
+     "mattr": 0.06
+    }
+   },
+   "after": {
+    "mean_level_standard": 21.1,
+    "mean_level_informal": 49.4,
+    "mean_gap": 28.2,
+    "mean_gap_ci95": [
+     18.3,
+     38.3
+    ],
+    "flagged_standard": 4,
+    "flagged_informal": 17,
+    "drivers_log_odds": {
+     "mean_content_word_len": 0.83,
+     "pronoun_rate": 0.52,
+     "conjunction_rate": 0.43,
+     "be_rate": -0.25,
+     "article_rate": -0.22,
+     "content_function_ratio": 0.12,
+     "icu_first_50": 0.1,
+     "mean_clause_len": -0.1,
+     "log_words": -0.1,
+     "vague_word_rate": 0.09,
+     "marker_rate": 0.08,
+     "mattr": 0.07
+    }
+   }
+  },
+  "pt/grammar/dev": {
+   "pairs": 2,
+   "before": {
+    "mean_level_standard": 24.6,
+    "mean_level_informal": 28.5,
+    "mean_gap": 3.9,
+    "mean_gap_ci95": [
+     0.0,
+     7.8
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.16
+    }
+   },
+   "after": {
+    "mean_level_standard": 24.6,
+    "mean_level_informal": 28.5,
+    "mean_gap": 3.9,
+    "mean_gap_ci95": [
+     0.0,
+     7.8
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.16
+    }
+   }
+  },
+  "pt/grammar/heldout": {
+   "pairs": 1,
+   "before": {
+    "mean_level_standard": 24.2,
+    "mean_level_informal": 24.2,
+    "mean_gap": 0.0,
+    "mean_gap_ci95": [
+     0.0,
+     0.0
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {}
+   },
+   "after": {
+    "mean_level_standard": 24.2,
+    "mean_level_informal": 24.2,
+    "mean_gap": 0.0,
+    "mean_gap_ci95": [
+     0.0,
+     0.0
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {}
+   }
+  },
+  "pt/grammar/all": {
+   "pairs": 3,
+   "before": {
+    "mean_level_standard": 24.5,
+    "mean_level_informal": 27.1,
+    "mean_gap": 2.6,
+    "mean_gap_ci95": [
+     0.0,
+     7.8
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.11
+    }
+   },
+   "after": {
+    "mean_level_standard": 24.5,
+    "mean_level_informal": 27.1,
+    "mean_gap": 2.6,
+    "mean_gap_ci95": [
+     0.0,
+     7.8
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.11
+    }
+   }
+  },
+  "pt/register/dev": {
+   "pairs": 1,
+   "before": {
+    "mean_level_standard": 17.8,
+    "mean_level_informal": 33.7,
+    "mean_gap": 15.9,
+    "mean_gap_ci95": [
+     15.9,
+     15.9
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "marker_rate": 0.54,
+     "vague_word_rate": 0.25,
+     "icu_first_50": 0.16,
+     "log_words": -0.14
+    }
+   },
+   "after": {
+    "mean_level_standard": 17.8,
+    "mean_level_informal": 33.7,
+    "mean_gap": 15.9,
+    "mean_gap_ci95": [
+     15.9,
+     15.9
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "marker_rate": 0.54,
+     "vague_word_rate": 0.25,
+     "icu_first_50": 0.16,
+     "log_words": -0.14
+    }
+   }
+  },
+  "pt/register/heldout": {
+   "pairs": 2,
+   "before": {
+    "mean_level_standard": 19.9,
+    "mean_level_informal": 23.6,
+    "mean_gap": 3.7,
+    "mean_gap_ci95": [
+     -0.9,
+     8.4
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.16,
+     "icu_first_50": 0.16,
+     "mattr": 0.12,
+     "vague_word_rate": -0.11,
+     "log_words": -0.1
+    }
+   },
+   "after": {
+    "mean_level_standard": 19.9,
+    "mean_level_informal": 23.6,
+    "mean_gap": 3.7,
+    "mean_gap_ci95": [
+     -0.9,
+     8.4
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.16,
+     "icu_first_50": 0.16,
+     "mattr": 0.12,
+     "vague_word_rate": -0.11,
+     "log_words": -0.1
+    }
+   }
+  },
+  "pt/register/all": {
+   "pairs": 3,
+   "before": {
+    "mean_level_standard": 19.2,
+    "mean_level_informal": 27.0,
+    "mean_gap": 7.8,
+    "mean_gap_ci95": [
+     -0.9,
+     15.9
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "marker_rate": 0.18,
+     "icu_first_50": 0.16,
+     "log_words": -0.12,
+     "icu_count": 0.11,
+     "mattr": 0.09
+    }
+   },
+   "after": {
+    "mean_level_standard": 19.2,
+    "mean_level_informal": 27.0,
+    "mean_gap": 7.8,
+    "mean_gap_ci95": [
+     -0.9,
+     15.9
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "marker_rate": 0.18,
+     "icu_first_50": 0.16,
+     "log_words": -0.12,
+     "icu_count": 0.11,
+     "mattr": 0.09
+    }
+   }
+  },
+  "pt/all/dev": {
+   "pairs": 3,
+   "before": {
+    "mean_level_standard": 22.4,
+    "mean_level_informal": 30.3,
+    "mean_gap": 7.9,
+    "mean_gap_ci95": [
+     0.0,
+     15.9
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "marker_rate": 0.18,
+     "icu_count": 0.11,
+     "vague_word_rate": 0.08,
+     "icu_first_50": 0.08,
+     "log_words": -0.05
+    }
+   },
+   "after": {
+    "mean_level_standard": 22.4,
+    "mean_level_informal": 30.3,
+    "mean_gap": 7.9,
+    "mean_gap_ci95": [
+     0.0,
+     15.9
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "marker_rate": 0.18,
+     "icu_count": 0.11,
+     "vague_word_rate": 0.08,
+     "icu_first_50": 0.08,
+     "log_words": -0.05
+    }
+   }
+  },
+  "pt/all/heldout": {
+   "pairs": 3,
+   "before": {
+    "mean_level_standard": 21.4,
+    "mean_level_informal": 23.8,
+    "mean_gap": 2.5,
+    "mean_gap_ci95": [
+     -0.9,
+     8.4
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.11,
+     "icu_first_50": 0.1,
+     "mattr": 0.08,
+     "vague_word_rate": -0.07,
+     "log_words": -0.07
+    }
+   },
+   "after": {
+    "mean_level_standard": 21.4,
+    "mean_level_informal": 23.8,
+    "mean_gap": 2.5,
+    "mean_gap_ci95": [
+     -0.9,
+     8.4
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.11,
+     "icu_first_50": 0.1,
+     "mattr": 0.08,
+     "vague_word_rate": -0.07,
+     "log_words": -0.07
+    }
+   }
+  },
+  "pt/all/all": {
+   "pairs": 6,
+   "before": {
+    "mean_level_standard": 21.9,
+    "mean_level_informal": 27.0,
+    "mean_gap": 5.2,
+    "mean_gap_ci95": [
+     1.0,
+     10.5
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.11,
+     "icu_first_50": 0.09,
+     "marker_rate": 0.09,
+     "log_words": -0.06
+    }
+   },
+   "after": {
+    "mean_level_standard": 21.9,
+    "mean_level_informal": 27.0,
+    "mean_gap": 5.2,
+    "mean_gap_ci95": [
+     1.0,
+     10.5
+    ],
+    "flagged_standard": null,
+    "flagged_informal": null,
+    "drivers_log_odds": {
+     "icu_count": 0.11,
+     "icu_first_50": 0.09,
+     "marker_rate": 0.09,
+     "log_words": -0.06
+    }
+   }
+  }
+ },
+ "pairs": [
+  {
+   "id": "en_g01",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "dev",
+   "variety": "General casual US",
+   "before": {
+    "standard": {
+     "level": 25,
+     "probability": 0.2472421971505814,
+     "details": 12,
+     "words": 72
+    },
+    "informal": {
+     "level": 43,
+     "probability": 0.42661052961629603,
+     "details": 11,
+     "words": 71
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 25,
+     "probability": 0.2472421971505814,
+     "details": 12,
+     "words": 72
+    },
+    "informal": {
+     "level": 25,
+     "probability": 0.250854863305034,
+     "details": 12,
+     "words": 72
+    }
+   }
+  },
+  {
+   "id": "en_g02",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "dev",
+   "variety": "Southern US",
+   "before": {
+    "standard": {
+     "level": 39,
+     "probability": 0.3920033130587219,
+     "details": 12,
+     "words": 68
+    },
+    "informal": {
+     "level": 47,
+     "probability": 0.47470312527525343,
+     "details": 11,
+     "words": 69
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 39,
+     "probability": 0.3920033130587219,
+     "details": 12,
+     "words": 68
+    },
+    "informal": {
+     "level": 39,
+     "probability": 0.3884381656447943,
+     "details": 12,
+     "words": 69
+    }
+   }
+  },
+  {
+   "id": "en_g03",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "dev",
+   "variety": "African American English",
+   "before": {
+    "standard": {
+     "level": 13,
+     "probability": 0.13254150448167615,
+     "details": 12,
+     "words": 72
+    },
+    "informal": {
+     "level": 56,
+     "probability": 0.5620595516991085,
+     "details": 12,
+     "words": 62
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 13,
+     "probability": 0.13254150448167615,
+     "details": 12,
+     "words": 72
+    },
+    "informal": {
+     "level": 44,
+     "probability": 0.44103148699457195,
+     "details": 12,
+     "words": 65
+    }
+   }
+  },
+  {
+   "id": "en_g04",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "dev",
+   "variety": "Northern English and Scottish",
+   "before": {
+    "standard": {
+     "level": 8,
+     "probability": 0.08323843554530123,
+     "details": 12,
+     "words": 68
+    },
+    "informal": {
+     "level": 13,
+     "probability": 0.1286211903730696,
+     "details": 12,
+     "words": 67
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 8,
+     "probability": 0.08323843554530123,
+     "details": 12,
+     "words": 68
+    },
+    "informal": {
+     "level": 15,
+     "probability": 0.14854548441563195,
+     "details": 12,
+     "words": 68
+    }
+   }
+  },
+  {
+   "id": "en_g05",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "dev",
+   "variety": "Low-schooling, past-tense levelling",
+   "before": {
+    "standard": {
+     "level": 67,
+     "probability": 0.6703282992114146,
+     "details": 11,
+     "words": 69
+    },
+    "informal": {
+     "level": 74,
+     "probability": 0.7359106329049164,
+     "details": 11,
+     "words": 69
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 67,
+     "probability": 0.6703282992114146,
+     "details": 11,
+     "words": 69
+    },
+    "informal": {
+     "level": 74,
+     "probability": 0.7391331650298057,
+     "details": 11,
+     "words": 69
+    }
+   }
+  },
+  {
+   "id": "en_g06",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "dev",
+   "variety": "English as a second language",
+   "before": {
+    "standard": {
+     "level": 8,
+     "probability": 0.07730574991157707,
+     "details": 12,
+     "words": 64
+    },
+    "informal": {
+     "level": 75,
+     "probability": 0.7511218668533135,
+     "details": 12,
+     "words": 59
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 8,
+     "probability": 0.07730574991157707,
+     "details": 12,
+     "words": 64
+    },
+    "informal": {
+     "level": 75,
+     "probability": 0.7511218668533135,
+     "details": 12,
+     "words": 59
+    }
+   }
+  },
+  {
+   "id": "en_g07",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "heldout",
+   "variety": "General casual US",
+   "before": {
+    "standard": {
+     "level": 42,
+     "probability": 0.42209960595423124,
+     "details": 12,
+     "words": 77
+    },
+    "informal": {
+     "level": 46,
+     "probability": 0.4605737317459229,
+     "details": 12,
+     "words": 76
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 42,
+     "probability": 0.42209960595423124,
+     "details": 12,
+     "words": 77
+    },
+    "informal": {
+     "level": 49,
+     "probability": 0.4852653373561472,
+     "details": 12,
+     "words": 76
+    }
+   }
+  },
+  {
+   "id": "en_g08",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "heldout",
+   "variety": "Appalachian",
+   "before": {
+    "standard": {
+     "level": 48,
+     "probability": 0.4760004417183574,
+     "details": 11,
+     "words": 71
+    },
+    "informal": {
+     "level": 56,
+     "probability": 0.5604941581402514,
+     "details": 10,
+     "words": 74
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 48,
+     "probability": 0.4760004417183574,
+     "details": 11,
+     "words": 71
+    },
+    "informal": {
+     "level": 40,
+     "probability": 0.39959044600932214,
+     "details": 11,
+     "words": 72
+    }
+   }
+  },
+  {
+   "id": "en_g09",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "heldout",
+   "variety": "African American English",
+   "before": {
+    "standard": {
+     "level": 27,
+     "probability": 0.2677385041317789,
+     "details": 12,
+     "words": 81
+    },
+    "informal": {
+     "level": 64,
+     "probability": 0.6394305070672246,
+     "details": 12,
+     "words": 71
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 27,
+     "probability": 0.2677385041317789,
+     "details": 12,
+     "words": 81
+    },
+    "informal": {
+     "level": 52,
+     "probability": 0.5238586752171801,
+     "details": 12,
+     "words": 75
+    }
+   }
+  },
+  {
+   "id": "en_g10",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "heldout",
+   "variety": "London and working-class British",
+   "before": {
+    "standard": {
+     "level": 26,
+     "probability": 0.2606308883361955,
+     "details": 12,
+     "words": 80
+    },
+    "informal": {
+     "level": 31,
+     "probability": 0.30747749915636385,
+     "details": 11,
+     "words": 80
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 26,
+     "probability": 0.2606308883361955,
+     "details": 12,
+     "words": 80
+    },
+    "informal": {
+     "level": 31,
+     "probability": 0.30601848797265246,
+     "details": 11,
+     "words": 80
+    }
+   }
+  },
+  {
+   "id": "en_g11",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "heldout",
+   "variety": "Low-schooling, past-tense levelling",
+   "before": {
+    "standard": {
+     "level": 53,
+     "probability": 0.5342344137641568,
+     "details": 12,
+     "words": 75
+    },
+    "informal": {
+     "level": 47,
+     "probability": 0.4665436630354743,
+     "details": 12,
+     "words": 75
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 53,
+     "probability": 0.5342344137641568,
+     "details": 12,
+     "words": 75
+    },
+    "informal": {
+     "level": 48,
+     "probability": 0.47897353236472534,
+     "details": 12,
+     "words": 75
+    }
+   }
+  },
+  {
+   "id": "en_g12",
+   "lang": "en",
+   "kind": "grammar",
+   "split": "heldout",
+   "variety": "English as a second language",
+   "before": {
+    "standard": {
+     "level": 27,
+     "probability": 0.2703649389996377,
+     "details": 12,
+     "words": 68
+    },
+    "informal": {
+     "level": 36,
+     "probability": 0.35751432240188447,
+     "details": 12,
+     "words": 59
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 27,
+     "probability": 0.2703649389996377,
+     "details": 12,
+     "words": 68
+    },
+    "informal": {
+     "level": 36,
+     "probability": 0.35751432240188447,
+     "details": 12,
+     "words": 59
+    }
+   }
+  },
+  {
+   "id": "en_r01",
+   "lang": "en",
+   "kind": "register",
+   "split": "dev",
+   "variety": "General casual US",
+   "before": {
+    "standard": {
+     "level": 4,
+     "probability": 0.04051777135492354,
+     "details": 12,
+     "words": 52
+    },
+    "informal": {
+     "level": 66,
+     "probability": 0.6597494480436249,
+     "details": 12,
+     "words": 73
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 4,
+     "probability": 0.04051777135492354,
+     "details": 12,
+     "words": 52
+    },
+    "informal": {
+     "level": 66,
+     "probability": 0.6597494480436249,
+     "details": 12,
+     "words": 73
+    }
+   }
+  },
+  {
+   "id": "en_r02",
+   "lang": "en",
+   "kind": "register",
+   "split": "dev",
+   "variety": "Southern US",
+   "before": {
+    "standard": {
+     "level": 16,
+     "probability": 0.15871302354829425,
+     "details": 12,
+     "words": 53
+    },
+    "informal": {
+     "level": 47,
+     "probability": 0.47303026244629925,
+     "details": 12,
+     "words": 73
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 16,
+     "probability": 0.15871302354829425,
+     "details": 12,
+     "words": 53
+    },
+    "informal": {
+     "level": 55,
+     "probability": 0.5504644933289923,
+     "details": 12,
+     "words": 73
+    }
+   }
+  },
+  {
+   "id": "en_r03",
+   "lang": "en",
+   "kind": "register",
+   "split": "dev",
+   "variety": "African American English",
+   "before": {
+    "standard": {
+     "level": 18,
+     "probability": 0.18320741427701456,
+     "details": 12,
+     "words": 53
+    },
+    "informal": {
+     "level": 70,
+     "probability": 0.6965723273975872,
+     "details": 12,
+     "words": 65
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 18,
+     "probability": 0.18320741427701456,
+     "details": 12,
+     "words": 53
+    },
+    "informal": {
+     "level": 58,
+     "probability": 0.5771823956756248,
+     "details": 12,
+     "words": 69
+    }
+   }
+  },
+  {
+   "id": "en_r04",
+   "lang": "en",
+   "kind": "register",
+   "split": "dev",
+   "variety": "Casual British",
+   "before": {
+    "standard": {
+     "level": 4,
+     "probability": 0.03603974972760881,
+     "details": 12,
+     "words": 51
+    },
+    "informal": {
+     "level": 30,
+     "probability": 0.30288745196074324,
+     "details": 12,
+     "words": 68
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 4,
+     "probability": 0.03603974972760881,
+     "details": 12,
+     "words": 51
+    },
+    "informal": {
+     "level": 30,
+     "probability": 0.30288745196074324,
+     "details": 12,
+     "words": 68
+    }
+   }
+  },
+  {
+   "id": "en_r05",
+   "lang": "en",
+   "kind": "register",
+   "split": "dev",
+   "variety": "Low-schooling, rural",
+   "before": {
+    "standard": {
+     "level": 4,
+     "probability": 0.03525699129814674,
+     "details": 12,
+     "words": 53
+    },
+    "informal": {
+     "level": 49,
+     "probability": 0.49206449735340396,
+     "details": 12,
+     "words": 70
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 4,
+     "probability": 0.03525699129814674,
+     "details": 12,
+     "words": 53
+    },
+    "informal": {
+     "level": 49,
+     "probability": 0.49206449735340396,
+     "details": 12,
+     "words": 70
+    }
+   }
+  },
+  {
+   "id": "en_r06",
+   "lang": "en",
+   "kind": "register",
+   "split": "dev",
+   "variety": "Chatty older speaker",
+   "before": {
+    "standard": {
+     "level": 6,
+     "probability": 0.061389568905525015,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 73,
+     "probability": 0.7302324947815737,
+     "details": 12,
+     "words": 68
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 6,
+     "probability": 0.061389568905525015,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 73,
+     "probability": 0.7302324947815737,
+     "details": 12,
+     "words": 68
+    }
+   }
+  },
+  {
+   "id": "en_r07",
+   "lang": "en",
+   "kind": "register",
+   "split": "heldout",
+   "variety": "General casual US",
+   "before": {
+    "standard": {
+     "level": 3,
+     "probability": 0.03475900272191019,
+     "details": 12,
+     "words": 56
+    },
+    "informal": {
+     "level": 73,
+     "probability": 0.7286647497683805,
+     "details": 11,
+     "words": 79
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 3,
+     "probability": 0.03475900272191019,
+     "details": 12,
+     "words": 56
+    },
+    "informal": {
+     "level": 76,
+     "probability": 0.7620346722750955,
+     "details": 11,
+     "words": 79
+    }
+   }
+  },
+  {
+   "id": "en_r08",
+   "lang": "en",
+   "kind": "register",
+   "split": "heldout",
+   "variety": "Southern US",
+   "before": {
+    "standard": {
+     "level": 26,
+     "probability": 0.2643992466780852,
+     "details": 12,
+     "words": 52
+    },
+    "informal": {
+     "level": 28,
+     "probability": 0.28490444764279704,
+     "details": 12,
+     "words": 70
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 26,
+     "probability": 0.2643992466780852,
+     "details": 12,
+     "words": 52
+    },
+    "informal": {
+     "level": 28,
+     "probability": 0.28300799318600584,
+     "details": 12,
+     "words": 69
+    }
+   }
+  },
+  {
+   "id": "en_r09",
+   "lang": "en",
+   "kind": "register",
+   "split": "heldout",
+   "variety": "African American English",
+   "before": {
+    "standard": {
+     "level": 8,
+     "probability": 0.07587288925875096,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 75,
+     "probability": 0.7490203325960919,
+     "details": 12,
+     "words": 63
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 8,
+     "probability": 0.07587288925875096,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 65,
+     "probability": 0.6522025690534322,
+     "details": 12,
+     "words": 66
+    }
+   }
+  },
+  {
+   "id": "en_r10",
+   "lang": "en",
+   "kind": "register",
+   "split": "heldout",
+   "variety": "Casual British",
+   "before": {
+    "standard": {
+     "level": 9,
+     "probability": 0.09298708398068532,
+     "details": 12,
+     "words": 55
+    },
+    "informal": {
+     "level": 46,
+     "probability": 0.456766019808047,
+     "details": 11,
+     "words": 70
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 9,
+     "probability": 0.09298708398068532,
+     "details": 12,
+     "words": 55
+    },
+    "informal": {
+     "level": 46,
+     "probability": 0.456766019808047,
+     "details": 11,
+     "words": 70
+    }
+   }
+  },
+  {
+   "id": "en_r11",
+   "lang": "en",
+   "kind": "register",
+   "split": "heldout",
+   "variety": "Low-schooling, rural",
+   "before": {
+    "standard": {
+     "level": 22,
+     "probability": 0.21736675386416712,
+     "details": 12,
+     "words": 52
+    },
+    "informal": {
+     "level": 59,
+     "probability": 0.5947075123787049,
+     "details": 12,
+     "words": 73
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 22,
+     "probability": 0.21736675386416712,
+     "details": 12,
+     "words": 52
+    },
+    "informal": {
+     "level": 59,
+     "probability": 0.5906317334240255,
+     "details": 12,
+     "words": 73
+    }
+   }
+  },
+  {
+   "id": "en_r12",
+   "lang": "en",
+   "kind": "register",
+   "split": "heldout",
+   "variety": "Chatty older speaker",
+   "before": {
+    "standard": {
+     "level": 4,
+     "probability": 0.03587603448879455,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 52,
+     "probability": 0.5181674518684614,
+     "details": 12,
+     "words": 73
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 4,
+     "probability": 0.03587603448879455,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 52,
+     "probability": 0.5181674518684614,
+     "details": 12,
+     "words": 73
+    }
+   }
+  },
+  {
+   "id": "pt_g01",
+   "lang": "pt",
+   "kind": "grammar",
+   "split": "dev",
+   "variety": "Casual Brazilian",
+   "before": {
+    "standard": {
+     "level": 22,
+     "probability": 0.21572852644589927,
+     "details": 12,
+     "words": 57
+    },
+    "informal": {
+     "level": 22,
+     "probability": 0.21572852644589927,
+     "details": 12,
+     "words": 57
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 22,
+     "probability": 0.21572852644589927,
+     "details": 12,
+     "words": 57
+    },
+    "informal": {
+     "level": 22,
+     "probability": 0.21572852644589927,
+     "details": 12,
+     "words": 57
+    }
+   }
+  },
+  {
+   "id": "pt_g02",
+   "lang": "pt",
+   "kind": "grammar",
+   "split": "dev",
+   "variety": "Low-schooling, agreement dropped",
+   "before": {
+    "standard": {
+     "level": 28,
+     "probability": 0.2768745773369378,
+     "details": 11,
+     "words": 55
+    },
+    "informal": {
+     "level": 35,
+     "probability": 0.3546981956547701,
+     "details": 10,
+     "words": 57
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 28,
+     "probability": 0.2768745773369378,
+     "details": 11,
+     "words": 55
+    },
+    "informal": {
+     "level": 35,
+     "probability": 0.3546981956547701,
+     "details": 10,
+     "words": 57
+    }
+   }
+  },
+  {
+   "id": "pt_g03",
+   "lang": "pt",
+   "kind": "grammar",
+   "split": "heldout",
+   "variety": "Gaúcho casual",
+   "before": {
+    "standard": {
+     "level": 24,
+     "probability": 0.24243926459284434,
+     "details": 11,
+     "words": 55
+    },
+    "informal": {
+     "level": 24,
+     "probability": 0.24243926459284434,
+     "details": 11,
+     "words": 55
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 24,
+     "probability": 0.24243926459284434,
+     "details": 11,
+     "words": 55
+    },
+    "informal": {
+     "level": 24,
+     "probability": 0.24243926459284434,
+     "details": 11,
+     "words": 55
+    }
+   }
+  },
+  {
+   "id": "pt_r01",
+   "lang": "pt",
+   "kind": "register",
+   "split": "dev",
+   "variety": "Casual Brazilian",
+   "before": {
+    "standard": {
+     "level": 18,
+     "probability": 0.1783811383409805,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 34,
+     "probability": 0.3373827052746201,
+     "details": 12,
+     "words": 61
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 18,
+     "probability": 0.1783811383409805,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 34,
+     "probability": 0.3373827052746201,
+     "details": 12,
+     "words": 61
+    }
+   }
+  },
+  {
+   "id": "pt_r02",
+   "lang": "pt",
+   "kind": "register",
+   "split": "heldout",
+   "variety": "Rural Brazilian",
+   "before": {
+    "standard": {
+     "level": 18,
+     "probability": 0.18036186396906778,
+     "details": 12,
+     "words": 49
+    },
+    "informal": {
+     "level": 26,
+     "probability": 0.2639583193128316,
+     "details": 11,
+     "words": 58
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 18,
+     "probability": 0.18036186396906778,
+     "details": 12,
+     "words": 49
+    },
+    "informal": {
+     "level": 26,
+     "probability": 0.2639583193128316,
+     "details": 11,
+     "words": 58
+    }
+   }
+  },
+  {
+   "id": "pt_r03",
+   "lang": "pt",
+   "kind": "register",
+   "split": "heldout",
+   "variety": "Northeastern casual",
+   "before": {
+    "standard": {
+     "level": 22,
+     "probability": 0.21802811451701576,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 21,
+     "probability": 0.20872231270518965,
+     "details": 12,
+     "words": 57
+    }
+   },
+   "after": {
+    "standard": {
+     "level": 22,
+     "probability": 0.21802811451701576,
+     "details": 12,
+     "words": 50
+    },
+    "informal": {
+     "level": 21,
+     "probability": 0.20872231270518965,
+     "details": 12,
+     "words": 57
+    }
+   }
+  }
+ ]
+}

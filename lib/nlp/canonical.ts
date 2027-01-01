@@ -31,6 +31,12 @@ const CLITICS = new Map(Object.entries(lexicon.clitics_en));
 const HESITATIONS = sets(lexicon.hesitations);
 const PROTECTED = sets(lexicon.protected as PerLang<string[]>);
 const NOISE = new Set(lexicon.noise);
+const INFORMAL = new Map(Object.entries(lexicon.informal.expand_en));
+const BEFORE_TO = new Map(Object.entries(lexicon.informal.expand_before_to_en));
+const CONCORD = new Map(Object.entries(lexicon.informal.concord_en));
+const CONCORD_TRIGGERS = new Set(lexicon.informal.concord_triggers_en);
+const SUBJECT_BE = new Map(Object.entries(lexicon.informal.subject_be_en));
+const NOT_VERBS = new Set(lexicon.informal.not_verbs_en);
 const VAGUE = sets(lexicon.vague);
 const CLAUSE_BREAKS = sets(lexicon.clause_breaks);
 const NEGATIONS = sets(lexicon.negations);
@@ -70,9 +76,13 @@ export function surfaceTokens(text: string): string[] {
 /** One spoken token -> canonical tokens. Hesitation sounds and transcriber codes give nothing. */
 function canonicalOf(token: string, lang: Language): string[] {
   if (HESITATIONS[lang].has(token) || NOISE.has(token)) return [];
-  const hit = EXPAND[lang].get(token);
+  const hit = EXPAND[lang].get(token) ?? (lang === "en" ? INFORMAL.get(token) : undefined);
   if (hit !== undefined) return hit.split(" ");
-  if (token.includes("-")) return token.split("-").flatMap((part) => canonicalOf(part, lang));
+  if (token.includes("-")) {
+    const parts = token.split("-");
+    const prefixed = lang === "en" && parts[0] === "a" && /ing?$/.test(parts[1]); // "a-reaching"
+    return (prefixed ? parts.slice(1) : parts).flatMap((part) => canonicalOf(part, lang));
+  }
   if (lang === "en") {
     const m = token.match(EN_CLITIC_RE);
     if (m) return [...canonicalOf(m[1], lang), CLITICS.get(m[2])!];
@@ -81,12 +91,34 @@ function canonicalOf(token: string, lang: Language): string[] {
   return [stripDiacritics(token)];
 }
 
+/** Informal English grammar -> the standard form with the same meaning, so dialect is not read as a symptom:
+ *  "fixing to" -> "going to", "do not see nothing" -> "do not see anything", "he reaching" -> "he is reaching". */
+function standardiseInformal(tokens: string[]): string[] {
+  const out: string[] = [];
+  tokens.forEach((token, i) => {
+    let t = (tokens[i + 1] === "to" && BEFORE_TO.get(token)) || token;
+    if (CONCORD.has(t)) {
+      for (const prev of out.slice(-NEGATION_WINDOW).reverse()) {
+        if (CONCORD_TRIGGERS.has(prev)) {
+          t = CONCORD.get(t)!;
+          break;
+        }
+        if (CLAUSE_BREAKS.en.has(prev)) break;
+      }
+    }
+    const be = SUBJECT_BE.get(out.at(-1) ?? "");
+    if (be && t.endsWith("ing") && !NOT_VERBS.has(t)) out.push(be);
+    out.push(t);
+  });
+  return out;
+}
+
 /** An immediately repeated function word ("the the") is kept once: speech recognisers drop those repeats. */
 export function canonicalTokens(text: string, lang: Language): string[] {
   const out: string[] = [];
   for (const token of surfaceTokens(text))
     for (const c of canonicalOf(token, lang)) if (out.at(-1) !== c || !FUNCTION_WORDS[lang].has(c)) out.push(c);
-  return out;
+  return lang === "en" ? standardiseInformal(out) : out;
 }
 
 const matchesAt = (tokens: string[], i: number, phrase: string[]) => phrase.every((w, k) => tokens[i + k] === w);

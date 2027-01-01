@@ -35,7 +35,7 @@ describe("Interface copy and disclosure", () => {
     expect([benchmark.display_name, metadata.display_name]).toEqual(["Vox-1", "Vox-1"]);
     expect([benchmark.model_version, metadata.model_name]).toEqual([MODEL_CARD.modelName, MODEL_CARD.modelName]);
     // Saved sessions are compared by this id, so it must not follow the display name.
-    expect(metadata.scoring_version).toBe("voxscreen-pitt-onnx-v2.9");
+    expect(metadata.scoring_version).toBe("voxscreen-pitt-onnx-v2.9.1");
   });
 
   it("shows only published metrics and keeps consent off by default", () => {
