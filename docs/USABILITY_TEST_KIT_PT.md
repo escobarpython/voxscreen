@@ -70,7 +70,7 @@ Use **S** (sozinho), **A** (com ajuda) ou **N** (não conseguiu).
 | P4 | | | | | | | | | | |
 | P5 | | | | | | | | | | |
 
-**Não anote** o nível de atenção, diagnósticos, doenças ou impressões sobre a memória da pessoa.
+**Não anote** o nível de sinais de alerta, diagnósticos, doenças ou impressões sobre a memória da pessoa.
 
 ## 6. Pare o teste se
 - a pessoa quiser parar, cansar ou ficar nervosa;

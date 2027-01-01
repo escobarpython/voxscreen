@@ -67,8 +67,30 @@ describe("Evidence page", () => {
     for (const lang of LANGS) expect(RESULT[lang].demoNote).toMatch(/synthetic|sint[ée]tico/i);
   });
 
+  it("uses one name for the 0-100 number, and says what it is not", () => {
+    for (const name of ["README.md", "docs/DEVPOST_SUBMISSION.md", "ml/MODEL_CARD.md", "lib/copy.ts", "components/ScreenView.tsx", "lib/speech/result-speech.json"])
+      expect(read(name), name).not.toMatch(/attention level|nível de atenção|nivel de atención|low attention|elevated attention/i);
+    for (const lang of LANGS) expect(RESULT[lang].evidence.rows[0][1]).toMatch(/not the chance of having dementia|Não é a chance de ter demência|No es la posibilidad de tener demencia/);
+  });
+
+  it("shows the evidence limits beside every result and links samples to them", () => {
+    const screen = read("components/ScreenView.tsx");
+    expect(screen).toContain("r.evidence.rows.map");
+    expect(screen.match(/href="\/evidence"/g)).toHaveLength(2);
+    expect(read("components/HomeView.tsx")).toContain('{c.compare.note} <Link href="/evidence">');
+    for (const lang of LANGS) {
+      const text = JSON.stringify(RESULT[lang].evidence);
+      for (const key of ["{samples}", "{threshold}", "{sens}", "{spec}"]) expect(text).toContain(key);
+    }
+  });
+
+  it("states the assumptions wherever the 1,000-person estimate appears", () => {
+    for (const name of ["README.md", "docs/DEVPOST_SUBMISSION.md"])
+      for (const fact of ["Hypothetical, not observed", "10%", "85.2% sensitivity", "73.9% specificity", "235", "missed"]) expect(read(name), name).toContain(fact);
+  });
+
   it("calls the estimate an estimate and the pilot a plan", () => {
-    expect(LANGS.map((l) => EVIDENCE[l].estimate.tag)).toEqual(["Estimate", "Estimativa", "Estimación"]);
+    expect(LANGS.map((l) => EVIDENCE[l].estimate.tag)).toEqual(["Hypothetical estimate, not observed", "Estimativa hipotética, não observada", "Estimación hipotética, no observada"]);
     expect(LANGS.map((l) => EVIDENCE[l].pilot.tag)).toEqual(["Planned, no partner yet", "Planejado, ainda sem parceiro", "Planificado, aún sin socio"]);
   });
 });
@@ -91,8 +113,8 @@ describe("Spoken result", () => {
 
   it("names the same level as the screen, and never rules dementia out", () => {
     const screen = read("components/ScreenView.tsx");
-    const words = { en: ["low", "moderate", "elevated"], pt: ["baixo", "moderado", "elevado"], es: ["bajo", "moderado", "elevado"] };
-    for (const label of ["Low attention", "Moderate attention", "Elevated attention", "Baixa atenção", "Atención elevada"]) expect(screen).toContain(label);
+    const words = { en: ["low", "moderate", "high"], pt: ["baixo", "moderado", "alto"], es: ["bajo", "moderado", "alto"] };
+    for (const label of ["Low level", "Moderate level", "High level", "Nível baixo", "Nivel alto"]) expect(screen).toContain(label);
     for (const lang of LANGS) (["low", "moderate", "elevated"] as const).forEach((band, i) => expect(clipText(lang, band).split(".")[0]).toContain(words[lang][i]));
     expect(clipText("en", "low")).toContain("does not rule out dementia");
     expect(clipText("pt", "low")).toContain("não descarta demência");

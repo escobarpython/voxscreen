@@ -16,7 +16,7 @@ const arc = (from: number, to: number) => {
 };
 
 /**
- * Half-circle gauge that reads as an alert level, not a grade: "Attention level, 98 of 100", with Low and
+ * Half-circle gauge that reads as an alert level, not a grade: "Warning-sign level, 98 of 100", with Low and
  * High at the ends. English shows the three bands from the internal English test; an experimental reading has one neutral track.
  */
 export default function ScoreGauge({ score, band, lang }: { score: number; band: string; lang: Language }) {
@@ -33,6 +33,7 @@ export default function ScoreGauge({ score, band, lang }: { score: number; band:
           ["elevated", high + 2.4, 100],
         ] as const);
   const [x, y] = point(score);
+  const split = lang === "en" ? text.level.lastIndexOf(" ") + 1 : text.level.indexOf(" de ") + 4;
   const inconclusive = { en: "inconclusive", pt: "inconclusivo", es: "inconcluso" }[lang];
   return (
     <svg
@@ -47,8 +48,12 @@ export default function ScoreGauge({ score, band, lang }: { score: number; band:
       ))}
       {!isInc && <circle className="gauge-marker" cx={x} cy={y} r="13" />}
       {!isInc && (
-        <text className="gauge-caption" x={CX} y="78" textAnchor="middle">
-          {text.level}
+        <text className="gauge-caption" y="74" textAnchor="middle">
+          {/* Two lines, so the longer Portuguese and Spanish names stay inside the arc. */}
+          <tspan x={CX}>{text.level.slice(0, split)}</tspan>
+          <tspan x={CX} dy="20">
+            {text.level.slice(split)}
+          </tspan>
         </text>
       )}
       <text className="gauge-number" x={CX} y="144" textAnchor="middle">

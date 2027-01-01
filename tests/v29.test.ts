@@ -120,9 +120,9 @@ describe("Inconclusive instead of an alarm", () => {
 
 describe("Result wording", () => {
   const expected = {
-    en: ["Attention level: 98 of 100. Higher means more warning signs.", "Low", "High"],
-    pt: ["Nível de atenção: 98 de 100. Quanto maior, mais sinais de alerta.", "Baixo", "Alto"],
-    es: ["Nivel de atención: 98 de 100. Cuanto más alto, más señales de alerta.", "Bajo", "Alto"],
+    en: ["Warning-sign level: 98 of 100. Higher means more warning signs.", "Low", "High"],
+    pt: ["Nível de sinais de alerta: 98 de 100. Quanto maior, mais sinais de alerta.", "Baixo", "Alto"],
+    es: ["Nivel de señales de alerta: 98 de 100. Cuanto más alto, más señales de alerta.", "Bajo", "Alto"],
   } as const;
 
   it.each(LANGS)("reads as an alert level, not a grade, in %s", (lang) => {

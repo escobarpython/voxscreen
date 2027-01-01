@@ -4,8 +4,8 @@
 - **Model:** Vox-1, shipped with VoxScreen app v2.9. Internal model ID: `voxscreen-pitt-logreg-v2.9`.
 - **Scoring version:** `voxscreen-pitt-onnx-v2.9`. Personal baselines exclude sessions scored by any earlier version.
 - **Architecture:** `StandardScaler + LogisticRegression` (L2, `C = 0.1`), 18 inputs, exported to ONNX opset 15 (`public/models/voxscreen_model.onnx`, **818 bytes**).
-- **Intended use:** a first-step screening aid for older adults describing the kitchen picture, for caregivers and primary care clinics. **Experimental research prototype. Not a diagnosis, and not cleared by ANVISA or the FDA.**
-- **Output:** an attention level from 0 to 100. Higher means more warning signs. It is not a grade and not the chance of having dementia.
+- **Intended use:** research on a possible early prompt for a memory check, with older adults describing the kitchen picture. It is not ready for use in care. **Experimental research prototype. Not a diagnosis, and not cleared by ANVISA or the FDA.**
+- **Output:** a warning-sign level from 0 to 100. It shows how closely the wording of one description resembles transcripts from people with dementia in this English dataset. It is not a grade, not the chance of having dementia, and not validated in Portuguese or Spanish.
 - **Runtime:** scoring runs in the browser through `onnxruntime-web` (WASM), with a TypeScript linear fallback. Transcription is a separate step: Groq with consent, the browser's speech recognition (which may use its vendor's service), or typed text.
 - **Python and TypeScript parity:** both read the same word lists (`lib/nlp/lexicon.json`). On all 497 transcripts, checked offline, tokens and float32 inputs were identical and no rounded score differed. ONNX differs from scikit-learn by at most 2.33e-07, and the fallback from ONNX by at most 1.46e-07. `tests/parity.test.ts` repeats the check on synthetic text; no clinical transcript is stored in this repository.
 

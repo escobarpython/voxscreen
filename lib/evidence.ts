@@ -44,6 +44,7 @@ export const SOURCES: { name: string; url: string }[] = [
   { name: "WHO: dementia fact sheet", url: "https://www.who.int/news-room/fact-sheets/detail/dementia" },
   { name: "WHO EB156/36", url: "https://apps.who.int/gb/ebwha/pdf_files/EB156/B156_36-en.pdf" },
   { name: "Age and Ageing 2026 (Brazil)", url: "https://doi.org/10.1093/ageing/afag163" },
+  { name: "ELSI-Brazil study 2026", url: "https://doi.org/10.1002/gps.70219" },
 ];
 
 export const EVIDENCE = {
@@ -52,9 +53,9 @@ export const EVIDENCE = {
     lede: "VoxScreen is an experimental research prototype, not cleared by ANVISA or the FDA. Every figure here comes from English transcripts, not from real use.",
     estimate: {
       title: "If 1,000 older adults used it",
-      tag: "Estimate",
+      tag: "Hypothetical estimate, not observed",
       flagged: "people would be flagged for a second check, if 100 of the 1,000 have dementia.",
-      basis: "This applies our English cross-validation rates to an example group. Nobody has tested whether they hold in real use.",
+      basis: "Assumptions: {withDementia} of {people} have dementia (10%), with {sens}% sensitivity and {spec}% specificity from the internal English test. Counts are rounded. Nobody has tested whether these rates hold in real use.",
       found: ["Have dementia and are flagged", "{found} of {withDementia}. The other {missed} would be missed."],
       alarms: ["Do not have dementia but are flagged", "{falseAlarms} of {without}. These are false alarms, so a flag only means a proper check is worth it."],
       notes: [
@@ -105,9 +106,10 @@ export const EVIDENCE = {
       title: "What comes next",
       tag: "Planned, no partner yet",
       steps: [
-        ["Usability test", "3 to 5 older adults or caregivers, in Portuguese, with consent, in February or March 2027."],
-        ["Advisor and clinic", "Look for a PUCRS faculty advisor and one public clinic (UBS) in Porto Alegre."],
-        ["Small pilot", "About 5 health workers and 30 older adults, only after ethics approval. The clinic's own test decides any referral."],
+        ["Usability test", "3 to 5 older adults or caregivers, in Portuguese, in February or March 2027. No consent, no test."],
+        ["Advisor and clinic", "Look for a PUCRS faculty advisor and one public clinic (UBS) in Porto Alegre. Without both, the plan stops here."],
+        ["Ethics approval", "The advisor and clinic help prepare the request. Without approval, no pilot."],
+        ["Small pilot", "About 5 health workers and 30 older adults, to test the workflow. Thirty people cannot show accuracy. The clinic's own test decides any referral."],
       ],
     },
     sources: "Sources",
@@ -117,9 +119,9 @@ export const EVIDENCE = {
     lede: "O VoxScreen é um protótipo de pesquisa experimental, sem registro na ANVISA ou na FDA. Todos os números aqui vêm de transcrições em inglês, não do uso real.",
     estimate: {
       title: "Se 1.000 pessoas idosas usassem",
-      tag: "Estimativa",
+      tag: "Estimativa hipotética, não observada",
       flagged: "pessoas seriam sinalizadas para uma segunda avaliação, se 100 das 1.000 tiverem demência.",
-      basis: "O cálculo aplica as taxas da validação cruzada em inglês a um grupo de exemplo. Ninguém testou se elas se mantêm no uso real.",
+      basis: "Premissas: {withDementia} de {people} têm demência (10%), com {sens}% de sensibilidade e {spec}% de especificidade no teste interno em inglês. Os números são arredondados. Ninguém testou se essas taxas se mantêm no uso real.",
       found: ["Têm demência e são sinalizadas", "{found} de {withDementia}. As outras {missed} passariam sem alerta."],
       alarms: ["Não têm demência, mas são sinalizadas", "{falseAlarms} de {without}. São alarmes falsos, então um alerta só quer dizer que vale a pena fazer uma avaliação."],
       notes: [
@@ -170,9 +172,10 @@ export const EVIDENCE = {
       title: "Próximas etapas",
       tag: "Planejado, ainda sem parceiro",
       steps: [
-        ["Teste de usabilidade", "De 3 a 5 pessoas idosas ou cuidadores, em português, com consentimento, em fevereiro ou março de 2027."],
-        ["Orientação e clínica", "Procurar um professor orientador na PUCRS e uma UBS em Porto Alegre."],
-        ["Piloto pequeno", "Cerca de 5 agentes de saúde e 30 pessoas idosas, só depois da aprovação ética. O teste da própria clínica decide os encaminhamentos."],
+        ["Teste de usabilidade", "De 3 a 5 pessoas idosas ou cuidadores, em português, em fevereiro ou março de 2027. Sem consentimento, não há teste."],
+        ["Orientação e clínica", "Procurar um professor orientador na PUCRS e uma UBS em Porto Alegre. Sem os dois, o plano para aqui."],
+        ["Aprovação ética", "O orientador e a clínica ajudam a preparar o pedido. Sem aprovação, não há piloto."],
+        ["Piloto pequeno", "Cerca de 5 agentes de saúde e 30 pessoas idosas, para testar o fluxo de trabalho. Trinta pessoas não bastam para medir a precisão. O teste da própria clínica decide os encaminhamentos."],
       ],
     },
     sources: "Fontes",
@@ -182,9 +185,9 @@ export const EVIDENCE = {
     lede: "VoxScreen es un prototipo de investigación experimental, sin autorización de ANVISA ni de la FDA. Todas las cifras vienen de transcripciones en inglés, no del uso real.",
     estimate: {
       title: "Si lo usaran 1.000 personas mayores",
-      tag: "Estimación",
+      tag: "Estimación hipotética, no observada",
       flagged: "personas recibirían una alerta para una segunda evaluación, si 100 de las 1.000 tienen demencia.",
-      basis: "El cálculo aplica las tasas de la validación cruzada en inglés a un grupo de ejemplo. Nadie ha probado si se mantienen en el uso real.",
+      basis: "Supuestos: {withDementia} de {people} tienen demencia (10%), con {sens}% de sensibilidad y {spec}% de especificidad en la prueba interna en inglés. Las cifras están redondeadas. Nadie ha probado si estas tasas se mantienen en el uso real.",
       found: ["Tienen demencia y reciben alerta", "{found} de {withDementia}. Las otras {missed} pasarían sin alerta."],
       alarms: ["No tienen demencia, pero reciben alerta", "{falseAlarms} de {without}. Son falsas alarmas, así que una alerta solo indica que vale la pena una evaluación."],
       notes: [
@@ -235,9 +238,10 @@ export const EVIDENCE = {
       title: "Próximas etapas",
       tag: "Planificado, aún sin socio",
       steps: [
-        ["Prueba de usabilidad", "De 3 a 5 personas mayores o cuidadores, en portugués, con consentimiento, en febrero o marzo de 2027."],
-        ["Orientación y clínica", "Buscar un profesor orientador en la PUCRS y una clínica pública (UBS) en Porto Alegre."],
-        ["Piloto pequeño", "Unos 5 agentes de salud y 30 personas mayores, solo tras la aprobación ética. La prueba de la propia clínica decide las derivaciones."],
+        ["Prueba de usabilidad", "De 3 a 5 personas mayores o cuidadores, en portugués, en febrero o marzo de 2027. Sin consentimiento, no hay prueba."],
+        ["Orientación y clínica", "Buscar un profesor orientador en la PUCRS y una clínica pública (UBS) en Porto Alegre. Sin ambos, el plan se detiene aquí."],
+        ["Aprobación ética", "El orientador y la clínica ayudan a preparar la solicitud. Sin aprobación, no hay piloto."],
+        ["Piloto pequeño", "Unos 5 agentes de salud y 30 personas mayores, para probar el flujo de trabajo. Treinta personas no bastan para medir la precisión. La prueba de la propia clínica decide las derivaciones."],
       ],
     },
     sources: "Fuentes",

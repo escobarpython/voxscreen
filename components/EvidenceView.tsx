@@ -6,7 +6,7 @@ import Icon from "./Icon";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
-const PILOT_ICONS = ["look", "care", "clinic"] as const;
+const PILOT_ICONS = ["look", "care", "result", "clinic"] as const;
 const FIGURES = { ...ESTIMATE, ...FAIRNESS, ...METHOD } as unknown as Record<string, number>;
 
 export default function EvidenceView() {
@@ -40,7 +40,7 @@ export default function EvidenceView() {
               <div>
                 <p className="auc">{ESTIMATE.flagged}</p>
                 <p className="auc-plain">{c.estimate.flagged}</p>
-                <p>{c.estimate.basis}</p>
+                <p>{fill(c.estimate.basis)}</p>
               </div>
               <div className="rates">
                 {rates.map(({ copy: [name, detail], value, of }) => (

@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { assembleResultAsync, toSession } from "@/lib/analysis/assemble";
 import type { AnalysisResult } from "@/lib/analysis/types";
@@ -20,7 +21,7 @@ import {
   subscribeProfiles,
   subscribeSessions,
 } from "@/lib/history/sessions";
-import { FLOW, RESULT } from "@/lib/copy";
+import { FLOW, HOME, RESULT } from "@/lib/copy";
 import { localeFor } from "@/lib/i18n";
 import type { ServiceWord } from "@/lib/nlp/timing";
 import { MODEL_CARD } from "@/lib/scoring/model";
@@ -98,9 +99,9 @@ const COPY = {
     modeCloud: "Whisper na nuvem (Groq)",
     modeLocal: "Fala do Navegador (sem Groq)",
     consentText:
-      "Concordo em enviar apenas este áudio para a API da Groq para transcrição. O VoxScreen não armazena gravações em servidor.",
+      "Concordo em enviar este áudio à Groq, um serviço na nuvem, para transcrição. Esta opção vale só para a Groq. O VoxScreen não armazena gravações em servidor.",
     localNote:
-      "Usa a Web Speech API do navegador sem enviar áudio à Groq (o navegador pode usar o serviço de voz do fabricante/SO). Para não usar nenhum serviço de voz, edite ou digite a transcrição manualmente após gravar.",
+      "Nada vai para a Groq, mas a fala do navegador pode enviar o áudio ao serviço de voz do fabricante, fora do aparelho. Se o navegador não tiver reconhecimento de fala, você digita o texto e o áudio fica no aparelho.",
     try1: "Amostra 1",
     try2: "Amostra 2",
     partial: "Não conseguimos escrever automaticamente o que você disse",
@@ -112,11 +113,11 @@ const COPY = {
     acousticOnlyBadge: "Só o som da voz — sem análise das palavras",
     new: "Nova gravação",
     other: "Ver a outra amostra",
-    low: "Baixa atenção",
-    moderate: "Atenção moderada",
-    elevated: "Atenção elevada",
+    low: "Nível baixo",
+    moderate: "Nível moderado",
+    elevated: "Nível alto",
     inconclusive: "Ainda não deu para concluir",
-    disclaimer: "Protótipo de pesquisa experimental, sem registro na ANVISA ou na FDA. É uma triagem vocal indicativa: não é um diagnóstico médico nem substitui avaliação clínica.",
+    disclaimer: "Protótipo de pesquisa experimental, sem registro na ANVISA ou na FDA. Não é um teste de triagem validado nem um diagnóstico, e não substitui avaliação clínica.",
     insights: "O que mais se destacou nesta gravação",
     icuTitle: "Cobertura semântica da cena (ICUs)",
     icuMentioned: "Mencionados",
@@ -198,9 +199,9 @@ const COPY = {
     modeLabel: "Transcription mode",
     modeCloud: "Cloud Whisper (Groq)",
     modeLocal: "Browser Speech (no Groq)",
-    consentText: "I consent to send this audio clip to Groq API for transcription. VoxScreen does not store recordings on any server.",
+    consentText: "I agree to send this audio to Groq, a cloud service, for transcription. This box covers Groq only. VoxScreen does not store recordings on any server.",
     localNote:
-      "Uses the browser Web Speech API without sending audio to Groq (your browser may still use its OS/vendor speech service). To avoid any speech service, edit or type the transcript manually after recording.",
+      "Nothing goes to Groq, but browser speech may send your audio to the browser maker's speech service, off this device. If your browser has no speech recognition, you type the text and the audio stays here.",
     try1: "Sample 1",
     try2: "Sample 2",
     partial: "We couldn't write down what you said automatically",
@@ -212,12 +213,12 @@ const COPY = {
     acousticOnlyBadge: "Voice sound only — words not analyzed",
     new: "New recording",
     other: "Try the other sample",
-    low: "Low attention",
-    moderate: "Moderate attention",
-    elevated: "Elevated attention",
+    low: "Low level",
+    moderate: "Moderate level",
+    elevated: "High level",
     inconclusive: "Not enough to conclude yet",
     disclaimer:
-      "Experimental research prototype, not cleared by ANVISA or the FDA. It offers indicative voice screening: not a medical diagnosis, and no replacement for clinical evaluation.",
+      "Experimental research prototype, not cleared by ANVISA or the FDA. It is not a validated screening test or a diagnosis, and it does not replace clinical evaluation.",
     insights: "What stood out in this recording",
     icuTitle: "Semantic scene coverage (ICUs)",
     icuMentioned: "Mentioned",
@@ -299,9 +300,9 @@ const COPY = {
     modeLabel: "Modo de transcripción",
     modeCloud: "Whisper en la nube (Groq)",
     modeLocal: "Voz del Navegador (sin Groq)",
-    consentText: "Acepto enviar este audio a la API de Groq para su transcripción. VoxScreen no guarda grabaciones en servidores.",
+    consentText: "Acepto enviar este audio a Groq, un servicio en la nube, para su transcripción. Esta casilla vale solo para Groq. VoxScreen no guarda grabaciones en servidores.",
     localNote:
-      "Usa la Web Speech API del navegador sin enviar audio a Groq (el navegador puede usar el servicio de voz del sistema/fabricante). Para no usar ningún servicio de voz, edita o escribe la transcripción manualmente tras grabar.",
+      "Nada va a Groq, pero la voz del navegador puede enviar el audio al servicio de voz del fabricante, fuera del equipo. Si tu navegador no reconoce la voz, escribes el texto y el audio se queda en el equipo.",
     try1: "Muestra 1",
     try2: "Muestra 2",
     partial: "No pudimos escribir automáticamente lo que dijiste",
@@ -313,11 +314,11 @@ const COPY = {
     acousticOnlyBadge: "Solo el sonido de la voz — sin análisis de las palabras",
     new: "Nueva grabación",
     other: "Probar la otra muestra",
-    low: "Atención baja",
-    moderate: "Atención moderada",
-    elevated: "Atención elevada",
+    low: "Nivel bajo",
+    moderate: "Nivel moderado",
+    elevated: "Nivel alto",
     inconclusive: "Todavía no se pudo concluir",
-    disclaimer: "Prototipo de investigación experimental, sin autorización de ANVISA ni de la FDA. Es un cribado vocal indicativo: no es un diagnóstico médico ni sustituye una evaluación clínica.",
+    disclaimer: "Prototipo de investigación experimental, sin autorización de ANVISA ni de la FDA. No es una prueba de cribado validada ni un diagnóstico, y no sustituye una evaluación clínica.",
     insights: "Qué destacó en esta grabación",
     icuTitle: "Cobertura semántica de la escena (ICUs)",
     icuMentioned: "Mencionados",
@@ -734,7 +735,7 @@ export default function ScreenView() {
       recRef.current = rec;
       chunksRef.current = [];
 
-      // Start 100% on-device Web Speech API recognition when Local mode is chosen
+      // Browser speech recognition. The browser may send audio to its maker's service.
       if (transcribeMode === "local") {
         const w = window as WindowWithWebSpeech;
         const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition;
@@ -979,6 +980,12 @@ export default function ScreenView() {
     : "";
   // Inconclusive results come from the acoustic panel alone, so they do not carry the model's name.
   const versionLabel = result?.ml ? `Vox-1 · ${result.algorithmVersion}` : result?.algorithmVersion;
+  const fillEvidence = (text: string) =>
+    text
+      .replace("{samples}", String(MODEL_CARD.samples))
+      .replace("{threshold}", fmt(MODEL_CARD.highSensThreshold * 100, 1))
+      .replace("{sens}", fmt(MODEL_CARD.highSensSensitivity * 100, 1))
+      .replace("{spec}", fmt(MODEL_CARD.highSensSpecificity * 100, 1));
   const lowLimit = fmt(MODEL_CARD.highSensThreshold * 100, 1);
   const editLabel =
     lang === "pt" ? "Editar / completar transcrição" : lang === "es" ? "Editar / completar transcripción" : "Edit / complete transcript";
@@ -1183,6 +1190,9 @@ export default function ScreenView() {
                     ) : (
                       <p className="consent-note">{c.localNote}</p>
                     )}
+                    <p className="consent-note">
+                      <Link className="text-link" href="/#privacy">{HOME[lang].privacy.title}</Link>
+                    </p>
                     {err && (
                       <p role="alert" className="status">
                         {err}
@@ -1244,6 +1254,10 @@ export default function ScreenView() {
                 <button type="button" className="text-link" onClick={() => void runSample(2)}>
                   {c.try2}
                 </button>
+                <span>{r.evidence.samples}</span>
+                <Link className="text-link" href="/evidence">
+                  {r.evidence.link}
+                </Link>
               </p>
             )}
           </div>
@@ -1254,15 +1268,20 @@ export default function ScreenView() {
             <div className="print-meta">
               <h1>
                 {lang === "pt"
-                  ? "Resumo de Pesquisa da Triagem Vocal — VoxScreen"
+                  ? "VoxScreen: resumo de pesquisa de um protótipo"
                   : lang === "es"
-                    ? "Resumen de Investigación del Cribado Vocal — VoxScreen"
-                    : "VoxScreen Voice Screening Research Summary"}
+                    ? "VoxScreen: resumen de investigación de un prototipo"
+                    : "VoxScreen: research prototype summary"}
               </h1>
               <p>
                 {new Date(result.createdAt).toLocaleString(localeFor[lang])} · {resultProfileName} · {result.lang.toUpperCase()} ·{" "}
                 {result.source === "demo" ? c.demo : c.mic} · {versionLabel}
               </p>
+              {isSample && (
+                <p>
+                  <strong>{r.demoNote}</strong>
+                </p>
+              )}
               <p>
                 SNR: {fmt(result.quality.snrDb, 1)} dB ({result.quality.status}) ·{" "}
                 {lang === "pt" ? "Fala" : lang === "es" ? "Habla" : "Speech"}: {fmt(result.quality.speechDurationSec, 1)} s /{" "}
@@ -1419,8 +1438,21 @@ export default function ScreenView() {
                     </p>
                   )}
                   <p className="ethics-note">{c.disclaimer}</p>
-                  <p className="ethics-note">{r.testNote}</p>
-                  <p className="ethics-note">{r.ageNote}</p>
+                  <section className="evidence-scope" aria-labelledby="evidence-scope-title">
+                    <h3 id="evidence-scope-title">{r.evidence.title}</h3>
+                    <dl>
+                      {r.evidence.rows.map(([name, detail]) => (
+                        <div key={name}>
+                          <dt>{fillEvidence(name)}</dt>
+                          <dd>{fillEvidence(detail)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p>{r.ageNote}</p>
+                    <Link className="text-link screen-only" href="/evidence">
+                      {r.evidence.link}
+                    </Link>
+                  </section>
                 </div>
               </section>
             </div>
@@ -1698,10 +1730,10 @@ export default function ScreenView() {
                                   ? "Las medidas de esta categoría quedaron dentro de las referencias."
                                   : "Measures in this group fell within reference ranges."
                               : lang === "pt"
-                                ? "Parte dos desvios das faixas de referência que veio desta categoria. Pausas e hesitações não entram no nível de atenção."
+                                ? "Parte dos desvios das faixas de referência que veio desta categoria. Pausas e hesitações não entram no nível de sinais de alerta."
                                 : lang === "es"
-                                  ? "Parte de las desviaciones de las referencias que vino de esta categoría. Las pausas y vacilaciones no entran en el nivel de atención."
-                                  : "Share of this recording's deviations from the reference ranges. Pauses and hesitations are not in the attention level."}
+                                  ? "Parte de las desviaciones de las referencias que vino de esta categoría. Las pausas y vacilaciones no entran en el nivel de señales de alerta."
+                                  : "Share of this recording's deviations from the reference ranges. Pauses and hesitations are not in the warning-sign level."}
                           </p>
                         </article>
                       ))}

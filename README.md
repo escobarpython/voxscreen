@@ -1,15 +1,17 @@
-# VoxScreen — Indicative Vocal & Linguistic Cognitive Screening
+# VoxScreen: a research prototype on speech and memory
 
 [![CI](https://github.com/escobarpython/voxscreen/actions/workflows/ci.yml/badge.svg)](https://github.com/escobarpython/voxscreen/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1B4D3E.svg)](LICENSE)
 
 **Live app: [voxscreen.sterra.dev](https://voxscreen.sterra.dev)** · [Evidence and limits](https://voxscreen.sterra.dev/evidence) · [Model card](ml/MODEL_CARD.md) · [Devpost text](docs/DEVPOST_SUBMISSION.md)
 
-**VoxScreen is a prototype speaking task, designed to take about a minute, meant to come before a clinician's memory assessment.** A person describes a kitchen picture out loud. The app shows which of 12 details they mentioned, an attention level from 0 to 100, and what to do next. It runs in a phone's browser and needs no account. The time real users need has not been measured.
+**VoxScreen is a prototype speaking task, designed to take about a minute, meant to come before a clinician's memory assessment.** A person describes a kitchen picture out loud. The app shows which of 12 details they mentioned, a warning-sign level from 0 to 100, and what to do next. It runs in a phone's browser and needs no account. The time real users need has not been measured.
 
 **Free app; MIT code; model weights non-commercial.**
 
-> **Experimental research prototype.** Not a diagnosis, not a medical device, and not cleared by ANVISA or the FDA. The level counts warning signs; it is not the chance of having dementia. A low level does not rule out dementia.
+> **Experimental research prototype.** Not a diagnosis, not a medical device, and not cleared by ANVISA or the FDA. Not a validated screening test. A low level does not rule out dementia.
+
+**What the 0–100 number means.** The warning-sign level shows how closely the wording of one description resembles transcripts from people with dementia in an English dataset. It is not a probability, not a diagnosis, and not validated in Portuguese or Spanish.
 
 **Try it**
 1. Open [Sample 2](https://voxscreen.sterra.dev/screen?sample=2), a synthetic low-detail description.
@@ -40,19 +42,19 @@ Details: [evidence page](https://voxscreen.sterra.dev/evidence) · [model card](
 ## Why it matters
 
 - **Worldwide:** 57 million people were living with dementia in 2021, over 60% of them in low- and middle-income countries, with nearly 10 million new cases every year. These are estimates ([WHO fact sheet, 26 October 2026](https://www.who.int/news-room/fact-sheets/detail/dementia)).
-- **Diagnosis:** the median diagnostic rate was 62% in the 17 high-income countries that reported it, and 6% in the 14 low- and middle-income countries that did, in 2024 ([WHO EB156/36, 11 December 2024](https://apps.who.int/gb/ebwha/pdf_files/EB156/B156_36-en.pdf), paragraph 23).
-- **Brazil:** an estimated 84.3% of people aged 60+ with dementia had no diagnosis in 2024 ([Age and Ageing, 2026](https://doi.org/10.1093/ageing/afag163)).
-- **Schooling:** among illiterate Brazilians aged 60+ who met dementia criteria, 93.9% had no diagnosis, in a 2015–16 survey ([ELSI-Brazil study, 2026](https://doi.org/10.1002/gps.70219) ([abstract](https://ifp.nyu.edu/2026/journal-article-abstracts/gps-70219/))).
+- **Diagnosis:** the median diagnostic rate was 62% in the 17 high-income countries that reported it, and 6% in the 14 low- and middle-income countries that did, in 2024. Only 37 of the 78 countries in that WHO survey could report a rate, and their overall median was 26% ([WHO EB156/36, 11 December 2024](https://apps.who.int/gb/ebwha/pdf_files/EB156/B156_36-en.pdf), paragraph 23).
+- **Brazil:** an estimated 84.3% of people aged 60+ with dementia had no diagnosis in 2024. This is a model that uses public health system (SUS) prescriptions for Alzheimer's medicines to estimate who was diagnosed; its uncertainty range is 81.5% to 86.4% ([Age and Ageing, 2026](https://doi.org/10.1093/ageing/afag163)).
+- **Schooling:** among illiterate Brazilians aged 60+ who met dementia criteria, 93.9% had no diagnosis, in a 2015–16 survey ([ELSI-Brazil study, 2026](https://doi.org/10.1002/gps.70219) ([abstract](https://ifp.nyu.edu/2026/journal-article-abstracts/gps-70219/))). The two Brazil figures come from different methods and years, so they should not be compared directly.
 
 ### What it could mean for 1,000 older adults
 
-**This is an estimate, not a result.** It assumes 100 of the 1,000 have dementia and that the English test rates hold in real use. Nobody has tested that.
+**Hypothetical, not observed.** Assumptions: 100 of the 1,000 have dementia (10%), and the internal English test rates hold in real use (85.2% sensitivity, 73.9% specificity). Nobody has tested that. Counts are rounded.
 
 | | Flagged | Not flagged |
 |---|---:|---:|
-| 100 with dementia | 85 | 15 missed |
-| 900 without dementia | 235 by mistake | 665 |
-| **Total** | **320** | **680** |
+| 100 with dementia | about 85 | about 15 missed |
+| 900 without dementia | about 235 by mistake | about 665 |
+| **Total** | **about 320** | **about 680** |
 
 About 1 in 4 flagged people would have dementia, so every flag needs a second check. Not being flagged does not rule dementia out.
 
@@ -63,7 +65,7 @@ About 1 in 4 flagged people would have dementia, so every flag needs a second ch
 | **RUDAS** | Short tasks and questions | Health worker | [2018, Rio de Janeiro](https://www.scielo.br/j/rbp/a/35VyJZ39JDNjBzRXkgM3j7z/?lang=en): 135 people over 60, hospital and research-centre patients and controls | For Alzheimer's dementia, 81.5% sensitivity, 76.1% specificity. With up to 4 years of schooling, 67.7% and 78.9% |
 | **Mini-Cog** | Word recall and clock drawing | Health worker | [2009, Rio de Janeiro](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5619223/): 211 older adults with up to 4 years of schooling, outpatient clinic | 60% sensitivity, 65% specificity. The authors advise against it for this group |
 | **MoCA-Basic** | Tasks made for people with little schooling | Health worker | [2015, Thailand](https://doi.org/10.1111/jgs.13820): older adults with little or no schooling | For mild impairment, 81% sensitivity, 86% specificity |
-| **TELL** | Speech tasks in a web app | Researchers and clinicians | [2023 announcement](https://www.gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health): 10 sites in six countries | Available in English, Spanish and Portuguese. No accuracy figure on that page |
+| **TELL** | Speech tasks in a web app, in person or by video call | An examiner | [2024 paper on version 2.0](https://karger.com/dem/article/54/2/96/913869/Toolkit-to-Examine-Lifelike-Language-v-2-0): the first version reached over 20 sites in 14 countries ([10 sites in six countries in 2023](https://www.gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health)) | Tasks in English, Spanish, Portuguese, French and Swahili. We found no overall accuracy figure for the toolkit in the parts we read |
 | **Novoic** | Story recall on a phone, at home | Self, within a study | [2022, UK](https://doi.org/10.1002/dad2.12366): 133 English speakers recruited through trial registries | AUC 0.85 for mild impairment or mild Alzheimer's |
 | **ki:elements** | Word-list and word-naming tasks, by phone or app | Automated, for trials | [2022, Netherlands and Scotland](https://karger.com/dib/article/6/3/107/823131/Validation-of-the-Remote-Automated-ki-e-Speech): memory clinic and research cohort | Its score follows a standard memory test and differs between clinical groups |
 | **Winterlight** | Speech tasks | Trial teams | [2023 company announcement](https://cambridgecognition.com/cambridge-cognition-and-winterlight-labs-aquisition/) | Joined Cambridge Cognition, for use in clinical trials |
@@ -73,7 +75,7 @@ About 1 in 4 flagged people would have dementia, so every flag needs a second ch
 
 **Do not rank these numbers.** The people, conditions and settings differ. Being available is also not the same as being proven: none of the sources above shows that the general public can screen themselves unsupervised, and neither does VoxScreen.
 
-Scoring picture descriptions with a simple model is an established research method, as in the [ADReSS challenge](https://arxiv.org/abs/2004.06833). [TELL](https://www.gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health) already offers speech tasks in Portuguese, Spanish and English to researchers and clinicians, and [Canary Speech](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-) gives clinicians decision support from at least 40 seconds of speech. VoxScreen does not claim a new detection method.
+Scoring picture descriptions with a simple model is an established research method, as in the [ADReSS challenge](https://arxiv.org/abs/2004.06833). [TELL](https://karger.com/dem/article/54/2/96/913869/Toolkit-to-Examine-Lifelike-Language-v-2-0) already offers speech tasks in Portuguese and at least four other languages, and had reached over 20 sites in 14 countries by 2024, and [Canary Speech](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-) gives clinicians decision support from at least 40 seconds of speech. VoxScreen does not claim a new detection method.
 
 What differs is the design. It is made for families, it colours in on the picture what it found in the person's words, and it gives no number when it cannot judge. It also publishes the bias test it fails. Where a trained person is available, RUDAS is the better-proven choice.
 
@@ -83,7 +85,18 @@ What differs is the design. It is made for families, it colours in on the pictur
 
 **Today:** anyone can open the link on a phone. The instructions are spoken, and the result can be read aloud. The consent choice is written, so a caregiver may need to help.
 
-**Pilot plan (no partner yet):** after the school holidays (February or March 2027), a consented usability test in Portuguese with 3 to 5 older adults or caregivers. Then look for a PUCRS faculty advisor and one public clinic (UBS) in Porto Alegre. After ethics approval, a small pilot with about 5 community health workers and 30 older adults. The clinic's own test decides any referral.
+**Pilot plan (no partner yet).** The steps run in this order, and each one can stop the plan:
+
+| Step | Go only if | If not |
+|---|---|---|
+| 1. Usability test in Portuguese, 3 to 5 people (February or March 2027) | Each person gives written consent | No test |
+| 2. Faculty advisor and one public clinic (UBS) | Both agree | The plan stops here |
+| 3. Ethics review | The committee approves | No pilot |
+| 4. Workflow pilot, about 5 community health workers and 30 older adults | Steps 1 to 3 are done | Not started |
+
+**Thirty people cannot show accuracy.** The pilot tests whether the steps work. Accuracy in Portuguese needs its own, larger study.
+
+The clinic's own test decides any referral.
 - [Pilot protocol](docs/PILOT_PROTOCOL.md): measures, stop rules, costs and who maintains it
 - [Usability test kit, in Portuguese](docs/USABILITY_TEST_KIT_PT.md): prepared for a future test
 
@@ -147,10 +160,10 @@ Vox-2, a heavier experimental model, is **not shipped**: see [docs/VOX2_EXPERIME
 
 ## Architecture & Safety Features
 
-- **Attention level, not a grade:** The 0–100 level comes only from Vox-1 (`voxscreen_model.onnx`). Higher means more warning signs; it is not a probability of dementia. In English it is labelled low, moderate or high, with the first cut-off at the high-sensitivity threshold (`≥ 0.393`). Acoustic measures (pauses, SNR, pitch, jitter) appear in a separate panel and never change the level.
+- **Warning-sign level, not a grade:** The 0–100 level comes only from Vox-1 (`voxscreen_model.onnx`). Higher means the wording is closer to the dementia transcripts; it is not a probability of dementia. In English it is labelled low, moderate or high, with the first cut-off at the high-sensitivity threshold (`≥ 0.393`). Acoustic measures (pauses, SNR, pitch, jitter) appear in a separate panel and never change the level.
 - **Inconclusive instead of a guess:** No level is shown for unusable audio, fewer than 40 words, fewer than 3 scene elements, unrelated or repetitive speech, an unrecognised language, or speech unlike the training transcripts. The person is asked to record again, and the transcript can be corrected and re-scored.
 - **Portuguese and Spanish are experimental:** 10 of the 18 inputs depend on English grammar and are held neutral, leaving 8. The level is shown without a low, moderate or high label, because no threshold has been validated in either language.
-- **Explicit LGPD/Privacy Opt-In:** Cloud transcription (`/api/transcribe` via Groq Whisper Large v3 Turbo) is **unchecked by default** and enforced server-side (HTTP 403 without explicit `consent=true`). Users can also choose **Browser Speech (no Groq)** (uses browser Web Speech API without Groq) or edit/type the transcript manually. Scoring always runs on the device. VoxScreen stores no recordings on a server, but Groq [may log transcription requests for up to 30 days](https://console.groq.com/docs/your-data).
+- **Explicit LGPD/Privacy Opt-In:** Cloud transcription (`/api/transcribe` via Groq Whisper Large v3 Turbo) is **unchecked by default** and enforced server-side (HTTP 403 without explicit `consent=true`). The consent box covers Groq only. **Browser Speech (no Groq)** sends nothing to Groq, but the browser may send audio to its maker's speech service. If the browser has no speech recognition, the person types the text and the audio stays on the device. Scoring always runs on the device. VoxScreen stores no recordings on a server, but Groq [may log transcription requests for up to 30 days](https://console.groq.com/docs/your-data).
 - **Longitudinal Caregiver / UBS Workflow:** Multi-participant profiles in `localStorage`, personal baseline (`Δ` vs. prior real sessions strictly filtered by **same language, same engine mode, and same model version**, currently voxscreen-pitt-onnx-v2.9, excluding demos, inconclusive runs, and sessions from earlier versions), **JSON & CSV export** (with formula-injection escaping), and printable A4 research summary locked to the session's own participant.
 - **Two Levels of Detail:** The person sees one scene, one record button and a plain-language result with next steps. A collapsible **Detailed view** holds the speech timeline, pause list, annotated transcript and editor, ICU coverage, all measures, the model card with feature contributions, and longitudinal history with exports. The PDF report always prints in full, whichever section is open.
 - **Security Headers & Accessibility:** Full security headers including **Content-Security-Policy** (compatible with Next.js + ONNX WASM + Web Workers), recorded spoken instructions (with Web Speech Synthesis as fallback), large text by default with a toggle, and EN / PT-BR / ES UI (with translated experimental cross-lingual notices for PT/ES).
@@ -159,7 +172,7 @@ Vox-2, a heavier experimental model, is **not shipped**: see [docs/VOX2_EXPERIME
 
 ## Local Development & Reproducibility
 
-**This repository and the live site can differ.** The README describes the code checked in here. The live site shows the last deployment, which may be older. Quick check: if [/evidence](https://voxscreen.sterra.dev/evidence) has no section called "How firm the figures are", the live site is behind. To see this exact version, run it locally as below.
+**This repository and the live site can differ.** The README describes the code checked in here. The live site shows the last deployment, which may be older. Quick check: if [/evidence](https://voxscreen.sterra.dev/evidence) does not say "Hypothetical estimate, not observed", the live site is behind. To see this exact version, run it locally as below.
 
 ```bash
 # 1. Install & run the Next.js app

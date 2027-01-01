@@ -130,7 +130,9 @@ export default function HomeView() {
                   </article>
                 ))}
               </div>
-              <p className="fine compare-note">{c.compare.note}</p>
+              <p className="fine compare-note">
+                {c.compare.note} <Link href="/evidence">{c.evidence.more}</Link>
+              </p>
             </div>
           </div>
         </section>
