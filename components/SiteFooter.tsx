@@ -36,7 +36,7 @@ export default function SiteFooter() {
         </nav>
         <nav className="footer-col" aria-label={c.resources}>
           <h2>{c.resources}</h2>
-          <Link href="/#evidence">{c.evidence}</Link>
+          <Link href="/evidence">{c.evidence}</Link>
           <Link href="/#privacy">{c.privacy}</Link>
           <a href={`${REPO}/blob/main/ml/MODEL_CARD.md`}>{c.modelCard}</a>
           <a href={REPO}>{c.source}</a>

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import benchmark from "@/ml/benchmark.json";
 import metadata from "@/public/models/model_metadata.json";
 import { CHROME, FLOW, HISTORY_PAGE, HOME, META, RESULT } from "@/lib/copy";
+import { EVIDENCE } from "@/lib/evidence";
 import { MODEL_CARD } from "@/lib/scoring/model";
 
 const read = (file: string) => readFileSync(path.resolve(__dirname, "..", file), "utf8");
@@ -17,7 +18,7 @@ const at = (tree: unknown, leaf: string) =>
   leaf.split("/").slice(1).reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], tree);
 
 describe("Interface copy and disclosure", () => {
-  it.each(Object.entries({ CHROME, FLOW, HISTORY_PAGE, HOME, META, RESULT }))("%s is complete in every language", (_name, copy) => {
+  it.each(Object.entries({ CHROME, EVIDENCE, FLOW, HISTORY_PAGE, HOME, META, RESULT }))("%s is complete in every language", (_name, copy) => {
     const keys = leaves(copy.en).sort();
     for (const lang of ["pt", "es"] as const) {
       expect(leaves(copy[lang]).sort()).toEqual(keys);
