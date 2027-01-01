@@ -18,8 +18,8 @@ const MARK_CLASS: Record<Exclude<WordMark, "">, string> = {
   hesitation: "said hesitation",
   repetition: "said repetition",
 };
-/** People without a diagnosis worldwide, out of 100. */
-const UNDIAGNOSED = 75;
+/** Older people with dementia but no diagnosis in Brazil, out of 100 (84.3% in 2024, Age and Ageing 2026). */
+const UNDIAGNOSED = 84;
 
 /** One hundred people; the filled dots are the ones with a diagnosis. */
 function Dots({ missing }: { missing: number }) {

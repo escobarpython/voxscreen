@@ -84,11 +84,12 @@ describe("Landing page", () => {
     expect(c.evidence.limits[2][1]).toContain("5–10%");
 
     const readme = read("README.md").replaceAll("**", "");
-    for (const fact of ["55 million people", "10 million new cases every year (WHO, 2023)", "~75% of people with dementia", "up to 90% in low- and middle-income"])
+    for (const fact of ["57 million people", "nearly 10 million new cases every year", "over 60% of them in low- and middle-income countries", "84.3% of people aged 60+ with dementia had no diagnosis in 2024"])
       expect(readme).toContain(fact);
-    expect(c.why.facts[0][0]).toContain("55");
+    expect(c.why.facts[0][0]).toContain("57");
     expect(c.why.facts[1][0]).toContain("10");
-    expect(c.why.gaps.map(([value]) => value.match(/\d+/)![0])).toEqual(["75", "90"]);
+    expect(c.why.gaps.map(([value]) => value.match(/\d+/)![0])).toEqual(["84", "60"]);
+    expect(read("components/HomeView.tsx")).toContain("const UNDIAGNOSED = 84;");
     expect(c.faq[2][1]).toContain(String(MIN_SCORED_WORDS));
     expect(c.faq[2][1]).toContain(String(MIN_SCENE_ELEMENTS));
     expect(c.faq[3][1]).toContain(String(FEATURE_NAMES.length));

@@ -15,7 +15,7 @@ export const CHROME = {
     mainNav: "Navegação principal",
     fontSize: "Texto grande",
     language: "Idioma",
-    disclaimer: "Triagem vocal indicativa e monitoramento longitudinal. Não constitui diagnóstico médico nem substitui avaliação clínica.",
+    disclaimer: "Protótipo de pesquisa experimental, sem registro na ANVISA ou na FDA. É uma triagem vocal indicativa: não é um diagnóstico médico nem substitui avaliação clínica.",
     source: "Código aberto",
     modelCard: "Ficha do modelo",
     pauseMotion: "Pausar movimento",
@@ -37,7 +37,7 @@ export const CHROME = {
     fontSize: "Large text",
     language: "Language",
     disclaimer:
-      "Indicative vocal screening and longitudinal monitoring. This is not a medical diagnosis and does not replace clinical evaluation.",
+      "Experimental research prototype, not cleared by ANVISA or the FDA. It offers indicative voice screening: not a medical diagnosis, and no replacement for clinical evaluation.",
     source: "Source code",
     modelCard: "Model card",
     pauseMotion: "Pause motion",
@@ -58,7 +58,7 @@ export const CHROME = {
     mainNav: "Navegación principal",
     fontSize: "Texto grande",
     language: "Idioma",
-    disclaimer: "Cribado vocal indicativo y seguimiento longitudinal. No es un diagnóstico médico ni sustituye una evaluación clínica.",
+    disclaimer: "Prototipo de investigación experimental, sin autorización de ANVISA ni de la FDA. Es un cribado vocal indicativo: no es un diagnóstico médico ni sustituye una evaluación clínica.",
     source: "Código abierto",
     modelCard: "Ficha del modelo",
     pauseMotion: "Pausar movimiento",
@@ -129,15 +129,15 @@ export const HOME = {
     why: {
       title: "A maioria dos casos de demência não é diagnosticada.",
       facts: [
-        ["Mais de 55 milhões", "de pessoas vivem com demência no mundo"],
-        ["Cerca de 10 milhões", "de casos novos surgem a cada ano"],
+        ["57 milhões", "de pessoas viviam com demência no mundo em 2021"],
+        ["Quase 10 milhões", "de casos novos surgem a cada ano"],
       ],
       gaps: [
-        ["~75%", "sem diagnóstico no mundo"],
-        ["Até 90%", "sem diagnóstico em países de renda baixa e média"],
+        ["84,3%", "das pessoas com demência no Brasil, com 60 anos ou mais, não tinham diagnóstico em 2024"],
+        ["Mais de 60%", "das pessoas com demência vivem em países de renda baixa e média"],
       ],
       legend: ["Com diagnóstico", "Sem diagnóstico"],
-      source: "Fontes: OMS, 2023; Alzheimer's Disease International, World Alzheimer Report.",
+      source: "Fontes: OMS, ficha informativa sobre demência; Age and Ageing, 2026 (Brasil).",
     },
     howTitle: "Três passos, um minuto",
     steps: [
@@ -156,19 +156,19 @@ export const HOME = {
     },
     clinic: {
       title: "Para clínicas e equipes de saúde",
-      body: "Um primeiro passo de um minuto, sem especialista, que ajuda a decidir quem deve fazer a avaliação completa com MEEM ou MoCA. A equipe recebe a transcrição e um relatório em PDF.",
-      next: "Hoje o VoxScreen é um protótipo de pesquisa. Ainda falta validar com dados novos e com falantes de português e espanhol, e testar com uma equipe de atenção primária.",
+      body: "Um primeiro passo de um minuto, antes da avaliação do profissional. Pode ajudar a decidir quem avaliar primeiro com MEEM ou MoCA, mas não substitui nenhum deles. A equipe recebe a transcrição e um resumo de pesquisa em PDF.",
+      next: "Hoje o VoxScreen é um protótipo de pesquisa experimental. Ainda falta validar com dados novos e com falantes de português e espanhol, e testar com uma equipe de atenção primária.",
     },
     evidence: {
       title: "A evidência, com seus limites",
       plain: "Compare 100 pares de transcrições, uma de alguém com demência e uma de alguém sem. Em cerca de 87 pares, o Vox-1 deu o nível mais alto à pessoa com demência.",
-      auc: "de AUC em validação cruzada de 5 partes (IC 95% 0,844–0,904), com 497 transcrições clínicas em inglês do DementiaBank Pitt Corpus.",
+      auc: "de AUC em validação cruzada de 5 partes (IC 95% 0,843–0,904), com 497 transcrições clínicas em inglês do DementiaBank Pitt Corpus.",
       sensitivity: ["Sensibilidade", "218 de 256 transcrições de pessoas com demência foram sinalizadas; 38 passaram sem alerta."],
       specificity: ["Especificidade", "178 de 241 transcrições do grupo controle foram liberadas; 63 foram alarmes falsos."],
       threshold: "Taxas no limiar para atenção primária (nível 39,3)",
       limits: [
         ["Só validação interna", "Os dados não identificam os participantes, então a mesma pessoa pode estar no treino e no teste. Ainda sem dados externos."],
-        ["Treinado com idosos, em inglês", "Para pessoas mais jovens o resultado é menos certo. Português e espanhol são experimentais, sem validação clínica."],
+        ["Treinado com idosos, em inglês", "Para pessoas mais jovens o resultado é menos certo. Em inglês, um jeito informal de falar pode elevar o nível mesmo com os mesmos detalhes. Português e espanhol são experimentais, sem validação clínica."],
         ["Um alerta não é um achado", "Onde 5–10% das pessoas têm demência, estima-se que só 14,6–26,6% dos alertas estejam certos."],
       ],
       link: "Ler a ficha do modelo Vox-1",
@@ -224,15 +224,15 @@ export const HOME = {
     why: {
       title: "Most dementia goes undiagnosed.",
       facts: [
-        ["55 million+", "people live with dementia worldwide"],
-        ["~10 million", "new cases every year"],
+        ["57 million", "people were living with dementia worldwide in 2021"],
+        ["Nearly 10 million", "new cases every year"],
       ],
       gaps: [
-        ["~75%", "undiagnosed worldwide"],
-        ["Up to 90%", "undiagnosed in low- and middle-income countries"],
+        ["84.3%", "of people aged 60+ with dementia in Brazil had no diagnosis in 2024"],
+        ["Over 60%", "of people with dementia live in low- and middle-income countries"],
       ],
       legend: ["Diagnosed", "Undiagnosed"],
-      source: "Sources: WHO, 2023; Alzheimer's Disease International, World Alzheimer Report.",
+      source: "Sources: WHO dementia fact sheet; Age and Ageing, 2026 (Brazil).",
     },
     howTitle: "Three steps, one minute",
     steps: [
@@ -251,19 +251,19 @@ export const HOME = {
     },
     clinic: {
       title: "For clinics and health teams",
-      body: "A one-minute first step, no specialist needed, that helps you decide who should have the full assessment with MMSE or MoCA. Your team gets the transcript and a PDF report.",
-      next: "VoxScreen is a research prototype today. Still to do: validate it on new data and with Portuguese and Spanish speakers, and try it with a primary care team.",
+      body: "A one-minute first step before the clinician's assessment. It may help you decide who to assess first with MMSE or MoCA, and it replaces neither. Your team gets the transcript and a PDF research summary.",
+      next: "VoxScreen is an experimental research prototype today. Still to do: validate it on new data and with Portuguese and Spanish speakers, and try it with a primary care team.",
     },
     evidence: {
       title: "The evidence, with its limits",
       plain: "Take 100 pairs of transcripts, one from someone with dementia and one from someone without. In about 87 pairs, Vox-1 gave the higher level to the person with dementia.",
-      auc: "AUC in 5-fold cross-validation (95% CI 0.844–0.904) on 497 English clinical transcripts from the DementiaBank Pitt Corpus.",
+      auc: "AUC in 5-fold cross-validation (95% CI 0.843–0.904) on 497 English clinical transcripts from the DementiaBank Pitt Corpus.",
       sensitivity: ["Sensitivity", "218 of 256 transcripts from people with dementia were flagged; 38 were missed."],
       specificity: ["Specificity", "178 of 241 control transcripts were cleared; 63 were false alarms."],
       threshold: "Rates at the primary-care threshold (level 39.3)",
       limits: [
         ["Internal validation only", "The data does not identify participants, so the same person may be in both training and test. Not yet tested on outside data."],
-        ["Trained on older adults, in English", "Results for younger people are less certain. Portuguese and Spanish are experimental, with no clinical validation."],
+        ["Trained on older adults, in English", "Results for younger people are less certain. Casual or dialect wording can raise the level even when the details are the same. Portuguese and Spanish are experimental, with no clinical validation."],
         ["A flag is not a finding", "Where 5–10% of people have dementia, an estimated 14.6–26.6% of flags would be correct."],
       ],
       link: "Read the Vox-1 model card",
@@ -319,15 +319,15 @@ export const HOME = {
     why: {
       title: "La mayoría de los casos de demencia no se diagnostica.",
       facts: [
-        ["Más de 55 millones", "de personas viven con demencia en el mundo"],
-        ["Cerca de 10 millones", "de casos nuevos cada año"],
+        ["57 millones", "de personas vivían con demencia en el mundo en 2021"],
+        ["Casi 10 millones", "de casos nuevos cada año"],
       ],
       gaps: [
-        ["~75%", "sin diagnóstico en el mundo"],
-        ["Hasta 90%", "sin diagnóstico en países de ingresos bajos y medios"],
+        ["84,3%", "de las personas con demencia en Brasil, de 60 años o más, no tenían diagnóstico en 2024"],
+        ["Más del 60%", "de las personas con demencia viven en países de ingresos bajos y medios"],
       ],
       legend: ["Con diagnóstico", "Sin diagnóstico"],
-      source: "Fuentes: OMS, 2023; Alzheimer's Disease International, World Alzheimer Report.",
+      source: "Fuentes: OMS, nota descriptiva sobre demencia; Age and Ageing, 2026 (Brasil).",
     },
     howTitle: "Tres pasos, un minuto",
     steps: [
@@ -346,19 +346,19 @@ export const HOME = {
     },
     clinic: {
       title: "Para clínicas y equipos de salud",
-      body: "Un primer paso de un minuto, sin especialista, que ayuda a decidir quién debe hacer la evaluación completa con MMSE o MoCA. El equipo recibe la transcripción y un informe en PDF.",
-      next: "Hoy VoxScreen es un prototipo de investigación. Todavía falta validarlo con datos nuevos y con hablantes de portugués y español, y probarlo con un equipo de atención primaria.",
+      body: "Un primer paso de un minuto, antes de la evaluación del profesional. Puede ayudar a decidir a quién evaluar primero con MMSE o MoCA, pero no sustituye a ninguno. El equipo recibe la transcripción y un resumen de investigación en PDF.",
+      next: "Hoy VoxScreen es un prototipo de investigación experimental. Todavía falta validarlo con datos nuevos y con hablantes de portugués y español, y probarlo con un equipo de atención primaria.",
     },
     evidence: {
       title: "La evidencia, con sus límites",
       plain: "Toma 100 pares de transcripciones, una de alguien con demencia y otra de alguien sin ella. En unos 87 pares, Vox-1 dio el nivel más alto a la persona con demencia.",
-      auc: "de AUC en validación cruzada de 5 partes (IC 95% 0,844–0,904), con 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus.",
+      auc: "de AUC en validación cruzada de 5 partes (IC 95% 0,843–0,904), con 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus.",
       sensitivity: ["Sensibilidad", "218 de 256 transcripciones de personas con demencia fueron señaladas; 38 pasaron sin alerta."],
       specificity: ["Especificidad", "178 de 241 transcripciones del grupo de control fueron descartadas; 63 fueron falsas alarmas."],
       threshold: "Tasas en el umbral de atención primaria (nivel 39,3)",
       limits: [
         ["Solo validación interna", "Los datos no identifican a los participantes, así que la misma persona puede estar en entrenamiento y prueba. Aún sin datos externos."],
-        ["Entrenado con personas mayores, en inglés", "Para personas más jóvenes el resultado es menos seguro. Español y portugués son experimentales, sin validación clínica."],
+        ["Entrenado con personas mayores, en inglés", "Para personas más jóvenes el resultado es menos seguro. En inglés, una forma informal de hablar puede subir el nivel aunque los detalles sean los mismos. Español y portugués son experimentales, sin validación clínica."],
         ["Una alerta no es un hallazgo", "Donde el 5–10% de las personas tiene demencia, se estima que solo el 14,6–26,6% de las alertas sería correcto."],
       ],
       link: "Leer la ficha del modelo Vox-1",
@@ -459,7 +459,7 @@ export const RESULT = {
     next: {
       low: [
         "Repita a triagem em 3 a 6 meses, no mesmo perfil, para acompanhar ao longo do tempo.",
-        "Se algo na sua memória preocupa você, converse com um profissional de saúde mesmo assim.",
+        "Um nível baixo não descarta demência. Se algo na sua memória preocupa você, converse com um profissional de saúde.",
       ],
       moderate: [
         "Repita a gravação em um lugar silencioso, quando estiver descansado.",
@@ -483,7 +483,7 @@ export const RESULT = {
     scope: "O Vox-1 foi treinado com 497 transcrições em inglês de idosos (Pitt Corpus), com validação cruzada de 5 partes. Não há identificação dos participantes, então não dá para excluir a mesma pessoa no treino e no teste. Em português e espanhol, só 8 das 18 medidas entram e não existe limiar validado.",
     recordAgain: "Gravar de novo",
     saveReport: "Salvar relatório (PDF)",
-    clinicianTitle: "Visão clínica",
+    clinicianTitle: "Visão detalhada",
     clinicianBody: "Linha do tempo, transcrição, medidas, evidências e histórico",
     show: "Mostrar",
     hide: "Ocultar",
@@ -536,7 +536,7 @@ export const RESULT = {
     next: {
       low: [
         "Repeat the screening in 3 to 6 months, under the same profile, to follow it over time.",
-        "If anything about your memory worries you, talk to a health professional anyway.",
+        "A low level does not rule out dementia. If anything about your memory worries you, talk to a health professional.",
       ],
       moderate: [
         "Record again in a quiet place, when you are rested.",
@@ -560,7 +560,7 @@ export const RESULT = {
     scope: "Vox-1 was trained on 497 English transcripts of older adults (Pitt Corpus) with 5-fold cross-validation. Participants are not identified, so the same person in both training and test cannot be excluded. In Portuguese and Spanish only 8 of the 18 measures are used and no threshold is validated.",
     recordAgain: "Record again",
     saveReport: "Save report (PDF)",
-    clinicianTitle: "Clinician view",
+    clinicianTitle: "Detailed view",
     clinicianBody: "Timeline, transcript, measures, model evidence and history",
     show: "Show",
     hide: "Hide",
@@ -607,7 +607,7 @@ export const RESULT = {
     next: {
       low: [
         "Repite el cribado en 3 a 6 meses, en el mismo perfil, para seguirlo a lo largo del tiempo.",
-        "Si algo de tu memoria te preocupa, habla con un profesional de salud de todos modos.",
+        "Un nivel bajo no descarta una demencia. Si algo de tu memoria te preocupa, habla con un profesional de salud.",
       ],
       moderate: [
         "Repite la grabación en un lugar tranquilo, cuando hayas descansado.",
@@ -631,7 +631,7 @@ export const RESULT = {
     scope: "Vox-1 se entrenó con 497 transcripciones en inglés de personas mayores (Pitt Corpus), con validación cruzada de 5 partes. No se identifica a los participantes, así que no se puede excluir a la misma persona en entrenamiento y prueba. En español y portugués solo se usan 8 de las 18 medidas y no hay umbral validado.",
     recordAgain: "Grabar de nuevo",
     saveReport: "Guardar informe (PDF)",
-    clinicianTitle: "Vista clínica",
+    clinicianTitle: "Vista detallada",
     clinicianBody: "Línea de tiempo, transcripción, medidas, evidencia e historial",
     show: "Mostrar",
     hide: "Ocultar",

@@ -115,13 +115,13 @@ const COPY = {
     moderate: "Atenção moderada",
     elevated: "Atenção elevada",
     inconclusive: "Ainda não deu para concluir",
-    disclaimer: "Triagem vocal indicativa e monitoramento longitudinal. Não constitui diagnóstico médico nem substitui avaliação clínica.",
+    disclaimer: "Protótipo de pesquisa experimental, sem registro na ANVISA ou na FDA. É uma triagem vocal indicativa: não é um diagnóstico médico nem substitui avaliação clínica.",
     insights: "O que mais se destacou nesta gravação",
     icuTitle: "Cobertura semântica da cena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "Não mencionados",
     modelCardTitle: "Vox-1: evidência científica & Model Card (ONNX)",
-    nextStepsTitle: "Próximos passos clínicos sugeridos",
+    nextStepsTitle: "Próximos passos sugeridos",
     timeline: "Linha do tempo da fala",
     transcript: "Transcrição anotada",
     measures: "Todas as medidas e faixas de referência",
@@ -154,7 +154,7 @@ const COPY = {
       moderate:
         "Acima do limiar de alta sensibilidade da atenção primária (nível {threshold} · {sensitivity}% de sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
       elevated:
-        "Desvio consistente em múltiplos marcadores de fala/conteúdo (nível 65 ou mais). Exporte o relatório clínico em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
+        "Desvio consistente em múltiplos marcadores de fala/conteúdo (nível 65 ou mais). Exporte o resumo de pesquisa em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
       experimental:
         "Modelo treinado em inglês, sem limiar validado em português: não use o nível para encaminhar nem para descartar. Considere a transcrição, os elementos da cena, as pausas e a queixa da pessoa. Havendo preocupação, siga com avaliação cognitiva formal (MEEM/MoCA).",
       inconclusive:
@@ -216,13 +216,13 @@ const COPY = {
     elevated: "Elevated attention",
     inconclusive: "Not enough to conclude yet",
     disclaimer:
-      "Indicative vocal screening and longitudinal monitoring. This is not a medical diagnosis and does not replace clinical evaluation.",
+      "Experimental research prototype, not cleared by ANVISA or the FDA. It offers indicative voice screening: not a medical diagnosis, and no replacement for clinical evaluation.",
     insights: "What stood out in this recording",
     icuTitle: "Semantic scene coverage (ICUs)",
     icuMentioned: "Mentioned",
     icuMissed: "Not mentioned",
     modelCardTitle: "Vox-1: Scientific Evidence & Model Card (ONNX)",
-    nextStepsTitle: "Suggested clinical next steps",
+    nextStepsTitle: "Suggested next steps",
     timeline: "Speech timeline",
     transcript: "Annotated transcript",
     measures: "All biomarkers and reference ranges",
@@ -255,7 +255,7 @@ const COPY = {
       moderate:
         "Above the Primary Care High-Sensitivity threshold (level {threshold} · {sensitivity}% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
       elevated:
-        "Consistent deviations across multiple speech/content markers (level 65 or more). Export the Clinical PDF report and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
+        "Consistent deviations across multiple speech/content markers (level 65 or more). Export the PDF research summary and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
       experimental:
         "Trained on English, with no validated threshold in this recording's language: do not use the level to refer or to rule out. Consider the transcript, scene elements, pauses and the person's own concerns. If there is concern, proceed to formal cognitive testing (MMSE/MoCA).",
       inconclusive:
@@ -316,13 +316,13 @@ const COPY = {
     moderate: "Atención moderada",
     elevated: "Atención elevada",
     inconclusive: "Todavía no se pudo concluir",
-    disclaimer: "Cribado vocal indicativo y seguimiento longitudinal. No es un diagnóstico médico ni sustituye una evaluación clínica.",
+    disclaimer: "Prototipo de investigación experimental, sin autorización de ANVISA ni de la FDA. Es un cribado vocal indicativo: no es un diagnóstico médico ni sustituye una evaluación clínica.",
     insights: "Qué destacó en esta grabación",
     icuTitle: "Cobertura semántica de la escena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "No mencionados",
     modelCardTitle: "Vox-1: evidencia científica & Model Card (ONNX)",
-    nextStepsTitle: "Próximos pasos clínicos sugeridos",
+    nextStepsTitle: "Próximos pasos sugeridos",
     timeline: "Línea de tiempo del habla",
     transcript: "Transcripción anotada",
     measures: "Todas las medidas y referencias",
@@ -355,7 +355,7 @@ const COPY = {
       moderate:
         "Por encima del umbral de alta sensibilidad de atención primaria (nivel {threshold} · {sensitivity}% de sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
       elevated:
-        "Desviación consistente en múltiples marcadores de habla/contenido (nivel 65 o más). Exporta el informe clínico en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
+        "Desviación consistente en múltiples marcadores de habla/contenido (nivel 65 o más). Exporta el resumen de investigación en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
       experimental:
         "Modelo entrenado en inglés, sin umbral validado en español: no uses el nivel para derivar ni para descartar. Considera la transcripción, los elementos de la escena, las pausas y la preocupación de la persona. Si hay preocupación, continúa con evaluación cognitiva formal (MMSE/MoCA).",
       inconclusive:
@@ -1252,10 +1252,10 @@ export default function ScreenView() {
             <div className="print-meta">
               <h1>
                 {lang === "pt"
-                  ? "Relatório Clínico de Triagem Vocal — VoxScreen"
+                  ? "Resumo de Pesquisa da Triagem Vocal — VoxScreen"
                   : lang === "es"
-                    ? "Informe Clínico de Cribado Vocal — VoxScreen"
-                    : "VoxScreen Clinical Voice Screening Report"}
+                    ? "Resumen de Investigación del Cribado Vocal — VoxScreen"
+                    : "VoxScreen Voice Screening Research Summary"}
               </h1>
               <p>
                 {new Date(result.createdAt).toLocaleString(localeFor[lang])} · {resultProfileName} · {result.lang.toUpperCase()} ·{" "}
