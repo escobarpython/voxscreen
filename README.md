@@ -5,29 +5,44 @@
 
 **Live app: [voxscreen.sterra.dev](https://voxscreen.sterra.dev)** · [Evidence and limits](https://voxscreen.sterra.dev/evidence) · [Model card](ml/MODEL_CARD.md) · [Devpost text](docs/DEVPOST_SUBMISSION.md)
 
-**VoxScreen adds a 60-second first step before a clinician's memory assessment.** A person describes a kitchen picture out loud. The app shows which of 12 details they mentioned, an attention level from 0 to 100, and what to do next. It is free, runs in a phone's browser and needs no account.
+**VoxScreen is a prototype speaking task, designed to take about a minute, meant to come before a clinician's memory assessment.** A person describes a kitchen picture out loud. The app shows which of 12 details they mentioned, an attention level from 0 to 100, and what to do next. It runs in a phone's browser and needs no account. The time real users need has not been measured.
+
+**Free app; MIT code; model weights non-commercial.**
 
 > **Experimental research prototype.** Not a diagnosis, not a medical device, and not cleared by ANVISA or the FDA. The level counts warning signs; it is not the chance of having dementia. A low level does not rule out dementia.
 
-> **Tested internally on English transcripts only, with no outside validation.** Portuguese and Spanish run as an experimental reading with no low, moderate or high label. Validating Portuguese is the next step, because Brazil is who it was built for. It has no users, clinic partner or pilot yet.
-
-**Try it in 60 seconds**
+**Try it**
 1. Open [Sample 2](https://voxscreen.sterra.dev/screen?sample=2), a synthetic low-detail description.
 2. Press **Hear this result**.
 3. Open the [Evidence page](https://voxscreen.sterra.dev/evidence) for the limits and the bias we found.
 
-| Home | Result |
+**The samples and the result below are synthetic examples.** No person was tested, and their levels are not evidence about any user.
+
+| Home | Result (synthetic sample) |
 |---|---|
 | ![VoxScreen home page, with an illustrated market scene](docs/screenshots/hero.png) | ![Result for a synthetic sample: 12 of 12 details mentioned, coloured in on the kitchen picture](docs/screenshots/kitchen-result.png) |
+
+## Evidence at a glance
+
+| Question | Answer |
+|---|---|
+| Data | 497 English transcripts from the DementiaBank Pitt Corpus |
+| Result | Out of 100 people with dementia, it flagged about 85. Out of 100 without, it wrongly flagged about 26 (85.2% sensitivity, 73.9% specificity) |
+| Kind of test | Internal cross-validation, with no outside validation. The public copy has no speaker IDs, so the same person may be in training and test, and real results could be worse |
+| Picture | The transcripts describe the Cookie Theft drawing, not VoxScreen's kitchen |
+| Portuguese and Spanish | Experimental, with no low, moderate or high label |
+| Users and clinics | None yet |
+
+Details: [evidence page](https://voxscreen.sterra.dev/evidence) · [model card](https://github.com/escobarpython/voxscreen/blob/main/ml/MODEL_CARD.md)
 
 ---
 
 ## Why it matters
 
-- **Worldwide:** 57 million people were living with dementia in 2021, over 60% of them in low- and middle-income countries, with nearly 10 million new cases every year ([WHO](https://www.who.int/news-room/fact-sheets/detail/dementia)).
-- **Diagnosis:** the median diagnostic rate was 62% in the 17 high-income countries that reported it, and 6% in the 14 low- and middle-income countries that did ([WHO EB156/36](https://apps.who.int/gb/ebwha/pdf_files/EB156/B156_36-en.pdf), paragraph 23).
+- **Worldwide:** 57 million people were living with dementia in 2021, over 60% of them in low- and middle-income countries, with nearly 10 million new cases every year. These are estimates ([WHO fact sheet, 26 October 2026](https://www.who.int/news-room/fact-sheets/detail/dementia)).
+- **Diagnosis:** the median diagnostic rate was 62% in the 17 high-income countries that reported it, and 6% in the 14 low- and middle-income countries that did, in 2024 ([WHO EB156/36, 11 December 2024](https://apps.who.int/gb/ebwha/pdf_files/EB156/B156_36-en.pdf), paragraph 23).
 - **Brazil:** an estimated 84.3% of people aged 60+ with dementia had no diagnosis in 2024 ([Age and Ageing, 2026](https://doi.org/10.1093/ageing/afag163)).
-- **Schooling:** among illiterate older Brazilians with dementia, 93.9% had no diagnosis, in 2015–16 data ([ELSI-Brazil study abstract, 2026](https://ifp.nyu.edu/2026/journal-article-abstracts/gps-70219/)).
+- **Schooling:** among illiterate Brazilians aged 60+ who met dementia criteria, 93.9% had no diagnosis, in a 2015–16 survey ([ELSI-Brazil study, 2026](https://doi.org/10.1002/gps.70219) ([abstract](https://ifp.nyu.edu/2026/journal-article-abstracts/gps-70219/))).
 
 ### What it could mean for 1,000 older adults
 
@@ -54,11 +69,13 @@ About 1 in 4 flagged people would have dementia, so every flag needs a second ch
 | **Winterlight** | Speech tasks | Trial teams | [2023 company announcement](https://cambridgecognition.com/cambridge-cognition-and-winterlight-labs-aquisition/) | Joined Cambridge Cognition, for use in clinical trials |
 | **Canary Speech** | At least 40 seconds of speech | Clinician | [2026 registry entry](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-): patients aged 50 or older | Decision support for clinicians. No accuracy figure in what we read |
 | **Linus Health** | Clock drawing and word recall on a tablet | Clinic | [2023, United States](https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1280593): 199 outpatients without a diagnosis | Group comparisons, no accuracy figure |
-| **VoxScreen** | Describes one picture for a minute | Self or caregiver | 2026, internal test: 497 English transcripts, no outside data | 85.2% sensitivity, 73.9% specificity |
+| **VoxScreen** | Describes one picture, for up to a minute | Self or caregiver | 2026, internal test: 497 English transcripts, no outside data | 85.2% sensitivity, 73.9% specificity |
 
 **Do not rank these numbers.** The people, conditions and settings differ. Being available is also not the same as being proven: none of the sources above shows that the general public can screen themselves unsupervised, and neither does VoxScreen.
 
-Scoring picture descriptions with a simple model is an established research method, as in the [ADReSS challenge](https://arxiv.org/abs/2004.06833), and TELL already works in Portuguese. VoxScreen does not claim to be first. What it adds is a free, open tool a family can open on a phone, which colours in what it heard, can refuse to give a number, and publishes the test it fails. Where a trained person is available, RUDAS is the better-proven choice.
+Scoring picture descriptions with a simple model is an established research method, as in the [ADReSS challenge](https://arxiv.org/abs/2004.06833). [TELL](https://www.gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health) already offers speech tasks in Portuguese, Spanish and English to researchers and clinicians, and [Canary Speech](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-) gives clinicians decision support from at least 40 seconds of speech. VoxScreen does not claim a new detection method.
+
+What differs is the design. It is made for families, it colours in on the picture what it found in the person's words, and it gives no number when it cannot judge. It also publishes the bias test it fails. Where a trained person is available, RUDAS is the better-proven choice.
 
 ---
 
@@ -75,13 +92,13 @@ Scoring picture descriptions with a simple model is an established research meth
 | Step | Who | What happens |
 |---|---|---|
 | 1. Open the page | Older adult or caregiver | Instructions are spoken. The consent choice is written, so a caregiver may need to help |
-| 2. Describe the picture | Older adult | One minute. If it is too short or off topic, the result is inconclusive, with no number |
+| 2. Describe the picture | Older adult | Designed for up to one minute of speech. If it is too short or off topic, the result is inconclusive, with no number |
 | 3. Read the result | Family | A flag means: save the report, try again another day, book a check. A low level does not rule out dementia |
 | 4. Decide | The clinic | A health worker asks about memory and daily life and runs their own test. **The score never decides a referral** |
 
 This pathway is for English today. In Portuguese the number is experimental and should not guide any decision. No clinic uses VoxScreen yet, and the follow-up needs clinic time that we have not yet checked is available.
 
-**Sustainability:** scoring runs on the person's device, so the running cost is the website plus an estimated US$0.01 or less per recording for optional cloud transcription. The code is open, so a clinic or university could host its own copy. The data terms below rule out commercial use of the current model.
+**Sustainability:** scoring runs on the person's device, so the running cost is the website plus an estimated US$0.01 or less per recording for optional cloud transcription. The code is MIT, so a clinic or university could host its own copy. The model weights are for non-commercial use only, under the data terms below.
 
 ---
 
@@ -113,8 +130,6 @@ Vox-2, a heavier experimental model, is **not shipped**: see [docs/VOX2_EXPERIME
 | How was the model chosen? | From **32 candidates** compared on the same data, so part of its lead may be luck |
 | How was the threshold chosen? | On the same held-out predictions it is scored on. Chosen on training data only, in a repeated 5×5 check, it gave **85.2% sensitivity and 72.0% specificity** |
 | Who would get no result? | **27 of 256** dementia and **4 of 241** control transcripts. An inconclusive result is not reassuring |
-| Is there a figure with speakers kept apart? | **No.** The public copy has no speaker IDs, so it cannot be calculated. The same person may be in training and test |
-| Is there outside validation? | **No** |
 
 ### Charts
 

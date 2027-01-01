@@ -20,7 +20,7 @@ Siga na ordem. O texto falado está em `VIDEO_SCRIPT_3MIN30.md`.
 - Grave cada tomada duas vezes.
 - Na descrição ao vivo, fale **do seu jeito**. Não use o número do ensaio na narração: o resultado pode mudar.
 - Se o resultado ao vivo sair inconclusivo ou ruim, **não esconda nem troque o número na edição**. Grave de novo e diga no vídeo só o que aparece na tela.
-- Deixe visível o aviso de que a Amostra 2 é sintética.
+- Deixe visível a etiqueta **Synthetic sample** na Amostra 2, também ao rolar até o nível. Ninguém foi testado.
 
 ## Imagens prontas
 - `docs/figures/decision-pathway.png`: depois do resultado da Amostra 2.
@@ -30,7 +30,6 @@ Siga na ordem. O texto falado está em `VIDEO_SCRIPT_3MIN30.md`.
 - Duração máxima: **3:20**.
 - Legendas em inglês no vídeo todo. Corrija nomes e números à mão.
 - Mostre a fonte de cada estatística na tela por pelo menos 3 segundos.
-- Substitua o trecho `[PEDRO: ...]` pelo seu motivo verdadeiro ou apague. Não invente.
 - Sem música por cima da sua voz ou do resultado falado.
 
 ## Conferência final

@@ -53,6 +53,20 @@ describe("Evidence page", () => {
     for (const name of ["README.md", "docs/DEVPOST_SUBMISSION.md"]) expect(read(name)).not.toMatch(/validated in English|fixed a small part|31 points/i);
   });
 
+  it("ships no unfinished text or unqualified claim in the pitch documents", () => {
+    for (const name of ["README.md", "docs/DEVPOST_SUBMISSION.md"]) {
+      const text = read(name);
+      expect(text).not.toMatch(/\[PEDRO|60-second|free, open/i);
+      expect(text).toMatch(/free app; MIT code; model weights non-commercial/i);
+      for (const fact of ["## Evidence at a glance", "497 English transcripts", "85.2% sensitivity, 73.9% specificity"]) expect(text).toContain(fact);
+    }
+  });
+
+  it("labels the built-in samples as synthetic beside the level", () => {
+    expect(read("components/ScreenView.tsx").match(/isSample && <span className="tag">\{c\.demo\}/g)).toHaveLength(2);
+    for (const lang of LANGS) expect(RESULT[lang].demoNote).toMatch(/synthetic|sint[ée]tico/i);
+  });
+
   it("calls the estimate an estimate and the pilot a plan", () => {
     expect(LANGS.map((l) => EVIDENCE[l].estimate.tag)).toEqual(["Estimate", "Estimativa", "Estimación"]);
     expect(LANGS.map((l) => EVIDENCE[l].pilot.tag)).toEqual(["Planned, no partner yet", "Planejado, ainda sem parceiro", "Planificado, aún sin socio"]);

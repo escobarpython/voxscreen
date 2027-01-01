@@ -53,7 +53,7 @@ Estimates, not quotes.
 
 | Item | Cost |
 |---|---:|
-| Software | R$ 0 (open source) |
+| Software | R$ 0 (free app; MIT code; model weights non-commercial) |
 | Cloud transcription, if approved | Under US$ 0.01 per recording, under US$ 0.30 for 30 |
 | Printing | To be confirmed |
 | Health workers' time | About 30 visits plus 5 hours of training in total; agreed with the clinic |
@@ -62,7 +62,7 @@ Estimates, not quotes.
 The larger cost of wider use would be **second checks for false alarms**. See the [1,000-person estimate](../README.md#what-it-could-mean-for-1000-older-adults).
 
 ## Who maintains it
-Pedro Escobar maintains the code, fixes problems during the pilot and publishes the results, good or bad. The scoring runs in the browser, so there is no model server to pay for. The code is open, so a clinic or university can keep running it without him.
+Pedro Escobar maintains the code, fixes problems during the pilot and publishes the results, good or bad. The scoring runs in the browser, so there is no model server to pay for. The code is MIT and the model weights are for non-commercial use only, so a public clinic or university could keep running it without him.
 
 ## What comes after
 Accuracy in Portuguese needs its own study: picture descriptions in Brazilian Portuguese from people with and without a clinical diagnosis, with each person kept in one data split, and a threshold set before testing.
