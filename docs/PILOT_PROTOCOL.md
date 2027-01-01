@@ -6,6 +6,8 @@
 Can community health workers complete a one-minute VoxScreen recording with older adults in a public clinic, and do flagged people reach a proper memory check? The pilot tests use and referral. It does **not** measure how accurate VoxScreen is in Portuguese.
 
 ## Order of work
+**Go or no-go:** consent → usability test → advisor and clinic → ethics approval → workflow pilot. If one step fails, the next does not start.
+
 1. **Usability test, 3 to 5 older adults or caregivers, in Portuguese.** With written consent, using the [usability kit](USABILITY_TEST_KIT_PT.md).
 2. **Look for a faculty advisor at PUCRS**, who could also request formal DementiaBank access.
 3. **Look for one partner UBS** (public primary care clinic) in Porto Alegre.
@@ -36,7 +38,7 @@ The targets are proposals to agree with the partner.
 | Follow-up | Referred people who attend within 60 days | Reported, no target |
 | Distress | People upset by the result | Every case reviewed |
 
-With 30 people these figures are rough. They can show whether a larger study is worth doing, not prove benefit.
+**Thirty people cannot show accuracy**, and these figures are rough. They can show whether a larger study is worth doing, not prove benefit.
 
 ## Stop rules
 - **Stop a visit** if the person wants to stop, is upset, or seems suddenly confused. Sudden confusion needs urgent care, not a screening tool.
