@@ -30,7 +30,6 @@ NEGATIONS = {k: set(v) for k, v in LEX["negations"].items()}
 ATTENTION = {k: set(v) for k, v in LEX["attention_words"].items()}
 PROTECTED = {k: set(v) for k, v in LEX["protected"].items()}
 NOISE = set(LEX["noise"])
-INFORMAL = LEX["informal"]
 
 # Every feature the extractor can measure. The shipped model uses MODEL_FEATURE_NAMES.
 CANDIDATE_FEATURE_NAMES = [
@@ -66,59 +65,33 @@ def surface_tokens(text: str) -> List[str]:
     return TOKEN_RE.findall(unicodedata.normalize("NFC", text).lower().replace("\u2019", "'"))
 
 
-def canonical_of(token: str, lang: str, informal: bool = True) -> List[str]:
+def canonical_of(token: str, lang: str) -> List[str]:
     """One spoken token -> canonical tokens. Hesitation sounds and transcriber codes give nothing."""
     if token in HESITATIONS[lang] or token in NOISE:
         return []
     hit = LEX["expand"][lang].get(token)
-    if hit is None and informal and lang == "en":
-        hit = INFORMAL["expand_en"].get(token)
     if hit is not None:
         return hit.split(" ")
     if "-" in token:
-        parts = token.split("-")
-        if informal and lang == "en" and parts[0] == "a" and parts[1].endswith(("in", "ing")):
-            parts = parts[1:]  # "a-reaching"
-        return [c for part in parts for c in canonical_of(part, lang, informal)]
+        return [c for part in token.split("-") for c in canonical_of(part, lang)]
     if lang == "en":
         m = EN_CLITIC_RE.match(token)
         if m:
-            return canonical_of(m.group(1), lang, informal) + [LEX["clitics_en"][m.group(2)]]
+            return canonical_of(m.group(1), lang) + [LEX["clitics_en"][m.group(2)]]
     if token in PROTECTED[lang]:
         return [token]
     return [strip_diacritics(token)]
 
 
-def standardise_informal(tokens: List[str]) -> List[str]:
-    """Informal English grammar -> the standard form with the same meaning, so dialect is not read as a symptom:
-    "fixing to" -> "going to", "do not see nothing" -> "do not see anything", "he reaching" -> "he is reaching"."""
-    out: List[str] = []
-    for i, t in enumerate(tokens):
-        if t in INFORMAL["expand_before_to_en"] and tokens[i + 1 : i + 2] == ["to"]:
-            t = INFORMAL["expand_before_to_en"][t]
-        if t in INFORMAL["concord_en"]:
-            for prev in reversed(out[-NEGATION_WINDOW:]):
-                if prev in INFORMAL["concord_triggers_en"]:
-                    t = INFORMAL["concord_en"][t]
-                    break
-                if prev in CLAUSE_BREAKS["en"]:
-                    break
-        if out and out[-1] in INFORMAL["subject_be_en"] and t.endswith("ing") and t not in INFORMAL["not_verbs_en"]:
-            out.append(INFORMAL["subject_be_en"][out[-1]])
-        out.append(t)
-    return out
-
-
-def canonical_tokens(text: str, lang: str, informal: bool = True) -> List[str]:
-    """Canonical tokens. informal=False is the text handling Vox-1's weights were fitted with (app v2.9);
-    the app always uses the default. An immediately repeated function word ("the the") is kept once, because
+def canonical_tokens(text: str, lang: str) -> List[str]:
+    """Canonical tokens. An immediately repeated function word ("the the") is kept once, because
     speech recognisers drop those repeats and the training transcripts keep them."""
     out: List[str] = []
     for t in surface_tokens(text):
-        for c in canonical_of(t, lang, informal):
+        for c in canonical_of(t, lang):
             if not (out and out[-1] == c and c in FUNCTION_WORDS[lang]):
                 out.append(c)
-    return standardise_informal(out) if informal and lang == "en" else out
+    return out
 
 
 def _phrases(entries: List[str]) -> List[List[str]]:
@@ -176,10 +149,10 @@ def _repetition_positions(tokens: List[str], func: set) -> set:
     return rep
 
 
-def extract_features(text: str, lang: str = "en", informal: bool = True) -> Dict[str, float]:
+def extract_features(text: str, lang: str = "en") -> Dict[str, float]:
     if lang not in SUPPORTED_LANGS:
         lang = "en"
-    tokens = canonical_tokens(text, lang, informal)
+    tokens = canonical_tokens(text, lang)
     n = len(tokens)
     func = FUNCTION_WORDS[lang]
 

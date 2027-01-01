@@ -55,7 +55,7 @@ def main():
     # Everything the browser needs. lib/scoring/onnx.ts imports this file, so no number is copied by hand.
     params = {
         "modelName": bench["model_version"],
-        "scoringVersion": "voxscreen-pitt-onnx-v2.9.1",
+        "scoringVersion": "voxscreen-pitt-onnx-v2.9",
         "modelBytes": ONNX_PATH.stat().st_size,
         "featureNames": MODEL_FEATURE_NAMES,
         "englishOnlyFeatures": ENGLISH_ONLY_FEATURE_NAMES,
@@ -194,7 +194,6 @@ def main():
         {"id": "edge_en_chat", "lang": "en", "transcript": " well the the boy's getting cookies outof the cookiejar . youknow the stool's gonna tip . and she hasn't noticed the sink's overflowing . www alotof water ."},
         {"id": "edge_pt_colloquial", "lang": "pt", "transcript": "Então, tá, tem um menino num banquinho pegando biscoito, né, e ele tá quase caindo. É a mãe que não viu que a água tá vazando da pia. Aí não tem prato pra secar. É… hum, lá fora tá sol."},
         {"id": "edge_es_colloquial", "lang": "es", "transcript": "Bueno, eh, el niño está en el banquito y él se va a caer, o sea, no se da cuenta. La mamá no ve que el agua se está saliendo del fregadero. No hay ventana. Él mira las galletas pa' su hermana."},
-        {"id": "edge_en_informal", "lang": "en", "transcript": "He tryna get them cookies and that stool's fixin' to fall. She ain't payin' no mind, she don't see nothin', water's a-runnin' all over. They reaching up 'cause they want some, and the boy gonna hurt hisself."},
         {"id": "edge_decomposed_accents", "lang": "pt", "transcript": "A ma\u0303e esta\u0301 lavando louc\u0327a e a a\u0301gua esta\u0301 no cha\u0303o."},
     ]
 

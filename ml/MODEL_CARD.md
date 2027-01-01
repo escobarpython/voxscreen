@@ -2,7 +2,7 @@
 
 ## 1. Overview
 - **Model:** Vox-1, shipped with VoxScreen app v2.9. Internal model ID: `voxscreen-pitt-logreg-v2.9`.
-- **Scoring version:** `voxscreen-pitt-onnx-v2.9.1`. The weights are those of v2.9; v2.9.1 adds rules for reading informal English (section 7). Personal baselines exclude sessions scored by any earlier version.
+- **Scoring version:** `voxscreen-pitt-onnx-v2.9`. Personal baselines exclude sessions scored by any earlier version.
 - **Architecture:** `StandardScaler + LogisticRegression` (L2, `C = 0.1`), 18 inputs, exported to ONNX opset 15 (`public/models/voxscreen_model.onnx`, **818 bytes**).
 - **Intended use:** a first-step screening aid for older adults describing the kitchen picture, for caregivers and primary care clinics. **Experimental research prototype. Not a diagnosis, and not cleared by ANVISA or the FDA.**
 - **Output:** an attention level from 0 to 100. Higher means more warning signs. It is not a grade and not the chance of having dementia.
@@ -13,16 +13,17 @@
 - **Dataset:** DementiaBank Pitt Corpus, Cookie Theft descriptions (Becker et al., 1994), public mirror `MearaHe/dementiabank`. English only.
 - **Size:** 498 raw transcripts, **497 unique** (256 dementia, 241 control).
 - **Same-speaker leakage cannot be excluded.** The mirror has no speaker IDs and the original corpus includes repeat visits, so the same person may appear in training and test folds. The figures below may therefore be optimistic.
-- **Licence:** Vox-1 was trained on the public Hugging Face mirror [`MearaHe/dementiabank`](https://huggingface.co/datasets/MearaHe/dementiabank) of the DementiaBank Pitt Corpus. The mirror lists its licence as "unknown". TalkBank, which runs DementiaBank, shares its data under [CC BY-NC-SA, with no commercial use](https://talkbank.org/0share/rules.html), and limits password-protected data to approved members. We treat the model weights as inheriting those terms: **non-commercial use only**. The code is MIT. Formal TalkBank access through a faculty advisor is a future step; I do not have it today. No transcript is stored in this repository.
 - **Near-duplicates:** 5 pairs share at least 30% of their three-word sequences, and 2 of those pairs carry conflicting labels. Keeping each pair in one fold barely changes the results (section 3). This check does not replace speaker grouping.
 
+- **Licence:** the public mirror lists its licence as "unknown". TalkBank, which runs DementiaBank, shares its data under [CC BY-NC-SA, with no commercial use](https://talkbank.org/0share/rules.html), and limits password-protected data to approved members. We treat the model weights as inheriting those terms: **non-commercial use only**. The code is MIT. Formal TalkBank access through a faculty advisor is a future step; it does not exist today.
+
 ## 3. Performance
-Five-fold out-of-fold predictions (seed 42), with each fold's weights fitted on the v2.9 text handling and its held-out transcripts read as the app reads them today (v2.9.1), `C` tuned inside each training fold, 2,000 bootstrap resamples for the 95% intervals.
+Five-fold out-of-fold predictions (seed 42), `C` tuned inside each training fold, 2,000 bootstrap resamples for the 95% intervals.
 
 | Metric | Value |
 |---|---:|
-| **ROC-AUC** | **0.8738** [0.8432, 0.9036] |
-| **Brier score** | **0.1455** [0.1284, 0.1625] |
+| **ROC-AUC** | **0.8741** [0.8437, 0.9038] |
+| **Brier score** | **0.1452** [0.1281, 0.1622] |
 
 | Threshold | Performance | Confusion matrix |
 |---|---|---|
@@ -35,13 +36,13 @@ The 0.393 threshold was picked on these same out-of-fold predictions, which flat
 
 | Stricter check | AUC | Brier | Sensitivity | Specificity |
 |---|---:|---:|---:|---:|
-| Repeated 5×5 | 0.8680 | 0.1482 | 85.2% | 72.0% |
-| Repeated 5×5, near-duplicates grouped | 0.8673 | 0.1489 | 84.5% | 71.3% |
+| Repeated 5×5 | 0.8684 | 0.1480 | 85.2% | 72.0% |
+| Repeated 5×5, near-duplicates grouped | 0.8677 | 0.1486 | 84.5% | 71.4% |
 
 > **Most flags are false alarms in ordinary use.** Half of this dataset has dementia. At 5%–10% prevalence, the estimated positive predictive value at the app's threshold is **14.6%–26.6%**. A flag means "consider a proper memory check", nothing more.
 
 ### Change from v2.8
-Measured before the v2.9.1 reading rules. On identical repeated folds, v2.8 scored AUC 0.8448 and Brier 0.1579, with 61.7% specificity at 85.3% sensitivity. The shipped model gained 0.0236 AUC (95% CI 0.0015 to 0.0447) and 10 points of specificity (95% CI 5.5 to 15.5) at the same sensitivity. The model was chosen after comparing 32 candidates on these folds, so part of the gain may be selection.
+On identical repeated folds, v2.8 scored AUC 0.8448 and Brier 0.1579, with 61.7% specificity at 85.3% sensitivity. The shipped model gained 0.0236 AUC (95% CI 0.0015 to 0.0447) and 10 points of specificity (95% CI 5.5 to 15.5) at the same sensitivity. The model was chosen after comparing 32 candidates on these folds, so part of the gain may be selection.
 
 A word-based TF-IDF model scored higher (AUC 0.9302) and was not shipped. Its strongest "healthy" word was "action", which echoes the examiner's prompt; it relied on details missing from VoxScreen's drawing; and it works only in English.
 
@@ -50,12 +51,12 @@ A word-based TF-IDF model scored higher (AUC 0.9302) and was not shipped. Its st
 | Inputs | Count | AUC | F1 | Brier |
 |---|---:|---:|---:|---:|
 | Scene elements only | 3 | 0.8028 | 0.7552 | 0.1780 |
-| Wording only | 8 | 0.7950 | 0.7240 | 0.1849 |
-| Without scene elements | 15 | 0.8516 | 0.7708 | 0.1580 |
-| Without grammar rates | 11 | 0.8404 | 0.7571 | 0.1609 |
-| **All (shipped)** | 18 | 0.8738 | 0.7918 | 0.1455 |
+| Wording only | 8 | 0.7954 | 0.7214 | 0.1847 |
+| Without scene elements | 15 | 0.8523 | 0.7692 | 0.1576 |
+| Without grammar rates | 11 | 0.8404 | 0.7571 | 0.1608 |
+| **All (shipped)** | 18 | 0.8741 | 0.7918 | 0.1452 |
 
-Scene elements add +0.0222 AUC and grammar rates add +0.0334.
+Scene elements add +0.0218 AUC and grammar rates add +0.0337.
 
 ## 5. Inputs
 Coefficients are the effect of +1 SD with the other inputs held constant. A sign flip means the weight points the opposite way from the simple group difference, because inputs overlap.
@@ -89,39 +90,20 @@ No level is shown when the audio is unusable, the language is not recognised, or
 - **Fewer than 3 scene elements.** No control transcript had so few.
 - **Unlike the training data:** any feature more than 0.5 SD outside the training range, or Mahalanobis distance above the 99.5% training quantile.
 
-In cross-validation these three limits made 27 of 256 dementia and 4 of 241 control transcripts inconclusive. **An inconclusive result is therefore not reassuring:** it was more common in the dementia group. Among the rest, AUC was 0.8647, sensitivity 84.7% and specificity 73.4%.
+In cross-validation these three limits made 27 of 256 dementia and 4 of 241 control transcripts inconclusive. **An inconclusive result is therefore not reassuring:** it was more common in the dementia group. Among the rest, AUC was 0.8651, sensitivity 84.7% and specificity 73.4%.
 
 ## 7. Fairness: informal speech
+**Casual and dialect English scores higher than standard English with the same scene details. This is not fixed.**
 
-**Finding: the same scene details score higher in casual English than in standard English.** A reviewer saw it in four texts. We tested 24 English pairs and 6 Portuguese pairs with matching details (`ml/fairness/`). The rules below fix a small part of it. Most of the bias remains.
+On 24 matched synthetic pairs, 4 standard descriptions were flagged and **19 casual ones**. The median gap was 33.9 points and the worst was 69.4. Shorter words, more pronouns and more joining words drive it. They are ordinary in casual speech, but Vox-1 learned them as warning signs.
 
-| English pairs | Pairs | Mean level, standard | Mean level, informal (before → after) | Mean gap (before → after) | Informal texts flagged (before → after) |
-|---|---:|---:|---:|---:|---:|
-| Same sentences, dialect or casual grammar | 12 | 31.9 | 48.9 → 43.9 | 17.0 → **12.0** [2.2, 24.3] | 9 → 7 |
-| Same details, casual storytelling | 12 | 10.3 | 55.7 → 54.8 | 45.4 → **44.5** [33.7, 54.4] | 10 → 10 |
-| **All** | 24 | 21.1 | 52.3 → 49.4 | 31.2 → **28.2** [18.3, 38.3] | 19 → 17 |
-| Held-out half only | 12 | 24.6 | 51.0 → 48.5 | 26.4 → **23.8** [9.9, 38.9] | 9 → 9 |
+A fix that rewrites informal grammar before scoring kept AUC at 0.8738 and left sensitivity and specificity unchanged. It cut the held-out median gap by 24% (22.5 to 17.2 points), short of the 30% set in advance, so **it is not in the app**.
 
-In standard English, 4 of the 24 texts were flagged. Brackets are 95% bootstrap intervals over pairs. In Portuguese, where only 8 inputs are active, the mean gap is 5.2 points [1.0, 10.5] and did not change.
-
-**What drives the remaining gap** (average push, in log-odds): shorter words (+0.83), more "he/she/it/they" (+0.52) and sentences joined with "and" (+0.43). These are ordinary features of casual speech, but Vox-1 learned them as warning signs.
-
-**What was fixed, without retraining:** the text is now read so that informal forms count as the standard form with the same meaning.
-- Words such as "tryna", "finna", "fixing to", "'cause", "hisself", "didnae", and a dropped g ("washin'").
-- Double negatives. "She don't see nothing. The water..." used to cancel the water as if it had been denied.
-- A missing "is" or "are" after he, she or they ("he reaching").
-
-On the 497 Pitt transcripts the rules changed 47 (36 dementia, 11 control). AUC went from 0.8741 to 0.8738. Sensitivity (85.2%) and specificity (73.9%) at the app's threshold did not change.
-
-**Tried and rejected:** counting "mom" and "kids" as "mother" and "children" narrowed the gap by about 3 more points on the design half, but sensitivity fell from 85.2% to 84.4%.
-
-**What this means in use:** in English, a raised level in someone who speaks casually or in dialect is weaker evidence than the overall figures suggest. Fixing this needs training data from such speakers.
-
-**Limits of this test:** the texts are synthetic, written by the project and not by speakers of these dialects. Half were set aside while the rules were designed, but the same author wrote both halves. Four casual texts that had left out a detail by mistake were corrected after the first scoring.
+In English, a raised level in someone who speaks casually is therefore weaker evidence than section 3 suggests. Method, data and limits: [ml/fairness](fairness/README.md).
 
 ## 8. Limitations
 1. **No external validation.** Speaker-grouped validation and an independent dataset (such as ADReSS or ADReSS-M) are needed before clinical use.
-2. **Portuguese and Spanish are experimental.** Vox-1 was trained on English only. There is no validation in either language. The 10 inputs that depend on English grammar are held at their training average, leaving 8 active. That reduced setup scored AUC 0.7913 [0.7498, 0.8300] on **English** transcripts, which says nothing certain about other languages. The app shows the level without a low, moderate or high label.
+2. **Portuguese and Spanish are experimental.** Vox-1 was trained on English only. There is no validation in either language. The 10 inputs that depend on English grammar are held at their training average, leaving 8 active. That reduced setup scored AUC 0.7916 [0.7502, 0.8300] on **English** transcripts, which says nothing certain about other languages. The app shows the level without a low, moderate or high label.
 3. **Older adults only.** The training speakers were older adults. The model has not been tested on younger people, so their results are less certain.
 4. **Short speech is weaker ground.** With real held-out transcripts cut to 60 words, specificity at the high-sensitivity threshold fell to 44%. Brief but healthy descriptions can still be flagged.
 5. **A different drawing.** VoxScreen's kitchen has the same 12 elements as Cookie Theft plus details such as a cat, a dog and a kettle. The effect on scores has not been measured with real speakers.

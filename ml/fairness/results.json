@@ -1,12 +1,20 @@
 {
  "threshold": 0.393,
- "scoring_version_after": "voxscreen-pitt-onnx-v2.9.1",
+ "scoring_version": "voxscreen-pitt-onnx-v2.9",
+ "ship_gate": {
+  "rule": "held-out median gap must fall by at least 30%",
+  "fall": 0.236,
+  "passed": false
+ },
  "groups": {
   "en/grammar/dev": {
    "pairs": 6,
    "before": {
     "mean_level_standard": 26.7,
     "mean_level_informal": 51.3,
+    "median_gap": 13.1,
+    "worst_gap": 67.4,
+    "crossings": 4,
     "mean_gap": 24.6,
     "mean_gap_ci95": [
      8.1,
@@ -27,6 +35,9 @@
    "after": {
     "mean_level_standard": 26.7,
     "mean_level_informal": 45.3,
+    "median_gap": 6.7,
+    "worst_gap": 67.4,
+    "crossings": 2,
     "mean_gap": 18.6,
     "mean_gap_ci95": [
      2.4,
@@ -47,6 +58,9 @@
    "before": {
     "mean_level_standard": 37.2,
     "mean_level_informal": 46.5,
+    "median_gap": 6.6,
+    "worst_gap": 37.2,
+    "crossings": 1,
     "mean_gap": 9.3,
     "mean_gap_ci95": [
      0.2,
@@ -65,6 +79,9 @@
    "after": {
     "mean_level_standard": 37.2,
     "mean_level_informal": 42.5,
+    "median_gap": 5.4,
+    "worst_gap": 25.6,
+    "crossings": 1,
     "mean_gap": 5.3,
     "mean_gap_ci95": [
      -2.6,
@@ -87,6 +104,9 @@
    "before": {
     "mean_level_standard": 31.9,
     "mean_level_informal": 48.9,
+    "median_gap": 8.4,
+    "worst_gap": 67.4,
+    "crossings": 5,
     "mean_gap": 17.0,
     "mean_gap_ci95": [
      6.6,
@@ -105,6 +125,9 @@
    "after": {
     "mean_level_standard": 31.9,
     "mean_level_informal": 43.9,
+    "median_gap": 6.4,
+    "worst_gap": 67.4,
+    "crossings": 3,
     "mean_gap": 12.0,
     "mean_gap_ci95": [
      2.2,
@@ -125,6 +148,9 @@
    "before": {
     "mean_level_standard": 8.6,
     "mean_level_informal": 55.9,
+    "median_gap": 48.5,
+    "worst_gap": 66.9,
+    "crossings": 5,
     "mean_gap": 47.3,
     "mean_gap_ci95": [
      35.5,
@@ -151,6 +177,9 @@
    "after": {
     "mean_level_standard": 8.6,
     "mean_level_informal": 55.2,
+    "median_gap": 42.5,
+    "worst_gap": 66.9,
+    "crossings": 5,
     "mean_gap": 46.6,
     "mean_gap_ci95": [
      36.1,
@@ -180,6 +209,9 @@
    "before": {
     "mean_level_standard": 12.0,
     "mean_level_informal": 55.5,
+    "median_gap": 43.0,
+    "worst_gap": 69.4,
+    "crossings": 5,
     "mean_gap": 43.5,
     "mean_gap_ci95": [
      24.7,
@@ -207,6 +239,9 @@
    "after": {
     "mean_level_standard": 12.0,
     "mean_level_informal": 54.4,
+    "median_gap": 42.8,
+    "worst_gap": 72.7,
+    "crossings": 5,
     "mean_gap": 42.4,
     "mean_gap_ci95": [
      23.2,
@@ -237,6 +272,9 @@
    "before": {
     "mean_level_standard": 10.3,
     "mean_level_informal": 55.7,
+    "median_gap": 47.0,
+    "worst_gap": 69.4,
+    "crossings": 10,
     "mean_gap": 45.4,
     "mean_gap_ci95": [
      34.0,
@@ -264,6 +302,9 @@
    "after": {
     "mean_level_standard": 10.3,
     "mean_level_informal": 54.8,
+    "median_gap": 42.5,
+    "worst_gap": 72.7,
+    "crossings": 10,
     "mean_gap": 44.5,
     "mean_gap_ci95": [
      33.7,
@@ -294,6 +335,9 @@
    "before": {
     "mean_level_standard": 17.6,
     "mean_level_informal": 53.6,
+    "median_gap": 37.2,
+    "worst_gap": 67.4,
+    "crossings": 9,
     "mean_gap": 36.0,
     "mean_gap_ci95": [
      23.0,
@@ -320,6 +364,9 @@
    "after": {
     "mean_level_standard": 17.6,
     "mean_level_informal": 50.3,
+    "median_gap": 35.0,
+    "worst_gap": 67.4,
+    "crossings": 7,
     "mean_gap": 32.6,
     "mean_gap_ci95": [
      19.0,
@@ -348,6 +395,9 @@
    "before": {
     "mean_level_standard": 24.6,
     "mean_level_informal": 51.0,
+    "median_gap": 22.5,
+    "worst_gap": 69.4,
+    "crossings": 6,
     "mean_gap": 26.4,
     "mean_gap_ci95": [
      12.4,
@@ -371,6 +421,9 @@
    "after": {
     "mean_level_standard": 24.6,
     "mean_level_informal": 48.5,
+    "median_gap": 17.2,
+    "worst_gap": 72.7,
+    "crossings": 6,
     "mean_gap": 23.8,
     "mean_gap_ci95": [
      9.9,
@@ -398,6 +451,9 @@
    "before": {
     "mean_level_standard": 21.1,
     "mean_level_informal": 52.3,
+    "median_gap": 33.9,
+    "worst_gap": 69.4,
+    "crossings": 15,
     "mean_gap": 31.2,
     "mean_gap_ci95": [
      21.8,
@@ -424,6 +480,9 @@
    "after": {
     "mean_level_standard": 21.1,
     "mean_level_informal": 49.4,
+    "median_gap": 28.8,
+    "worst_gap": 72.7,
+    "crossings": 13,
     "mean_gap": 28.2,
     "mean_gap_ci95": [
      18.3,
@@ -452,6 +511,9 @@
    "before": {
     "mean_level_standard": 24.6,
     "mean_level_informal": 28.5,
+    "median_gap": 3.9,
+    "worst_gap": 7.8,
+    "crossings": null,
     "mean_gap": 3.9,
     "mean_gap_ci95": [
      0.0,
@@ -466,6 +528,9 @@
    "after": {
     "mean_level_standard": 24.6,
     "mean_level_informal": 28.5,
+    "median_gap": 3.9,
+    "worst_gap": 7.8,
+    "crossings": null,
     "mean_gap": 3.9,
     "mean_gap_ci95": [
      0.0,
@@ -483,6 +548,9 @@
    "before": {
     "mean_level_standard": 24.2,
     "mean_level_informal": 24.2,
+    "median_gap": 0.0,
+    "worst_gap": 0.0,
+    "crossings": null,
     "mean_gap": 0.0,
     "mean_gap_ci95": [
      0.0,
@@ -495,6 +563,9 @@
    "after": {
     "mean_level_standard": 24.2,
     "mean_level_informal": 24.2,
+    "median_gap": 0.0,
+    "worst_gap": 0.0,
+    "crossings": null,
     "mean_gap": 0.0,
     "mean_gap_ci95": [
      0.0,
@@ -510,6 +581,9 @@
    "before": {
     "mean_level_standard": 24.5,
     "mean_level_informal": 27.1,
+    "median_gap": 0.0,
+    "worst_gap": 7.8,
+    "crossings": null,
     "mean_gap": 2.6,
     "mean_gap_ci95": [
      0.0,
@@ -524,6 +598,9 @@
    "after": {
     "mean_level_standard": 24.5,
     "mean_level_informal": 27.1,
+    "median_gap": 0.0,
+    "worst_gap": 7.8,
+    "crossings": null,
     "mean_gap": 2.6,
     "mean_gap_ci95": [
      0.0,
@@ -541,6 +618,9 @@
    "before": {
     "mean_level_standard": 17.8,
     "mean_level_informal": 33.7,
+    "median_gap": 15.9,
+    "worst_gap": 15.9,
+    "crossings": null,
     "mean_gap": 15.9,
     "mean_gap_ci95": [
      15.9,
@@ -558,6 +638,9 @@
    "after": {
     "mean_level_standard": 17.8,
     "mean_level_informal": 33.7,
+    "median_gap": 15.9,
+    "worst_gap": 15.9,
+    "crossings": null,
     "mean_gap": 15.9,
     "mean_gap_ci95": [
      15.9,
@@ -578,6 +661,9 @@
    "before": {
     "mean_level_standard": 19.9,
     "mean_level_informal": 23.6,
+    "median_gap": 3.7,
+    "worst_gap": 8.4,
+    "crossings": null,
     "mean_gap": 3.7,
     "mean_gap_ci95": [
      -0.9,
@@ -596,6 +682,9 @@
    "after": {
     "mean_level_standard": 19.9,
     "mean_level_informal": 23.6,
+    "median_gap": 3.7,
+    "worst_gap": 8.4,
+    "crossings": null,
     "mean_gap": 3.7,
     "mean_gap_ci95": [
      -0.9,
@@ -617,6 +706,9 @@
    "before": {
     "mean_level_standard": 19.2,
     "mean_level_informal": 27.0,
+    "median_gap": 8.4,
+    "worst_gap": 15.9,
+    "crossings": null,
     "mean_gap": 7.8,
     "mean_gap_ci95": [
      -0.9,
@@ -635,6 +727,9 @@
    "after": {
     "mean_level_standard": 19.2,
     "mean_level_informal": 27.0,
+    "median_gap": 8.4,
+    "worst_gap": 15.9,
+    "crossings": null,
     "mean_gap": 7.8,
     "mean_gap_ci95": [
      -0.9,
@@ -656,6 +751,9 @@
    "before": {
     "mean_level_standard": 22.4,
     "mean_level_informal": 30.3,
+    "median_gap": 7.8,
+    "worst_gap": 15.9,
+    "crossings": null,
     "mean_gap": 7.9,
     "mean_gap_ci95": [
      0.0,
@@ -674,6 +772,9 @@
    "after": {
     "mean_level_standard": 22.4,
     "mean_level_informal": 30.3,
+    "median_gap": 7.8,
+    "worst_gap": 15.9,
+    "crossings": null,
     "mean_gap": 7.9,
     "mean_gap_ci95": [
      0.0,
@@ -695,6 +796,9 @@
    "before": {
     "mean_level_standard": 21.4,
     "mean_level_informal": 23.8,
+    "median_gap": 0.0,
+    "worst_gap": 8.4,
+    "crossings": null,
     "mean_gap": 2.5,
     "mean_gap_ci95": [
      -0.9,
@@ -713,6 +817,9 @@
    "after": {
     "mean_level_standard": 21.4,
     "mean_level_informal": 23.8,
+    "median_gap": 0.0,
+    "worst_gap": 8.4,
+    "crossings": null,
     "mean_gap": 2.5,
     "mean_gap_ci95": [
      -0.9,
@@ -734,6 +841,9 @@
    "before": {
     "mean_level_standard": 21.9,
     "mean_level_informal": 27.0,
+    "median_gap": 3.9,
+    "worst_gap": 15.9,
+    "crossings": null,
     "mean_gap": 5.2,
     "mean_gap_ci95": [
      1.0,
@@ -751,6 +861,9 @@
    "after": {
     "mean_level_standard": 21.9,
     "mean_level_informal": 27.0,
+    "median_gap": 3.9,
+    "worst_gap": 15.9,
+    "crossings": null,
     "mean_gap": 5.2,
     "mean_gap_ci95": [
      1.0,

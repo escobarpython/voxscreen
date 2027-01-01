@@ -3,9 +3,6 @@
 Dataset: DementiaBank Pitt Corpus Cookie Theft transcripts (Becker et al., 1994), public mirror
 MearaHe/dementiabank on Hugging Face (498 raw, 497 unique). The mirror has NO speaker IDs, so
 same-speaker leakage between folds cannot be excluded (see ml/MODEL_CARD.md).
-The weights are fitted on the v2.9 text handling (informal=False). Held-out transcripts are measured as the
-app measures them, with the informal-English rules added in scoring version v2.9.1 (ml/fairness/), so the
-published figures describe the shipped combination. Adding the rules did not change the weights.
 Scaling, the choice of C, calibration limits and the nested threshold are fitted inside training folds.
 """
 from __future__ import annotations
@@ -13,9 +10,6 @@ import json
 import math
 import os
 from pathlib import Path
-
-os.environ.setdefault("OMP_NUM_THREADS", "1")  # many tiny fits: extra BLAS threads only slow them down
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -64,7 +58,7 @@ def load_dataset() -> tuple[pd.DataFrame, np.ndarray, list[str], dict]:
         seen.add(text)
         texts.append(text)
         labels.append(1 if item["output"].strip().lower() == "dementia" else 0)
-    df = pd.DataFrame([extract_features(t, "en", informal=False) for t in texts])
+    df = pd.DataFrame([extract_features(t, "en") for t in texts])
     y = np.array(labels, dtype=np.int32)
     meta = {
         "name": "DementiaBank Pitt Corpus (Cookie Theft)",
@@ -85,7 +79,7 @@ def near_duplicate_pairs(texts: list[str], y: np.ndarray, threshold: float = 0.3
     """Pairs of transcripts whose word 3-grams overlap (Jaccard >= threshold)."""
     grams = []
     for t in texts:
-        w = canonical_tokens(t, "en", informal=False)
+        w = canonical_tokens(t, "en")
         grams.append(set(zip(w, w[1:], w[2:])))
     out = []
     for i in range(len(texts)):
@@ -133,7 +127,7 @@ def high_sensitivity_threshold(y_true, y_prob, target=0.85) -> float:
     return math.floor(float(thr[np.argmax(tpr >= target)]) * 10000) / 10000
 
 
-def eval_predictions(y_true: np.ndarray, y_prob: np.ndarray, high_sens: float) -> dict:
+def eval_predictions(y_true: np.ndarray, y_prob: np.ndarray) -> dict:
     fpr, tpr, thr = roc_curve(y_true, y_prob)
     youden = math.floor(float(thr[int(np.argmax(tpr - fpr))]) * 10000) / 10000
     return {
@@ -144,7 +138,7 @@ def eval_predictions(y_true: np.ndarray, y_prob: np.ndarray, high_sens: float) -
         **eval_at_threshold(y_true, y_prob, 0.5),
         "youden_optimal_threshold": youden,
         "youden_operating_point": eval_at_threshold(y_true, y_prob, youden),
-        "high_sensitivity_operating_point": eval_at_threshold(y_true, y_prob, high_sens),
+        "high_sensitivity_operating_point": eval_at_threshold(y_true, y_prob, high_sensitivity_threshold(y_true, y_prob)),
         "elevated_band_operating_point": eval_at_threshold(y_true, y_prob, ELEVATED_THRESHOLD),
     }
 
@@ -167,9 +161,8 @@ def tune(X: np.ndarray, y: np.ndarray) -> tuple[float, np.ndarray]:
     return best[1], best[2]
 
 
-def run_cv(X, y, seed=SEED, groups=None, X_live=None):
-    """X trains each fold; X_live (default X) is what its held-out transcripts are scored on. Out-of-fold probabilities and, per transcript, a threshold chosen on its training folds only."""
-    X_live = X if X_live is None else X_live
+def run_cv(X, y, seed=SEED, groups=None):
+    """Out-of-fold probabilities and, per transcript, a threshold chosen on its training folds only."""
     if groups is None:
         split = StratifiedKFold(5, shuffle=True, random_state=seed).split(X, y)
     else:
@@ -177,13 +170,13 @@ def run_cv(X, y, seed=SEED, groups=None, X_live=None):
     oof, thr = np.zeros(len(y)), np.zeros(len(y))
     for tr, va in split:
         C, inner = tune(X[tr], y[tr])
-        oof[va] = make_logreg(C).fit(X[tr], y[tr]).predict_proba(X_live[va])[:, 1]
+        oof[va] = make_logreg(C).fit(X[tr], y[tr]).predict_proba(X[va])[:, 1]
         thr[va] = high_sensitivity_threshold(y[tr], inner)
     return oof, thr
 
 
-def repeated_cv(X, y, groups=None, repeats=5, X_live=None) -> dict:
-    runs = [run_cv(X, y, 100 + r, groups, X_live) for r in range(repeats)]
+def repeated_cv(X, y, groups=None, repeats=5) -> dict:
+    runs = [run_cv(X, y, 100 + r, groups) for r in range(repeats)]
     P, T = np.array([r[0] for r in runs]), np.array([r[1] for r in runs])
     flag = P >= T
     return {
@@ -323,13 +316,8 @@ def plot_figures(y: np.ndarray, oof_full: np.ndarray, res_full: dict, ablation: 
 def main():
     df, y, texts, meta = load_dataset()
     X = df[MODEL_FEATURE_NAMES].to_numpy(dtype=np.float64)
-    live = pd.DataFrame([extract_features(t, "en") for t in texts])
-    X_live = live[MODEL_FEATURE_NAMES].to_numpy(dtype=np.float64)
-    oof, _ = run_cv(X, y, X_live=X_live)
-    # The app's threshold was chosen on the v2.9 text handling and is kept.
-    oof_v29, _ = run_cv(X, y)
-    threshold = high_sensitivity_threshold(y, oof_v29)
-    full = eval_predictions(y, oof, threshold)
+    oof, _ = run_cv(X, y)
+    full = eval_predictions(y, oof)
 
     pairs = near_duplicate_pairs(texts, y)
     groups = np.arange(len(y))
@@ -350,18 +338,16 @@ def main():
     }
     ablation = {}
     for name, names in subsets.items():
-        fit = df[names].to_numpy(dtype=np.float64)
-        p, _ = run_cv(fit, y, X_live=live[names].to_numpy(dtype=np.float64))
-        reference, _ = run_cv(fit, y)
-        ablation[name] = {"num_features": len(names), "features": names, "logistic_regression": eval_predictions(y, p, high_sensitivity_threshold(y, reference))}
+        p, _ = run_cv(df[names].to_numpy(dtype=np.float64), y)
+        ablation[name] = {"num_features": len(names), "features": names, "logistic_regression": eval_predictions(y, p)}
     ablation["full"] = {"num_features": len(MODEL_FEATURE_NAMES), "features": MODEL_FEATURE_NAMES, "logistic_regression": full}
 
     # How often the inconclusive rules fire on held-out transcripts, and what remains.
     ood = np.zeros(len(y), bool)
     for tr, va in StratifiedKFold(5, shuffle=True, random_state=SEED).split(X, y):
-        ood[va] = is_ood(X_live[va], fit_ood(X[tr]))
-    short = live["word_count"].to_numpy() < MIN_WORDS
-    sparse = live["icu_count"].to_numpy() < MIN_SCENE_ELEMENTS
+        ood[va] = is_ood(X[va], fit_ood(X[tr]))
+    short = df["word_count"].to_numpy() < MIN_WORDS
+    sparse = df["icu_count"].to_numpy() < MIN_SCENE_ELEMENTS
     held = short | sparse | ood
     hs = full["high_sensitivity_operating_point"]["threshold"]
     keep = ~held
@@ -381,7 +367,7 @@ def main():
     neutral = [MODEL_FEATURE_NAMES.index(n) for n in ENGLISH_ONLY_FEATURE_NAMES]
     p_neutral = np.zeros(len(y))
     for tr, va in StratifiedKFold(5, shuffle=True, random_state=SEED).split(X, y):
-        Xv = X_live[va].copy()
+        Xv = X[va].copy()
         Xv[:, neutral] = X[tr].mean(0)[neutral]
         p_neutral[va] = make_logreg(tune(X[tr], y[tr])[0]).fit(X[tr], y[tr]).predict_proba(Xv)[:, 1]
 
@@ -407,12 +393,8 @@ def main():
         "dataset": meta,
         "final_C": C,
         "models": {"logistic_regression": full},
-        "repeated_cv": repeated_cv(X, y, X_live=X_live),
-        "repeated_cv_near_duplicates_grouped": repeated_cv(X, y, groups, X_live=X_live),
-        "informal_speech_rules": {
-            "held_out_transcripts_changed": {"dementia": int((X != X_live).any(1)[y == 1].sum()), "control": int((X != X_live).any(1)[y == 0].sum())},
-            "before_rules_v2_9": eval_predictions(y, oof_v29, threshold),
-        },
+        "repeated_cv": repeated_cv(X, y),
+        "repeated_cv_near_duplicates_grouped": repeated_cv(X, y, groups),
         "ablation": ablation,
         "scene_auc_gain": round(full["auc"] - ablation["without_scene"]["logistic_regression"]["auc"], 4),
         "grammar_auc_gain": round(full["auc"] - ablation["without_grammar"]["logistic_regression"]["auc"], 4),

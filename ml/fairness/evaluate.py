@@ -1,32 +1,38 @@
 """Does informal English raise the Vox-1 level when the scene details are the same?
 
-Scores every pair in informal_pairs.json with the shipped weights (lib/scoring/model.json), with and without
-the informal-English rules in ml/features.py, and writes results.json. tests/fairness.test.ts checks that the
-TypeScript scorer gives the same levels. Needs no clinical data:  python3 ml/fairness/evaluate.py
+Scores every pair in informal_pairs.json with the shipped weights (lib/scoring/model.json): "before" is the app
+as shipped, "after" adds the candidate rules in candidate_fix.py, which did not pass and are not in the app.
+Writes results.json. tests/fairness.test.ts checks that the app gives the same "before" levels.
+Needs no clinical data:  python3 ml/fairness/evaluate.py
 """
 from __future__ import annotations
 import json
 import math
 import random
+import statistics
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from features import ENGLISH_ONLY_FEATURE_NAMES, MODEL_FEATURE_NAMES, canonical_tokens, extract_features, matched_icus  # noqa: E402
+sys.path.insert(0, str(HERE))
+from candidate_fix import candidate  # noqa: E402
+from features import ENGLISH_ONLY_FEATURE_NAMES, MODEL_FEATURE_NAMES  # noqa: E402
 
 M = json.loads((HERE.parent.parent / "lib" / "scoring" / "model.json").read_text(encoding="utf-8"))
 CUT = M["thresholds"]["highSensitivity"]
 
 
 def score(text: str, lang: str, informal: bool) -> dict:
-    f = extract_features(text, lang, informal)
+    with candidate(informal) as features:
+        f = features.extract_features(text, lang)
+        details = features.matched_icus(features.canonical_tokens(text, lang), lang)
     parts = {}
     for name, mean, std, coef in zip(MODEL_FEATURE_NAMES, M["mean"], M["std"], M["coef"]):
         value = mean if lang != "en" and name in ENGLISH_ONLY_FEATURE_NAMES else f[name]
         parts[name] = coef * (value - mean) / std
     p = 1 / (1 + math.exp(-(M["intercept"] + sum(parts.values()))))
-    return {"p": p, "parts": parts, "details": matched_icus(canonical_tokens(text, lang, informal), lang), "words": int(f["word_count"])}
+    return {"p": p, "parts": parts, "details": details, "words": int(f["word_count"])}
 
 
 def interval(values, n=5000):
@@ -48,6 +54,9 @@ def summarise(rows, when):
     return {
         "mean_level_standard": avg(std),
         "mean_level_informal": avg(inf),
+        "median_gap": round(statistics.median(gaps), 1),
+        "worst_gap": round(max(gaps), 1),
+        "crossings": sum((a / 100 >= CUT) != (b / 100 >= CUT) for a, b in zip(std, inf)) if rows[0]["lang"] == "en" else None,
         "mean_gap": avg(gaps),
         "mean_gap_ci95": interval(gaps),
         "flagged_standard": flagged(std),
@@ -75,7 +84,10 @@ def main():
          **{when: {side: level(r[when][side]) for side in ("standard", "informal")} for when in ("before", "after")}}
         for r in rows
     ]
-    out = {"threshold": CUT, "scoring_version_after": M["scoringVersion"], "groups": groups, "pairs": pairs}
+    held = groups["en/all/heldout"]
+    fall = 1 - held["after"]["median_gap"] / held["before"]["median_gap"]
+    gate = {"rule": "held-out median gap must fall by at least 30%", "fall": round(fall, 3), "passed": fall >= 0.30}
+    out = {"threshold": CUT, "scoring_version": M["scoringVersion"], "ship_gate": gate, "groups": groups, "pairs": pairs}
     (HERE / "results.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
     for name, g in groups.items():
@@ -87,6 +99,7 @@ def main():
         b, a = p["before"], p["after"]
         print(p["id"], b["standard"]["level"], b["informal"]["level"], "->", a["standard"]["level"], a["informal"]["level"],
               "details", b["standard"]["details"], b["informal"]["details"], "->", a["standard"]["details"], a["informal"]["details"])
+    print("ship gate:", gate)
     print("drivers after, en/all/all:", groups["en/all/all"]["after"]["drivers_log_odds"])
 
 

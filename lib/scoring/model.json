@@ -1,6 +1,6 @@
 {
  "modelName": "voxscreen-pitt-logreg-v2.9",
- "scoringVersion": "voxscreen-pitt-onnx-v2.9.1",
+ "scoringVersion": "voxscreen-pitt-onnx-v2.9",
  "modelBytes": 818,
  "featureNames": [
   "icu_count",
@@ -512,18 +512,18 @@
   "samples": 497,
   "dementiaCount": 256,
   "controlCount": 241,
-  "auc": 0.8738,
+  "auc": 0.8741,
   "aucCi95": [
-   0.8432,
-   0.9036
+   0.8437,
+   0.9038
   ],
   "accuracy": 0.7948,
   "sensitivity": 0.7578,
   "specificity": 0.834,
   "f1": 0.7918,
-  "brier": 0.1455,
+  "brier": 0.1452,
   "highSensSensitivity": 0.8516,
   "highSensSpecificity": 0.7386,
-  "sceneAucGain": 0.0222
+  "sceneAucGain": 0.0218
  }
 }

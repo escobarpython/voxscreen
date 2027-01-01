@@ -93,8 +93,8 @@ describe("Transcript safety and longitudinal versions", () => {
 
   it("separates current baselines from sessions scored by earlier versions", async () => {
     const current = toSession(await assembleResultAsync(input("en")));
-    expect(CURRENT_MODEL_VERSION).toBe("voxscreen-pitt-onnx-v2.9.1");
-    expect(current.algorithmVersion).toBe("voxscreen-pitt-onnx-v2.9.1 (Linear Fallback)");
+    expect(CURRENT_MODEL_VERSION).toBe("voxscreen-pitt-onnx-v2.9");
+    expect(current.algorithmVersion).toBe("voxscreen-pitt-onnx-v2.9 (Linear Fallback)");
 
     const mk = (id: string, score: number, algorithmVersion: string): Session => ({
       ...current, id, score, band: "low", algorithmVersion,
@@ -110,8 +110,8 @@ describe("Transcript safety and longitudinal versions", () => {
 
     const sessions = [
       ...legacy,
-      mk("new-a", 20, "voxscreen-pitt-onnx-v2.9.1 (ONNX WASM)"),
-      mk("new-b", 24, "voxscreen-pitt-onnx-v2.9.1 (Linear Fallback)"),
+      mk("new-a", 20, "voxscreen-pitt-onnx-v2.9 (ONNX WASM)"),
+      mk("new-b", 24, "voxscreen-pitt-onnx-v2.9 (Linear Fallback)"),
     ];
     const baseline = computeBaseline(sessions, "self", "new", 30, filter);
     expect(baseline.count).toBe(2);

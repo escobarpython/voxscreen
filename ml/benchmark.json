@@ -22,129 +22,6 @@
   "final_C": 0.1,
   "models": {
     "logistic_regression": {
-      "auc": 0.8738,
-      "auc_ci95": [
-        0.8432,
-        0.9036
-      ],
-      "brier_score": 0.1455,
-      "brier_ci95": [
-        0.1284,
-        0.1625
-      ],
-      "threshold": 0.5,
-      "accuracy": 0.7948,
-      "f1": 0.7918,
-      "sensitivity": 0.7578,
-      "sensitivity_ci95": [
-        0.7012,
-        0.8078
-      ],
-      "specificity": 0.834,
-      "specificity_ci95": [
-        0.786,
-        0.88
-      ],
-      "ppv": 0.8291,
-      "npv": 0.7643,
-      "confusion_matrix": {
-        "tn": 201,
-        "fp": 40,
-        "fn": 62,
-        "tp": 194
-      },
-      "youden_optimal_threshold": 0.4679,
-      "youden_operating_point": {
-        "threshold": 0.4679,
-        "accuracy": 0.8028,
-        "f1": 0.8056,
-        "sensitivity": 0.793,
-        "sensitivity_ci95": [
-          0.7401,
-          0.8394
-        ],
-        "specificity": 0.8133,
-        "specificity_ci95": [
-          0.7627,
-          0.8602
-        ],
-        "ppv": 0.8185,
-        "npv": 0.7871,
-        "confusion_matrix": {
-          "tn": 196,
-          "fp": 45,
-          "fn": 53,
-          "tp": 203
-        }
-      },
-      "high_sensitivity_operating_point": {
-        "threshold": 0.393,
-        "accuracy": 0.7968,
-        "f1": 0.8119,
-        "sensitivity": 0.8516,
-        "sensitivity_ci95": [
-          0.8089,
-          0.8934
-        ],
-        "specificity": 0.7386,
-        "specificity_ci95": [
-          0.6842,
-          0.7949
-        ],
-        "ppv": 0.7758,
-        "npv": 0.8241,
-        "confusion_matrix": {
-          "tn": 178,
-          "fp": 63,
-          "fn": 38,
-          "tp": 218
-        }
-      },
-      "elevated_band_operating_point": {
-        "threshold": 0.65,
-        "accuracy": 0.7606,
-        "f1": 0.7326,
-        "sensitivity": 0.6367,
-        "sensitivity_ci95": [
-          0.5753,
-          0.6944
-        ],
-        "specificity": 0.8921,
-        "specificity_ci95": [
-          0.8502,
-          0.93
-        ],
-        "ppv": 0.8624,
-        "npv": 0.6981,
-        "confusion_matrix": {
-          "tn": 215,
-          "fp": 26,
-          "fn": 93,
-          "tp": 163
-        }
-      }
-    }
-  },
-  "repeated_cv": {
-    "scheme": "5x5-fold, threshold for 85% sensitivity chosen on training folds",
-    "auc": 0.868,
-    "brier_score": 0.1482,
-    "nested_threshold_sensitivity": 0.8523,
-    "nested_threshold_specificity": 0.7203
-  },
-  "repeated_cv_near_duplicates_grouped": {
-    "scheme": "5x5-fold, threshold for 85% sensitivity chosen on training folds",
-    "auc": 0.8673,
-    "brier_score": 0.1489,
-    "nested_threshold_sensitivity": 0.8445,
-    "nested_threshold_specificity": 0.7129
-  },
-  "informal_speech_rules": {
-    "held_out_transcripts_changed": {
-      "dementia": 36,
-      "control": 11
-    },
-    "before_rules_v2_9": {
       "auc": 0.8741,
       "auc_ci95": [
         0.8437,
@@ -247,6 +124,20 @@
         }
       }
     }
+  },
+  "repeated_cv": {
+    "scheme": "5x5-fold, threshold for 85% sensitivity chosen on training folds",
+    "auc": 0.8684,
+    "brier_score": 0.148,
+    "nested_threshold_sensitivity": 0.8523,
+    "nested_threshold_specificity": 0.7203
+  },
+  "repeated_cv_near_duplicates_grouped": {
+    "scheme": "5x5-fold, threshold for 85% sensitivity chosen on training folds",
+    "auc": 0.8677,
+    "brier_score": 0.1486,
+    "nested_threshold_sensitivity": 0.8445,
+    "nested_threshold_specificity": 0.7137
   },
   "ablation": {
     "scene_only": {
@@ -373,36 +264,36 @@
         "mean_clause_len"
       ],
       "logistic_regression": {
-        "auc": 0.795,
+        "auc": 0.7954,
         "auc_ci95": [
-          0.7572,
-          0.8332
+          0.758,
+          0.8339
         ],
-        "brier_score": 0.1849,
+        "brier_score": 0.1847,
         "brier_ci95": [
-          0.1689,
-          0.1995
+          0.1688,
+          0.1993
         ],
         "threshold": 0.5,
-        "accuracy": 0.7223,
-        "f1": 0.724,
-        "sensitivity": 0.707,
+        "accuracy": 0.7203,
+        "f1": 0.7214,
+        "sensitivity": 0.7031,
         "sensitivity_ci95": [
-          0.6508,
-          0.7636
+          0.6478,
+          0.7599
         ],
         "specificity": 0.7386,
         "specificity_ci95": [
           0.6828,
           0.793
         ],
-        "ppv": 0.7418,
-        "npv": 0.7036,
+        "ppv": 0.7407,
+        "npv": 0.7008,
         "confusion_matrix": {
           "tn": 178,
           "fp": 63,
-          "fn": 75,
-          "tp": 181
+          "fn": 76,
+          "tp": 180
         },
         "youden_optimal_threshold": 0.5277,
         "youden_operating_point": {
@@ -453,25 +344,25 @@
         },
         "elevated_band_operating_point": {
           "threshold": 0.65,
-          "accuracy": 0.6962,
-          "f1": 0.6308,
-          "sensitivity": 0.5039,
+          "accuracy": 0.6942,
+          "f1": 0.6275,
+          "sensitivity": 0.5,
           "sensitivity_ci95": [
-            0.4422,
-            0.5643
+            0.4388,
+            0.5609
           ],
           "specificity": 0.9004,
           "specificity_ci95": [
             0.8611,
             0.9359
           ],
-          "ppv": 0.8431,
-          "npv": 0.6308,
+          "ppv": 0.8421,
+          "npv": 0.629,
           "confusion_matrix": {
             "tn": 217,
             "fp": 24,
-            "fn": 127,
-            "tp": 129
+            "fn": 128,
+            "tp": 128
           }
         }
       }
@@ -496,34 +387,34 @@
         "pronoun_per_scene_word"
       ],
       "logistic_regression": {
-        "auc": 0.8516,
+        "auc": 0.8523,
         "auc_ci95": [
-          0.8178,
-          0.8822
+          0.8186,
+          0.8826
         ],
-        "brier_score": 0.158,
+        "brier_score": 0.1576,
         "brier_ci95": [
-          0.1414,
-          0.1755
+          0.1411,
+          0.1751
         ],
         "threshold": 0.5,
-        "accuracy": 0.7726,
-        "f1": 0.7708,
+        "accuracy": 0.7706,
+        "f1": 0.7692,
         "sensitivity": 0.7422,
         "sensitivity_ci95": [
           0.686,
           0.7932
         ],
-        "specificity": 0.805,
+        "specificity": 0.8008,
         "specificity_ci95": [
-          0.755,
-          0.8541
+          0.75,
+          0.8504
         ],
-        "ppv": 0.8017,
-        "npv": 0.7462,
+        "ppv": 0.7983,
+        "npv": 0.7452,
         "confusion_matrix": {
-          "tn": 194,
-          "fp": 47,
+          "tn": 193,
+          "fp": 48,
           "fn": 66,
           "tp": 190
         },
@@ -576,23 +467,23 @@
         },
         "elevated_band_operating_point": {
           "threshold": 0.65,
-          "accuracy": 0.7384,
-          "f1": 0.7032,
+          "accuracy": 0.7404,
+          "f1": 0.7048,
           "sensitivity": 0.6016,
           "sensitivity_ci95": [
             0.54,
             0.6586
           ],
-          "specificity": 0.8838,
+          "specificity": 0.888,
           "specificity_ci95": [
-            0.8417,
-            0.9218
+            0.8455,
+            0.9259
           ],
-          "ppv": 0.8462,
-          "npv": 0.6762,
+          "ppv": 0.8508,
+          "npv": 0.6772,
           "confusion_matrix": {
-            "tn": 213,
-            "fp": 28,
+            "tn": 214,
+            "fp": 27,
             "fn": 102,
             "tp": 154
           }
@@ -617,12 +508,12 @@
       "logistic_regression": {
         "auc": 0.8404,
         "auc_ci95": [
-          0.8059,
-          0.8745
+          0.806,
+          0.8744
         ],
-        "brier_score": 0.1609,
+        "brier_score": 0.1608,
         "brier_ci95": [
-          0.1442,
+          0.1443,
           0.1772
         ],
         "threshold": 0.5,
@@ -741,15 +632,15 @@
         "pronoun_per_scene_word"
       ],
       "logistic_regression": {
-        "auc": 0.8738,
+        "auc": 0.8741,
         "auc_ci95": [
-          0.8432,
-          0.9036
+          0.8437,
+          0.9038
         ],
-        "brier_score": 0.1455,
+        "brier_score": 0.1452,
         "brier_ci95": [
-          0.1284,
-          0.1625
+          0.1281,
+          0.1622
         ],
         "threshold": 0.5,
         "accuracy": 0.7948,
@@ -845,17 +736,17 @@
       }
     }
   },
-  "scene_auc_gain": 0.0222,
-  "grammar_auc_gain": 0.0334,
+  "scene_auc_gain": 0.0218,
+  "grammar_auc_gain": 0.0337,
   "estimated_ppv_at_high_sensitivity": {
     "5%": 0.1464,
     "10%": 0.2658
   },
   "pt_es_configuration_on_english_data": {
     "num_active_features": 8,
-    "auc": 0.7913,
+    "auc": 0.7916,
     "auc_ci95": [
-      0.7498,
+      0.7502,
       0.83
     ],
     "note": "English transcripts only. No Portuguese or Spanish validation exists."
@@ -882,7 +773,7 @@
         "control": 4
       }
     },
-    "auc_when_conclusive": 0.8647,
+    "auc_when_conclusive": 0.8651,
     "at_high_sensitivity_threshold_when_conclusive": {
       "threshold": 0.393,
       "accuracy": 0.7897,
