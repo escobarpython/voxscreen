@@ -136,13 +136,13 @@ export const HOME = {
         ["Quase 10 milhões", "de casos novos surgem a cada ano"],
       ],
       gaps: [
-        ["84,3%", "das pessoas com demência no Brasil, com 60 anos ou mais, não tinham diagnóstico em 2024"],
-        ["Mais de 60%", "das pessoas com demência vivem em países de renda baixa e média"],
+        ["84,3%", "das pessoas com demência no Brasil, com 60 anos ou mais, não tinham diagnóstico em 2024, segundo uma estimativa"],
+        ["Mais de 60%", "das pessoas com demência viviam em países de renda baixa e média em 2021"],
       ],
       legend: ["Com diagnóstico", "Sem diagnóstico"],
-      source: "Fontes: OMS, ficha informativa sobre demência; Age and Ageing, 2026 (Brasil).",
+      source: "Fontes: OMS, ficha informativa sobre demência, outubro de 2026 (estimativas mundiais); Age and Ageing, 2026 (Brasil, 60 anos ou mais).",
     },
-    howTitle: "Três passos, um minuto",
+    howTitle: "Três passos, cerca de um minuto de fala",
     steps: [
       ["Observe a cena", "Todos veem a mesma imagem de uma cozinha. As instruções também podem ser ouvidas."],
       ["Conte o que vê", "Fale por até 60 segundos, com suas palavras."],
@@ -155,11 +155,11 @@ export const HOME = {
       stats: ["Elementos da cena", "Hesitações por 100 palavras", "Nível de atenção"],
       of: "de 100",
       open: "Abrir exemplo",
-      note: "Quanto maior o nível, mais sinais de alerta. Em português ele é experimental. Trechos de duas amostras sintéticas; os números valem para a amostra inteira.",
+      note: "Quanto maior o nível, mais sinais de alerta. Em português ele é experimental. Trechos de duas amostras sintéticas: ninguém foi testado. Os números valem para a amostra inteira.",
     },
     clinic: {
       title: "Para clínicas e equipes de saúde",
-      body: "Um primeiro passo de um minuto, antes da avaliação do profissional. Pode ajudar a decidir quem avaliar primeiro com MEEM ou MoCA, mas não substitui nenhum deles. A equipe recebe a transcrição e um resumo de pesquisa em PDF.",
+      body: "Uma tarefa em protótipo, pensada para levar cerca de um minuto, antes da avaliação do profissional. Pode ajudar a decidir quem avaliar primeiro com MEEM ou MoCA, mas não substitui nenhum deles. A equipe recebe a transcrição e um resumo de pesquisa em PDF.",
       next: "Hoje o VoxScreen é um protótipo de pesquisa experimental. Ainda falta validar com dados novos e com falantes de português e espanhol, e testar com uma equipe de atenção primária.",
     },
     evidence: {
@@ -232,13 +232,13 @@ export const HOME = {
         ["Nearly 10 million", "new cases every year"],
       ],
       gaps: [
-        ["84.3%", "of people aged 60+ with dementia in Brazil had no diagnosis in 2024"],
-        ["Over 60%", "of people with dementia live in low- and middle-income countries"],
+        ["84.3%", "of people aged 60+ with dementia in Brazil had no diagnosis in 2024, by one estimate"],
+        ["Over 60%", "of people with dementia lived in low- and middle-income countries in 2021"],
       ],
       legend: ["Diagnosed", "Undiagnosed"],
-      source: "Sources: WHO dementia fact sheet; Age and Ageing, 2026 (Brazil).",
+      source: "Sources: WHO dementia fact sheet, October 2026 (worldwide estimates); Age and Ageing, 2026 (Brazil, aged 60+).",
     },
-    howTitle: "Three steps, one minute",
+    howTitle: "Three steps, about a minute of speech",
     steps: [
       ["Look at the scene", "Everyone sees the same kitchen picture. You can also hear the instructions."],
       ["Say what you see", "Speak for up to 60 seconds, in your own words."],
@@ -251,11 +251,11 @@ export const HOME = {
       stats: ["Scene elements", "Hesitations per 100 words", "Attention level"],
       of: "of 100",
       open: "Open example",
-      note: "A higher level means more warning signs. Excerpts from two synthetic samples; figures cover each full sample.",
+      note: "A higher level means more warning signs. Excerpts from two synthetic samples: no person was tested. Figures cover each full sample.",
     },
     clinic: {
       title: "For clinics and health teams",
-      body: "A one-minute first step before the clinician's assessment. It may help you decide who to assess first with MMSE or MoCA, and it replaces neither. Your team gets the transcript and a PDF research summary.",
+      body: "A prototype task, designed to take about a minute, before the clinician's assessment. It may help you decide who to assess first with MMSE or MoCA, and it replaces neither. Your team gets the transcript and a PDF research summary.",
       next: "VoxScreen is an experimental research prototype today. Still to do: validate it on new data and with Portuguese and Spanish speakers, and try it with a primary care team.",
     },
     evidence: {
@@ -328,13 +328,13 @@ export const HOME = {
         ["Casi 10 millones", "de casos nuevos cada año"],
       ],
       gaps: [
-        ["84,3%", "de las personas con demencia en Brasil, de 60 años o más, no tenían diagnóstico en 2024"],
-        ["Más del 60%", "de las personas con demencia viven en países de ingresos bajos y medios"],
+        ["84,3%", "de las personas con demencia en Brasil, de 60 años o más, no tenían diagnóstico en 2024, según una estimación"],
+        ["Más del 60%", "de las personas con demencia vivían en países de ingresos bajos y medios en 2021"],
       ],
       legend: ["Con diagnóstico", "Sin diagnóstico"],
-      source: "Fuentes: OMS, nota descriptiva sobre demencia; Age and Ageing, 2026 (Brasil).",
+      source: "Fuentes: OMS, nota descriptiva sobre demencia, octubre de 2026 (estimaciones mundiales); Age and Ageing, 2026 (Brasil, 60 años o más).",
     },
-    howTitle: "Tres pasos, un minuto",
+    howTitle: "Tres pasos, cerca de un minuto de habla",
     steps: [
       ["Observa la escena", "Todos ven la misma imagen de una cocina. También puedes escuchar las instrucciones."],
       ["Cuenta lo que ves", "Habla hasta 60 segundos, con tus palabras."],
@@ -347,11 +347,11 @@ export const HOME = {
       stats: ["Elementos de la escena", "Vacilaciones por 100 palabras", "Nivel de atención"],
       of: "de 100",
       open: "Abrir ejemplo",
-      note: "Cuanto más alto el nivel, más señales de alerta. En español es experimental. Fragmentos de dos muestras sintéticas; las cifras corresponden a la muestra completa.",
+      note: "Cuanto más alto el nivel, más señales de alerta. En español es experimental. Fragmentos de dos muestras sintéticas: nadie fue evaluado. Las cifras corresponden a la muestra completa.",
     },
     clinic: {
       title: "Para clínicas y equipos de salud",
-      body: "Un primer paso de un minuto, antes de la evaluación del profesional. Puede ayudar a decidir a quién evaluar primero con MMSE o MoCA, pero no sustituye a ninguno. El equipo recibe la transcripción y un resumen de investigación en PDF.",
+      body: "Una tarea en prototipo, pensada para durar cerca de un minuto, antes de la evaluación del profesional. Puede ayudar a decidir a quién evaluar primero con MMSE o MoCA, pero no sustituye a ninguno. El equipo recibe la transcripción y un resumen de investigación en PDF.",
       next: "Hoy VoxScreen es un prototipo de investigación experimental. Todavía falta validarlo con datos nuevos y con hablantes de portugués y español, y probarlo con un equipo de atención primaria.",
     },
     evidence: {
@@ -430,7 +430,7 @@ export const RESULT = {
     /** The one headline of the result page. */
     count: "{n} de {total} elementos citados",
     scene: { cited: "Em cor, os elementos citados", outlined: "Em contorno, os outros elementos", key: "Em cor, o que foi citado. Em contorno, os outros elementos da contagem. O fundo claro não conta." },
-    demoNote: "Este é um resultado de exemplo, de uma amostra sintética. Não é a gravação de uma pessoa.",
+    demoNote: "Exemplo sintético: nenhuma pessoa foi gravada nem testada. Este resultado não diz nada sobre você.",
     summary: {
       low: "Nesta gravação, a sua fala ficou dentro do que esperamos.",
       moderate:
@@ -517,12 +517,12 @@ export const RESULT = {
     sessions: "sessões",
     tabs: { speech: "Fala", scene: "Cena", measures: "Medidas", model: "Modelo", history: "Histórico" },
     options: "Opções de transcrição",
-    samplesLead: "Quer só conhecer?",
+    samplesLead: "Quer só conhecer? Veja um exemplo sintético:",
   },
   en: {
     count: "{n} of {total} details mentioned",
     scene: { cited: "In colour, the details mentioned", outlined: "In outline, the other details", key: "In colour, what was mentioned. In outline, the other details in the count. The pale background is not counted." },
-    demoNote: "This is an example result from a synthetic sample. It is not a real person's recording.",
+    demoNote: "Synthetic example: no person was recorded or tested. This result says nothing about you.",
     summary: {
       low: "In this recording, your speech was within the range we expect.",
       moderate:
@@ -601,12 +601,12 @@ export const RESULT = {
     sessions: "sessions",
     tabs: { speech: "Speech", scene: "Scene", measures: "Measures", model: "Model", history: "History" },
     options: "Transcription options",
-    samplesLead: "Just looking?",
+    samplesLead: "Just looking? See a synthetic example:",
   },
   es: {
     count: "{n} de {total} elementos mencionados",
     scene: { cited: "En color, los elementos mencionados", outlined: "En contorno, los otros elementos", key: "En color, lo que se mencionó. En contorno, los otros elementos del conteo. El fondo claro no cuenta." },
-    demoNote: "Este es un resultado de ejemplo, de una muestra sintética. No es la grabación de una persona.",
+    demoNote: "Ejemplo sintético: nadie fue grabado ni evaluado. Este resultado no dice nada sobre ti.",
     summary: {
       low: "En esta grabación, tu habla quedó dentro de lo que esperamos.",
       moderate:
@@ -691,6 +691,6 @@ export const RESULT = {
     sessions: "sesiones",
     tabs: { speech: "Habla", scene: "Escena", measures: "Medidas", model: "Modelo", history: "Historial" },
     options: "Opciones de transcripción",
-    samplesLead: "¿Solo quieres conocerlo?",
+    samplesLead: "¿Solo quieres conocerlo? Mira un ejemplo sintético:",
   },
 } as const satisfies Record<Language, unknown>;

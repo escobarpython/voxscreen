@@ -43,7 +43,7 @@ export const SOURCES: { name: string; url: string }[] = [
   { name: "Pilot protocol", url: "https://github.com/escobarpython/voxscreen/blob/main/docs/PILOT_PROTOCOL.md" },
   { name: "WHO: dementia fact sheet", url: "https://www.who.int/news-room/fact-sheets/detail/dementia" },
   { name: "WHO EB156/36", url: "https://apps.who.int/gb/ebwha/pdf_files/EB156/B156_36-en.pdf" },
-  { name: "Age and Ageing 2026 (Brazil)", url: "https://academic.oup.com/ageing/article-abstract/55/6/afag163/8703145" },
+  { name: "Age and Ageing 2026 (Brazil)", url: "https://doi.org/10.1093/ageing/afag163" },
 ];
 
 export const EVIDENCE = {
@@ -68,6 +68,7 @@ export const EVIDENCE = {
       cols: [
         { title: "It is", items: [
           "A test on {samples} English transcripts of older adults describing one picture",
+          "Measured as {sens}% sensitivity and {spec}% specificity, with an internal test only",
           "Cross-validation: the model is scored on transcripts left out of its training",
           "Public: the code, the figures and a bias test the model fails",
         ] },
@@ -132,6 +133,7 @@ export const EVIDENCE = {
       cols: [
         { title: "É", items: [
           "Um teste com {samples} transcrições em inglês de pessoas idosas descrevendo uma imagem",
+          "Medida em {sens}% de sensibilidade e {spec}% de especificidade, só em teste interno",
           "Validação cruzada: o modelo é avaliado em transcrições que ficaram fora do treino",
           "Pública: o código, os números e um teste de viés em que o modelo falha",
         ] },
@@ -196,6 +198,7 @@ export const EVIDENCE = {
       cols: [
         { title: "Es", items: [
           "Una prueba con {samples} transcripciones en inglés de personas mayores que describen una imagen",
+          "Medida en {sens}% de sensibilidad y {spec}% de especificidad, solo en una prueba interna",
           "Validación cruzada: el modelo se evalúa con transcripciones que quedaron fuera del entrenamiento",
           "Pública: el código, las cifras y una prueba de sesgo que el modelo no supera",
         ] },

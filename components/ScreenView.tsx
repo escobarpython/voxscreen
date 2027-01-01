@@ -1362,7 +1362,10 @@ export default function ScreenView() {
                     ) : null}
                     <div>
                       {validated ? (
-                        <h2>{bandLabel}</h2>
+                        <div className="level-line">
+                          <h2>{bandLabel}</h2>
+                          {isSample && <span className="tag">{c.demo}</span>}
+                        </div>
                       ) : (
                         <>
                           <div className="level-line">
@@ -1370,6 +1373,7 @@ export default function ScreenView() {
                               {r.gauge.level}: {result.score} {r.gauge.of}
                             </h2>
                             <span className="tag">{r.experimentalTag}</span>
+                            {isSample && <span className="tag">{c.demo}</span>}
                           </div>
                           <p className="gauge-hint">{r.gauge.hint}</p>
                         </>
