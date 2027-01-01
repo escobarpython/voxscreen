@@ -3,7 +3,7 @@
 Siga na ordem. O texto falado está em `VIDEO_SCRIPT_3MIN30.md`.
 
 ## Antes de gravar
-1. **Publique primeiro.** O site ao vivo precisa ter a versão nova. Abra https://voxscreen.sterra.dev e confira se existe a página **Evidence** e o botão **Hear this result**. Se não aparecerem, a versão nova ainda não está no ar.
+1. **Publique primeiro.** O site ao vivo precisa ter a versão nova. Abra https://voxscreen.sterra.dev e confira se existe a página **The science** e o botão **Hear this result**. Se não aparecerem, a versão nova ainda não está no ar.
 2. Use o Chrome, em inglês (**EN**), janela de 1280 × 720 ou maior, zoom em 110%.
 3. Feche outras abas, notificações e a barra de favoritos.
 4. Abra uma janela nova para o histórico começar vazio.
@@ -15,16 +15,15 @@ Siga na ordem. O texto falado está em `VIDEO_SCRIPT_3MIN30.md`.
 |---|---|
 | A. Câmera | A abertura e o final. Luz de frente, câmera na altura dos olhos |
 | B. Tela | Página inicial, descrição ao vivo, resultado, Amostra 2, resultado falado, próximo passo |
-| C. Tela | Página Evidence: limites, 1.000 pessoas, viés e plano de piloto |
+| C. Tela | Página The science: resultados, modelo e próximas etapas |
 
 - Grave cada tomada duas vezes.
 - Na descrição ao vivo, fale **do seu jeito**. Não use o número do ensaio na narração: o resultado pode mudar.
 - Se o resultado ao vivo sair inconclusivo ou ruim, **não esconda nem troque o número na edição**. Grave de novo e diga no vídeo só o que aparece na tela.
-- Deixe visível a etiqueta **Synthetic sample** na Amostra 2, também ao rolar até o nível. Ninguém foi testado.
+- Na Amostra 2, mantenha visível a linha **Example** e diga que é um exemplo do app.
 
 ## Imagens prontas
 - `docs/figures/decision-pathway.png`: depois do resultado da Amostra 2.
-- `docs/figures/evidence-scope.png`: na parte das limitações.
 
 ## Edição
 - Duração máxima: **3:20**.
@@ -35,6 +34,6 @@ Siga na ordem. O texto falado está em `VIDEO_SCRIPT_3MIN30.md`.
 ## Conferência final
 - [ ] A duração é de 3:20 ou menos.
 - [ ] Os números do vídeo são iguais aos do site e do Devpost.
-- [ ] O vídeo não diz "diagnóstico", "validado" (nem em inglês: diga "testado internamente") nem "substitui".
+- [ ] O vídeo não diz "diagnóstico", "validado" (diga "em testes") nem "substitui".
 - [ ] Nenhum dado pessoal, e-mail ou notificação aparece na tela.
 - [ ] O link abre em uma janela anônima.
