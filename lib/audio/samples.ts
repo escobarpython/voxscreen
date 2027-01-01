@@ -102,6 +102,9 @@ export const SAMPLE_SCRIPTS: Record<SampleLang, Record<SampleKind, Line[]>> = {
   },
 };
 
+// Sample 1 rests long enough between sentences for the sound check to hear the quiet room.
+const SAMPLE_1_PAUSE = 1.6;
+
 const syllables = (word: string) => Math.max(1, (word.toLowerCase().match(/[aeiouyáéíóúâêôãõàü]+/g) ?? []).length);
 
 export function synthSample(lang: SampleLang, kind: SampleKind, sampleRate = 22050) {
@@ -117,7 +120,7 @@ export function synthSample(lang: SampleLang, kind: SampleKind, sampleRate = 220
       const last = i === parts.length - 1;
       t += length + (!last && word.endsWith("…") ? 0.32 : kind === 1 ? 0.012 : 0.03);
     });
-    t += pause;
+    t += pause * (kind === 1 ? SAMPLE_1_PAUSE : 1);
   }
   const mono = new Float32Array(Math.round((t + 0.35) * sampleRate));
   let seed = kind * 9321,

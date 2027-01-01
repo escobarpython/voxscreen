@@ -111,10 +111,9 @@ export function analyzeSignal(mono: Float32Array, sr: number) {
 
   // If continuous speech has very little silence (<15%), fall back to P05 for noise floor
   const noiseFloor = p15 < p90 * 0.6 ? p15 : p05;
-  // Fluent speech can pause for less than 15% of the time, so P15 may be speech. P05 still falls in a pause.
   const snrDb = isSilent
     ? 0
-    : Math.max(0, Math.min(60, 20 * Math.log10(Math.max(1e-7, p90) / Math.max(1e-7, p05))));
+    : Math.max(0, Math.min(60, 20 * Math.log10(Math.max(1e-7, p90) / Math.max(1e-7, noiseFloor))));
 
   // Adaptive VAD threshold sitting cleanly above constant background noise
   const rawGate = Math.max(
