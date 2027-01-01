@@ -385,6 +385,8 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
 .result-section > h2 + .sheet { margin-top: var(--s2); }
 .next-steps-card, .icu-panel, .model-card-panel, .timeline-box { padding: var(--s3); }
 .next-steps-card { margin-top: 0; }
+.care-card { display: grid; gap: var(--s2); }
+.care-card .limits { padding-top: 0; border-top: 0; }
 .next-steps-card p { margin-top: var(--s1); }
 .tabs { display: flex; gap: var(--s1); margin-top: var(--s3); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--color-outline); }
 .tabs button { flex: 1; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-bottom: 4px solid transparent; background: none; font-size: var(--text-min); font-weight: 500; white-space: nowrap; }
@@ -650,6 +652,8 @@ details[open] > summary .icon-chevron, [aria-expanded="true"] .icon-chevron { tr
   .insights-sheet, .timeline-box, .icu-panel, .next-steps-card, .metric-table tr { break-inside: avoid; }
   .insights-sheet { padding-block: 3mm; }
   .result-section > h2 { break-after: avoid; }
+  .care-card { gap: 2mm; padding: 4mm; break-inside: avoid; }
+  .care-card .limits { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6mm; }
   #panel-model { break-before: page; }
   .metric-table { font-size: 9pt; }
   .metric-table :is(th, td) { padding: 3px 6px; }

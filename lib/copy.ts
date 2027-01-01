@@ -91,16 +91,19 @@ export const META = {
   pt: {
     home: ["VoxScreen: triagem cognitiva a partir de um minuto de fala", "Descreva uma imagem em voz alta e veja se vale a pena fazer uma avaliação de memória mais completa. Um apoio à triagem, não um diagnóstico."],
     screen: ["Triagem | VoxScreen", "Descreva a imagem em voz alta por até um minuto e veja o resultado da triagem. Não é um diagnóstico."],
+    evidence: ["A evidência e seus limites | VoxScreen", "O que os resultados em inglês do VoxScreen significariam para 1.000 pessoas idosas, o viés que encontramos e as próximas etapas."],
     history: ["Histórico | VoxScreen", "Acompanhe as triagens salvas neste dispositivo."],
   },
   en: {
     home: ["VoxScreen: cognitive screening from one minute of speech", "Describe a picture out loud and see whether a fuller memory check may be worth it. A screening aid, not a diagnosis."],
     screen: ["Screening | VoxScreen", "Describe the picture out loud for up to one minute and see your screening result. This is not a diagnosis."],
+    evidence: ["The evidence and its limits | VoxScreen", "What VoxScreen's English test results would mean for 1,000 older adults, the bias we found, and what comes next."],
     history: ["History | VoxScreen", "Follow the screenings saved on this device."],
   },
   es: {
     home: ["VoxScreen: cribado cognitivo a partir de un minuto de habla", "Describe una imagen en voz alta y mira si vale la pena una evaluación de memoria más completa. Una ayuda para el cribado, no un diagnóstico."],
     screen: ["Cribado | VoxScreen", "Describe la imagen en voz alta durante un minuto como máximo y mira el resultado del cribado. No es un diagnóstico."],
+    evidence: ["La evidencia y sus límites | VoxScreen", "Qué significarían los resultados en inglés de VoxScreen para 1.000 personas mayores, el sesgo que encontramos y lo que sigue."],
     history: ["Historial | VoxScreen", "Sigue los cribados guardados en este dispositivo."],
   },
 } as const satisfies Record<Language, unknown>;
@@ -162,7 +165,7 @@ export const HOME = {
     evidence: {
       title: "A evidência, com seus limites",
       plain: "Compare 100 pares de transcrições, uma de alguém com demência e uma de alguém sem. Em cerca de 87 pares, o Vox-1 deu o nível mais alto à pessoa com demência.",
-      auc: "de AUC em validação cruzada de 5 partes (IC 95% 0,843–0,904), com 497 transcrições clínicas em inglês do DementiaBank Pitt Corpus.",
+      auc: "de AUC em validação cruzada de 5 partes (IC 95% 0,844–0,904), com 497 transcrições clínicas em inglês do DementiaBank Pitt Corpus.",
       sensitivity: ["Sensibilidade", "218 de 256 transcrições de pessoas com demência foram sinalizadas; 38 passaram sem alerta."],
       specificity: ["Especificidade", "178 de 241 transcrições do grupo controle foram liberadas; 63 foram alarmes falsos."],
       threshold: "Taxas no limiar para atenção primária (nível 39,3)",
@@ -172,6 +175,7 @@ export const HOME = {
         ["Um alerta não é um achado", "Onde 5–10% das pessoas têm demência, estima-se que só 14,6–26,6% dos alertas estejam certos."],
       ],
       link: "Ler a ficha do modelo Vox-1",
+      more: "Ver a evidência completa e os limites",
     },
     privacy: {
       title: "Para onde vai a sua voz?",
@@ -257,7 +261,7 @@ export const HOME = {
     evidence: {
       title: "The evidence, with its limits",
       plain: "Take 100 pairs of transcripts, one from someone with dementia and one from someone without. In about 87 pairs, Vox-1 gave the higher level to the person with dementia.",
-      auc: "AUC in 5-fold cross-validation (95% CI 0.843–0.904) on 497 English clinical transcripts from the DementiaBank Pitt Corpus.",
+      auc: "AUC in 5-fold cross-validation (95% CI 0.844–0.904) on 497 English clinical transcripts from the DementiaBank Pitt Corpus.",
       sensitivity: ["Sensitivity", "218 of 256 transcripts from people with dementia were flagged; 38 were missed."],
       specificity: ["Specificity", "178 of 241 control transcripts were cleared; 63 were false alarms."],
       threshold: "Rates at the primary-care threshold (level 39.3)",
@@ -267,6 +271,7 @@ export const HOME = {
         ["A flag is not a finding", "Where 5–10% of people have dementia, an estimated 14.6–26.6% of flags would be correct."],
       ],
       link: "Read the Vox-1 model card",
+      more: "See the full evidence and limits",
     },
     privacy: {
       title: "Where does your voice go?",
@@ -352,7 +357,7 @@ export const HOME = {
     evidence: {
       title: "La evidencia, con sus límites",
       plain: "Toma 100 pares de transcripciones, una de alguien con demencia y otra de alguien sin ella. En unos 87 pares, Vox-1 dio el nivel más alto a la persona con demencia.",
-      auc: "de AUC en validación cruzada de 5 partes (IC 95% 0,843–0,904), con 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus.",
+      auc: "de AUC en validación cruzada de 5 partes (IC 95% 0,844–0,904), con 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus.",
       sensitivity: ["Sensibilidad", "218 de 256 transcripciones de personas con demencia fueron señaladas; 38 pasaron sin alerta."],
       specificity: ["Especificidad", "178 de 241 transcripciones del grupo de control fueron descartadas; 63 fueron falsas alarmas."],
       threshold: "Tasas en el umbral de atención primaria (nivel 39,3)",
@@ -362,6 +367,7 @@ export const HOME = {
         ["Una alerta no es un hallazgo", "Donde el 5–10% de las personas tiene demencia, se estima que solo el 14,6–26,6% de las alertas sería correcto."],
       ],
       link: "Leer la ficha del modelo Vox-1",
+      more: "Ver la evidencia completa y los límites",
     },
     privacy: {
       title: "¿A dónde va tu voz?",
@@ -455,6 +461,8 @@ export const RESULT = {
       few_scene_elements: "Reconhecemos menos de 3 elementos da cena, pouco para uma leitura justa. Grave de novo e conte quem aparece, o que cada um faz e o que está acontecendo na cozinha.",
       out_of_range: "Esta descrição é muito diferente das gravações que o modelo conhece, então qualquer número seria um palpite. Confira a transcrição ou grave de novo.",
     },
+    /** Read aloud on request. The spoken text is in lib/speech/result-speech.json. */
+    speech: { play: "Ouvir este resultado", stop: "Parar", voice: "Voz sintética.", error: "Não conseguimos tocar o resultado agora. Você pode ler nesta página." },
     nextTitle: "Próximos passos",
     next: {
       low: [
@@ -475,6 +483,17 @@ export const RESULT = {
         "Use este resultado para conhecer a ferramenta, não para tirar conclusões.",
         "Se algo na sua memória preocupa você, converse com um profissional de saúde, qualquer que seja o número.",
       ],
+    },
+    care: {
+      title: "Se você decidir procurar ajuda",
+      cols: [
+        ["Com quem falar", "A UBS do seu bairro ou o agente comunitário de saúde."],
+        ["O que levar", "O resumo em PDF, a lista de todos os remédios, quando as mudanças começaram e alguém que conheça bem a pessoa."],
+        ["O que podem avaliar", "Memória e raciocínio, os remédios e exames de sangue para outras causas, como problema de tireoide ou falta de vitamina B12."],
+      ],
+      low: "Um nível baixo não descarta demência. Se você está preocupado, vá mesmo assim.",
+      urgent: "Confusão mental súbita é uma urgência. Ligue para o SAMU, 192.",
+      sources: ["Fontes, em inglês: NHS, confusão súbita", "NHS, exames para demência"],
     },
     gauge: { level: "Nível de atenção", of: "de 100", hint: "Quanto maior, mais sinais de alerta", low: "Baixo", high: "Alto" },
     experimentalBand: "Leitura experimental",
@@ -532,6 +551,7 @@ export const RESULT = {
       few_scene_elements: "We recognized fewer than 3 parts of the scene, too few for a fair reading. Record again and say who is there, what each one is doing and what is happening in the kitchen.",
       out_of_range: "This description is very different from the recordings the model knows, so any number would be a guess. Check the transcript or record again.",
     },
+    speech: { play: "Hear this result", stop: "Stop", voice: "Synthetic voice.", error: "We couldn't play the result just now. You can read it on this page." },
     nextTitle: "Next steps",
     next: {
       low: [
@@ -552,6 +572,17 @@ export const RESULT = {
         "Use this result to get to know the tool, not to draw conclusions.",
         "If anything about your memory worries you, talk to a health professional, whatever the number says.",
       ],
+    },
+    care: {
+      title: "If you decide to get help",
+      cols: [
+        ["Who to contact", "Your primary care clinic. In Brazil, that is your local UBS or your community health worker."],
+        ["What to take", "The PDF summary, a list of all medicines, when the changes began, and someone who knows the person well."],
+        ["What they may check", "Memory and thinking, medicines, and blood tests for other causes, such as thyroid problems or low vitamin B12."],
+      ],
+      low: "A low level does not rule out dementia. If you are worried, go anyway.",
+      urgent: "Sudden confusion needs urgent medical care. Call your emergency number (192 in Brazil).",
+      sources: ["Sources: NHS, sudden confusion", "NHS, dementia tests"],
     },
     gauge: { level: "Attention level", of: "of 100", hint: "Higher means more warning signs", low: "Low", high: "High" },
     experimentalBand: "Experimental reading",
@@ -603,6 +634,7 @@ export const RESULT = {
       few_scene_elements: "Reconocimos menos de 3 elementos de la escena, muy pocos para una lectura justa. Graba de nuevo y cuenta quién aparece, qué hace cada uno y qué sucede en la cocina.",
       out_of_range: "Esta descripción es muy distinta de las grabaciones que el modelo conoce, así que cualquier número sería una suposición. Revisa la transcripción o graba de nuevo.",
     },
+    speech: { play: "Escuchar este resultado", stop: "Detener", voice: "Voz sintética.", error: "No pudimos reproducir el resultado ahora. Puedes leerlo en esta página." },
     nextTitle: "Próximos pasos",
     next: {
       low: [
@@ -623,6 +655,17 @@ export const RESULT = {
         "Usa este resultado para conocer la herramienta, no para sacar conclusiones.",
         "Si algo de tu memoria te preocupa, habla con un profesional de salud, sea cual sea el número.",
       ],
+    },
+    care: {
+      title: "Si decides buscar ayuda",
+      cols: [
+        ["Con quién hablar", "Tu centro de atención primaria. En Brasil, la UBS de tu barrio o el agente comunitario de salud."],
+        ["Qué llevar", "El resumen en PDF, la lista de todos los medicamentos, cuándo empezaron los cambios y alguien que conozca bien a la persona."],
+        ["Qué pueden revisar", "La memoria y el razonamiento, los medicamentos y análisis de sangre para otras causas, como problemas de tiroides o falta de vitamina B12."],
+      ],
+      low: "Un nivel bajo no descarta una demencia. Si te preocupa, ve de todos modos.",
+      urgent: "La confusión repentina es una urgencia. Llama al número de emergencias (192 en Brasil).",
+      sources: ["Fuentes, en inglés: NHS, confusión repentina", "NHS, pruebas de demencia"],
     },
     gauge: { level: "Nivel de atención", of: "de 100", hint: "Cuanto más alto, más señales de alerta", low: "Bajo", high: "Alto" },
     experimentalBand: "Lectura experimental",

@@ -1,0 +1,74 @@
+{
+  "en": {
+    "count": [
+      "This recording mentioned none of the twelve details in the picture.",
+      "This recording mentioned one of the twelve details in the picture.",
+      "This recording mentioned two of the twelve details in the picture.",
+      "This recording mentioned three of the twelve details in the picture.",
+      "This recording mentioned four of the twelve details in the picture.",
+      "This recording mentioned five of the twelve details in the picture.",
+      "This recording mentioned six of the twelve details in the picture.",
+      "This recording mentioned seven of the twelve details in the picture.",
+      "This recording mentioned eight of the twelve details in the picture.",
+      "This recording mentioned nine of the twelve details in the picture.",
+      "This recording mentioned ten of the twelve details in the picture.",
+      "This recording mentioned eleven of the twelve details in the picture.",
+      "This recording mentioned all twelve details in the picture."
+    ],
+    "outcome": {
+      "low": "The attention level is low. This recording was within the range we expect. A low level does not rule out dementia. If something about memory worries you, talk to a health professional.",
+      "moderate": "The attention level is moderate. Some things in this recording stood out a little. That can happen for many reasons, such as tiredness or noise. This is not a diagnosis. Try again on another day, in a quiet place. If it stays the same, talk to your primary care clinic.",
+      "elevated": "The attention level is elevated. Several things in this recording were different from what we expect. This is not a diagnosis, and many flags turn out to be false alarms. It is worth booking a proper memory check with a health professional.",
+      "experimental": "The number on the screen is experimental. It comes from a model trained only on English speech. It is not an alarm and it is not an all-clear. If something about memory worries you, talk to a health professional, whatever the number says.",
+      "inconclusive": "This recording did not give a result. That says nothing about memory, and it does not rule anything out. You can record again in a quiet place. If something worries you, talk to a health professional."
+    }
+  },
+  "pt": {
+    "count": [
+      "Esta gravação não citou nenhum dos doze elementos da cena.",
+      "Esta gravação citou um dos doze elementos da cena.",
+      "Esta gravação citou dois dos doze elementos da cena.",
+      "Esta gravação citou três dos doze elementos da cena.",
+      "Esta gravação citou quatro dos doze elementos da cena.",
+      "Esta gravação citou cinco dos doze elementos da cena.",
+      "Esta gravação citou seis dos doze elementos da cena.",
+      "Esta gravação citou sete dos doze elementos da cena.",
+      "Esta gravação citou oito dos doze elementos da cena.",
+      "Esta gravação citou nove dos doze elementos da cena.",
+      "Esta gravação citou dez dos doze elementos da cena.",
+      "Esta gravação citou onze dos doze elementos da cena.",
+      "Esta gravação citou todos os doze elementos da cena."
+    ],
+    "outcome": {
+      "low": "O nível de atenção é baixo. Esta gravação ficou dentro do que esperamos. Um nível baixo não descarta demência. Se algo na memória preocupa você, converse com um profissional de saúde.",
+      "moderate": "O nível de atenção é moderado. Alguns pontos desta gravação chamaram um pouco a atenção. Isso pode acontecer por muitos motivos, como cansaço ou barulho. Isto não é um diagnóstico. Tente de novo em outro dia, em um lugar silencioso. Se continuar assim, procure a unidade básica de saúde.",
+      "elevated": "O nível de atenção é elevado. Vários pontos desta gravação ficaram diferentes do esperado. Isto não é um diagnóstico, e muitos alertas são alarmes falsos. Vale a pena marcar uma avaliação de memória com um profissional de saúde.",
+      "experimental": "O número na tela é experimental. Ele vem de um modelo treinado só com fala em inglês. Ele não serve de alarme nem de garantia. Se algo na memória preocupa você, converse com um profissional de saúde, qualquer que seja o número.",
+      "inconclusive": "Esta gravação não gerou um resultado. Isso não diz nada sobre a memória e também não descarta nada. Você pode gravar de novo em um lugar silencioso. Se algo preocupa você, converse com um profissional de saúde."
+    }
+  },
+  "es": {
+    "count": [
+      "Esta grabación no mencionó ninguno de los doce elementos de la escena.",
+      "Esta grabación mencionó uno de los doce elementos de la escena.",
+      "Esta grabación mencionó dos de los doce elementos de la escena.",
+      "Esta grabación mencionó tres de los doce elementos de la escena.",
+      "Esta grabación mencionó cuatro de los doce elementos de la escena.",
+      "Esta grabación mencionó cinco de los doce elementos de la escena.",
+      "Esta grabación mencionó seis de los doce elementos de la escena.",
+      "Esta grabación mencionó siete de los doce elementos de la escena.",
+      "Esta grabación mencionó ocho de los doce elementos de la escena.",
+      "Esta grabación mencionó nueve de los doce elementos de la escena.",
+      "Esta grabación mencionó diez de los doce elementos de la escena.",
+      "Esta grabación mencionó once de los doce elementos de la escena.",
+      "Esta grabación mencionó los doce elementos de la escena."
+    ],
+    "outcome": {
+      "low": "El nivel de atención es bajo. Esta grabación quedó dentro de lo que esperamos. Un nivel bajo no descarta una demencia. Si algo de la memoria te preocupa, habla con un profesional de salud.",
+      "moderate": "El nivel de atención es moderado. Algunos puntos de esta grabación llamaron un poco la atención. Esto puede pasar por muchos motivos, como el cansancio o el ruido. Esto no es un diagnóstico. Inténtalo de nuevo otro día, en un lugar tranquilo. Si sigue igual, acude a tu centro de atención primaria.",
+      "elevated": "El nivel de atención es elevado. Varios puntos de esta grabación fueron distintos de lo esperado. Esto no es un diagnóstico, y muchas alertas son falsas alarmas. Vale la pena pedir una evaluación de memoria con un profesional de salud.",
+      "experimental": "El número en la pantalla es experimental. Viene de un modelo entrenado solo con habla en inglés. No sirve como alarma ni como garantía. Si algo de la memoria te preocupa, habla con un profesional de salud, sea cual sea el número.",
+      "inconclusive": "Esta grabación no dio un resultado. Eso no dice nada sobre la memoria y tampoco descarta nada. Puedes grabar de nuevo en un lugar tranquilo. Si algo te preocupa, habla con un profesional de salud."
+    }
+  }
+}

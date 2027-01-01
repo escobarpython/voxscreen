@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { assembleResultAsync, toSession } from "@/lib/analysis/assemble";
 import type { AnalysisResult } from "@/lib/analysis/types";
@@ -31,6 +31,7 @@ import Icon from "./Icon";
 import KitchenScene from "./scene/KitchenScene";
 import ResultScene from "./scene/ResultScene";
 import SceneFigure from "./scene/SceneFigure";
+import ResultSpeech from "./ResultSpeech";
 import ScoreGauge from "./ScoreGauge";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
@@ -367,6 +368,7 @@ const COPY = {
 const fam = (f: string, c: { paused: string; hesitations: string; pace: string; vocabulary: string; voice: string }) =>
   ({ pauses: c.paused, hesitation: c.hesitations, pace: c.pace, vocabulary: c.vocabulary, voice: c.voice })[f] ?? f;
 
+const CARE_SOURCES = ["https://www.nhs.uk/symptoms/confusion/", "https://www.nhs.uk/conditions/dementia/symptoms-and-diagnosis/tests/"];
 const CLINICIAN_TABS = ["speech", "scene", "measures", "model", "history"] as const;
 type ClinicianTab = (typeof CLINICIAN_TABS)[number];
 
@@ -1297,6 +1299,12 @@ export default function ScreenView() {
               </div>
 
               <div className="result-next screen-only">
+                <ResultSpeech
+                  key={`${result.id}-${result.score}-${lang}`}
+                  lang={lang}
+                  band={result.band}
+                  count={sceneCount && result.icu ? result.icu.icuCount : null}
+                />
                 {result.band !== "inconclusive" && (
                   <div>
                     <h2>{r.nextTitle}</h2>
@@ -1430,6 +1438,30 @@ export default function ScreenView() {
                 </div>
               )}
             </dl>
+
+            <section className="result-section sheet pad care-card">
+              <h2>{r.care.title}</h2>
+              <ul className="limits">
+                {r.care.cols.map(([title, body]) => (
+                  <li key={title}>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                <strong>{r.care.low}</strong>
+              </p>
+              <p>{r.care.urgent}</p>
+              <p className="fine">
+                {CARE_SOURCES.map((url, i) => (
+                  <Fragment key={url}>
+                    {i > 0 && " · "}
+                    <a href={url}>{r.care.sources[i]}</a>
+                  </Fragment>
+                ))}
+              </p>
+            </section>
 
             <div className="clinician sheet">
               <button
