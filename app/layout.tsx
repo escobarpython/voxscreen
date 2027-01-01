@@ -10,6 +10,7 @@ export const viewport: Viewport = { themeColor: "#FBFCFA" };
 
 // The tab title and description follow the chosen language, so each page renders them through PageMeta.
 export const metadata: Metadata = {
+  metadataBase: new URL("https://voxscreen.sterra.dev"),
   openGraph: { title: META.en.home[0], description: META.en.home[1] },
 };
 
