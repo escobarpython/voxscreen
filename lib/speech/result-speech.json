@@ -16,11 +16,11 @@
       "This recording mentioned all twelve details in the picture."
     ],
     "outcome": {
-      "low": "The warning-sign level is low. This recording was within the range we expect. A low level does not rule out dementia. If something about memory worries you, talk to a health professional.",
-      "moderate": "The warning-sign level is moderate. Some things in this recording stood out a little. That can happen for many reasons, such as tiredness or noise. This is not a diagnosis. Try again on another day, in a quiet place. If it stays the same, talk to your primary care clinic.",
-      "elevated": "The warning-sign level is high. Several things in this recording were different from what we expect. This is not a diagnosis, and many flags turn out to be false alarms. It is worth booking a proper memory check with a health professional.",
-      "experimental": "The number on the screen is experimental. It comes from a model trained only on English speech. It is not an alarm and it is not an all-clear. If something about memory worries you, talk to a health professional, whatever the number says.",
-      "inconclusive": "This recording did not give a result. That says nothing about memory, and it does not rule anything out. You can record again in a quiet place. If something worries you, talk to a health professional."
+      "low": "The warning-sign level is low. This recording was within the range we expect. If something about memory worries you, talk to a health professional, whatever the level. This is a screening aid, not a diagnosis.",
+      "moderate": "The warning-sign level is moderate. Some things in this recording stood out a little. That can happen for many reasons, such as tiredness or noise. Try again on another day, in a quiet place. If it stays the same, talk to your primary care clinic. This is a screening aid, not a diagnosis.",
+      "elevated": "The warning-sign level is high. Several things in this recording were different from what we expect. It is worth booking a memory check with a health professional. Save the report and take it with you. This is a screening aid, not a diagnosis.",
+      "experimental": "The level is on the screen. In this language it is experimental. If something about memory worries you, talk to a health professional, whatever the number says. This is a screening aid, not a diagnosis.",
+      "inconclusive": "This recording did not give a result. That says nothing about memory. You can record again in a quiet place. If something worries you, talk to a health professional."
     }
   },
   "pt": {
@@ -40,11 +40,11 @@
       "Esta gravação citou todos os doze elementos da cena."
     ],
     "outcome": {
-      "low": "O nível de sinais de alerta é baixo. Esta gravação ficou dentro do que esperamos. Um nível baixo não descarta demência. Se algo na memória preocupa você, converse com um profissional de saúde.",
-      "moderate": "O nível de sinais de alerta é moderado. Alguns pontos desta gravação chamaram um pouco a atenção. Isso pode acontecer por muitos motivos, como cansaço ou barulho. Isto não é um diagnóstico. Tente de novo em outro dia, em um lugar silencioso. Se continuar assim, procure a unidade básica de saúde.",
-      "elevated": "O nível de sinais de alerta é alto. Vários pontos desta gravação ficaram diferentes do esperado. Isto não é um diagnóstico, e muitos alertas são alarmes falsos. Vale a pena marcar uma avaliação de memória com um profissional de saúde.",
-      "experimental": "O número na tela é experimental. Ele vem de um modelo treinado só com fala em inglês. Ele não serve de alarme nem de garantia. Se algo na memória preocupa você, converse com um profissional de saúde, qualquer que seja o número.",
-      "inconclusive": "Esta gravação não gerou um resultado. Isso não diz nada sobre a memória e também não descarta nada. Você pode gravar de novo em um lugar silencioso. Se algo preocupa você, converse com um profissional de saúde."
+      "low": "O nível de sinais de alerta é baixo. Esta gravação ficou dentro do que esperamos. Se algo na memória preocupa você, converse com um profissional de saúde, qualquer que seja o nível. Este é um apoio à triagem, não um diagnóstico.",
+      "moderate": "O nível de sinais de alerta é moderado. Alguns pontos desta gravação chamaram um pouco a atenção. Isso pode acontecer por muitos motivos, como cansaço ou barulho. Tente de novo em outro dia, em um lugar silencioso. Se continuar assim, procure a unidade básica de saúde. Este é um apoio à triagem, não um diagnóstico.",
+      "elevated": "O nível de sinais de alerta é alto. Vários pontos desta gravação ficaram diferentes do esperado. Vale a pena marcar uma avaliação de memória com um profissional de saúde. Salve o relatório e leve com você. Este é um apoio à triagem, não um diagnóstico.",
+      "experimental": "O nível está na tela. Em português ele é experimental. Se algo na memória preocupa você, converse com um profissional de saúde, qualquer que seja o número. Este é um apoio à triagem, não um diagnóstico.",
+      "inconclusive": "Esta gravação não gerou um resultado. Isso não diz nada sobre a memória. Você pode gravar de novo em um lugar silencioso. Se algo preocupa você, converse com um profissional de saúde."
     }
   },
   "es": {
@@ -64,11 +64,11 @@
       "Esta grabación mencionó los doce elementos de la escena."
     ],
     "outcome": {
-      "low": "El nivel de señales de alerta es bajo. Esta grabación quedó dentro de lo que esperamos. Un nivel bajo no descarta una demencia. Si algo de la memoria te preocupa, habla con un profesional de salud.",
-      "moderate": "El nivel de señales de alerta es moderado. Algunos puntos de esta grabación llamaron un poco la atención. Esto puede pasar por muchos motivos, como el cansancio o el ruido. Esto no es un diagnóstico. Inténtalo de nuevo otro día, en un lugar tranquilo. Si sigue igual, acude a tu centro de atención primaria.",
-      "elevated": "El nivel de señales de alerta es alto. Varios puntos de esta grabación fueron distintos de lo esperado. Esto no es un diagnóstico, y muchas alertas son falsas alarmas. Vale la pena pedir una evaluación de memoria con un profesional de salud.",
-      "experimental": "El número en la pantalla es experimental. Viene de un modelo entrenado solo con habla en inglés. No sirve como alarma ni como garantía. Si algo de la memoria te preocupa, habla con un profesional de salud, sea cual sea el número.",
-      "inconclusive": "Esta grabación no dio un resultado. Eso no dice nada sobre la memoria y tampoco descarta nada. Puedes grabar de nuevo en un lugar tranquilo. Si algo te preocupa, habla con un profesional de salud."
+      "low": "El nivel de señales de alerta es bajo. Esta grabación quedó dentro de lo que esperamos. Si algo de la memoria te preocupa, habla con un profesional de salud, sea cual sea el nivel. Este es un apoyo al cribado, no un diagnóstico.",
+      "moderate": "El nivel de señales de alerta es moderado. Algunos puntos de esta grabación llamaron un poco la atención. Esto puede pasar por muchos motivos, como el cansancio o el ruido. Inténtalo de nuevo otro día, en un lugar tranquilo. Si sigue igual, acude a tu centro de atención primaria. Este es un apoyo al cribado, no un diagnóstico.",
+      "elevated": "El nivel de señales de alerta es alto. Varios puntos de esta grabación fueron distintos de lo esperado. Vale la pena pedir una evaluación de memoria con un profesional de salud. Guarda el informe y llévalo contigo. Este es un apoyo al cribado, no un diagnóstico.",
+      "experimental": "El nivel está en la pantalla. En español es experimental. Si algo de la memoria te preocupa, habla con un profesional de salud, sea cual sea el número. Este es un apoyo al cribado, no un diagnóstico.",
+      "inconclusive": "Esta grabación no dio un resultado. Eso no dice nada sobre la memoria. Puedes grabar de nuevo en un lugar tranquilo. Si algo te preocupa, habla con un profesional de salud."
     }
   }
 }
