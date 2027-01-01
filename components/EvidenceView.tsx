@@ -1,17 +1,19 @@
 "use client";
-import { ESTIMATE, EVIDENCE, FAIRNESS, SOURCES } from "@/lib/evidence";
+import { ESTIMATE, EVIDENCE, FAIRNESS, METHOD, SOURCES } from "@/lib/evidence";
+import { localeFor } from "@/lib/i18n";
 import { useI18n } from "./I18nProvider";
 import Icon from "./Icon";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
 const PILOT_ICONS = ["look", "care", "clinic"] as const;
-const fill = (text: string) =>
-  text.replace(/\{(\w+)\}/g, (_, key: string) => String(({ ...ESTIMATE, ...FAIRNESS } as Record<string, unknown>)[key]));
+const FIGURES = { ...ESTIMATE, ...FAIRNESS, ...METHOD } as unknown as Record<string, number>;
 
 export default function EvidenceView() {
   const { lang } = useI18n();
   const c = EVIDENCE[lang];
+  const number = new Intl.NumberFormat(localeFor[lang]);
+  const fill = (text: string) => text.replace(/\{(\w+)\}/g, (_, key: string) => number.format(FIGURES[key]));
   const rates = [
     { copy: c.estimate.found, value: ESTIMATE.found, of: ESTIMATE.withDementia },
     { copy: c.estimate.alarms, value: ESTIMATE.falseAlarms, of: ESTIMATE.without },
@@ -66,6 +68,24 @@ export default function EvidenceView() {
           </section>
         </div>
 
+        <section className="container section">
+          <div className="section-head">
+            <h2>{c.scope.title}</h2>
+          </div>
+          <div className="compare">
+            {c.scope.cols.map(({ title, items }) => (
+              <article key={title}>
+                <h3>{title}</h3>
+                <ul className="next-list">
+                  {items.map((item) => (
+                    <li key={item}>{fill(item)}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="section-tint">
           <div className="container">
             <div className="section-head">
@@ -88,7 +108,22 @@ export default function EvidenceView() {
                 </article>
               ))}
             </div>
-            <p className="compare-note">{c.bias.fix}</p>
+            <p className="compare-note">{fill(c.bias.fix)}</p>
+          </div>
+        </section>
+
+        <section className="container section">
+          <div className="section-head">
+            <h2>{c.method.title}</h2>
+            <p>{c.method.body}</p>
+          </div>
+          <div className="compare">
+            {c.method.rows.map(([name, detail]) => (
+              <article key={name}>
+                <h3>{name}</h3>
+                <p>{fill(detail)}</p>
+              </article>
+            ))}
           </div>
         </section>
 

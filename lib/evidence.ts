@@ -1,5 +1,6 @@
 import type { Language } from "@/lib/i18n";
 import { MODEL_CARD } from "@/lib/scoring/model";
+import benchmark from "@/ml/benchmark.json";
 
 /** An estimate, not a measurement: the cross-validation rates applied to 1,000 older adults at 10% prevalence. */
 const PEOPLE = 1000;
@@ -17,8 +18,24 @@ export const ESTIMATE = {
   notFlagged: PEOPLE - found - falseAlarms,
 };
 
+const held = benchmark.inconclusive_rules.held_out_inconclusive.any;
+const percent = (rate: number) => Math.round(rate * 1000) / 10;
+/** How firm the headline figures are. The number of candidates is in the model card; the rest is in ml/benchmark.json. */
+export const METHOD = {
+  samples: MODEL_CARD.samples,
+  candidates: 32,
+  nestedSens: percent(benchmark.repeated_cv.nested_threshold_sensitivity),
+  nestedSpec: percent(benchmark.repeated_cv.nested_threshold_specificity),
+  sens: percent(MODEL_CARD.highSensSensitivity),
+  spec: percent(MODEL_CARD.highSensSpecificity),
+  incDementia: held.dementia,
+  incControl: held.control,
+  dementia: benchmark.dataset.dementia_count,
+  control: benchmark.dataset.control_count,
+};
+
 /** English pairs in ml/fairness. tests/evidence.test.ts checks these against ml/fairness/results.json. */
-export const FAIRNESS = { pairs: 24, flaggedStandard: 4, flaggedInformal: 19, medianGap: 34, worstGap: 69, example: { standard: 4, informal: 49, details: 12 } };
+export const FAIRNESS = { pairs: 24, flaggedStandard: 4, flaggedInformal: 19, medianGap: 33.9, worstGap: 69.4, fixFall: 24, fixNeeded: 30, example: { standard: 4, informal: 49, details: 12 } };
 
 export const SOURCES: { name: string; url: string }[] = [
   { name: "Vox-1 model card", url: "https://github.com/escobarpython/voxscreen/blob/main/ml/MODEL_CARD.md" },
@@ -46,16 +63,42 @@ export const EVIDENCE = {
         ["Portuguese is not validated", "These rates do not apply to Portuguese or Spanish, where the reading is experimental."],
       ],
     },
+    scope: {
+      title: "What this evidence is, and isn't",
+      cols: [
+        { title: "It is", items: [
+          "A test on {samples} English transcripts of older adults describing one picture",
+          "Cross-validation: the model is scored on transcripts left out of its training",
+          "Public: the code, the figures and a bias test the model fails",
+        ] },
+        { title: "It isn't", items: [
+          "External validation: no second dataset has been used",
+          "Proof on new people: with no speaker IDs, the same person may be in both training and test",
+          "A test of this drawing: the transcripts describe a different kitchen picture",
+          "Evidence for Portuguese or Spanish",
+        ] },
+      ],
+    },
+    method: {
+      title: "How firm the figures are",
+      body: "The headline figures are internal and probably a little generous. These are the reasons.",
+      rows: [
+        ["Model choice", "Vox-1 was picked from {candidates} candidates compared on the same data, so part of its lead may be luck."],
+        ["Threshold", "Level 39.3 was picked on the same predictions it is scored on. Picking it on training data only gave {nestedSens}% sensitivity and {nestedSpec}% specificity, instead of {sens}% and {spec}%."],
+        ["No result given", "{incDementia} of {dementia} dementia transcripts and {incControl} of {control} control transcripts would be inconclusive in the app. An inconclusive result is not reassuring."],
+        ["Separate speakers", "There is no speaker-independent figure. The public copy of the data has no speaker IDs, so it cannot be calculated."],
+      ],
+    },
     bias: {
       title: "We found a bias against casual English",
-      body: "We wrote {pairs} pairs of descriptions of the same scene, one in standard English and one in casual or dialect English. All are synthetic. The casual version scored {medianGap} points higher in the middle pair, and {worstGap} in the worst.",
+      body: "We wrote {pairs} pairs of descriptions of the same scene, one in standard English and one in casual or dialect English. All are synthetic. The casual version scored higher: the median gap was {medianGap} points, and the worst was {worstGap}.",
       names: ["Standard English", "Casual or dialect English"],
       quotes: [
         "“The boy stands on an unsteady stool that is about to fall, and the girl reaches toward him.”",
         "“He's on a stool and it ain't steady, he's gonna fall off of there.”",
       ],
       stats: ["Flagged, of {pairs}", "Level in this example", "Details in this example"],
-      fix: "We tried a fix. It did not pass the test we had set in advance, so it is not in the app. Until this is solved, do not use VoxScreen to compare people who speak differently.",
+      fix: "We tried a fix. On pairs kept aside for testing, it cut the median gap by {fixFall}%. We had required at least {fixNeeded}%, so it is not in the app. Until this is solved, do not use VoxScreen to compare people who speak differently.",
     },
     pilot: {
       title: "What comes next",
@@ -84,16 +127,42 @@ export const EVIDENCE = {
         ["O português não foi validado", "Essas taxas não valem para português nem espanhol, em que a leitura é experimental."],
       ],
     },
+    scope: {
+      title: "O que esta evidência é, e o que não é",
+      cols: [
+        { title: "É", items: [
+          "Um teste com {samples} transcrições em inglês de pessoas idosas descrevendo uma imagem",
+          "Validação cruzada: o modelo é avaliado em transcrições que ficaram fora do treino",
+          "Pública: o código, os números e um teste de viés em que o modelo falha",
+        ] },
+        { title: "Não é", items: [
+          "Validação externa: nenhum outro conjunto de dados foi usado",
+          "Prova com pessoas novas: sem identificação, a mesma pessoa pode estar no treino e no teste",
+          "Um teste deste desenho: as transcrições descrevem outra imagem de cozinha",
+          "Evidência para português ou espanhol",
+        ] },
+      ],
+    },
+    method: {
+      title: "Quão firmes são os números",
+      body: "Os números principais são internos e provavelmente um pouco otimistas. Os motivos são estes.",
+      rows: [
+        ["Escolha do modelo", "O Vox-1 foi escolhido entre {candidates} candidatos comparados nos mesmos dados, então parte da vantagem pode ser sorte."],
+        ["Limiar", "O nível 39,3 foi escolhido nas mesmas previsões em que é avaliado. Escolhido só nos dados de treino, deu {nestedSens}% de sensibilidade e {nestedSpec}% de especificidade, em vez de {sens}% e {spec}%."],
+        ["Sem resultado", "{incDementia} de {dementia} transcrições de pessoas com demência e {incControl} de {control} do grupo controle seriam inconclusivas no app. Um resultado inconclusivo não tranquiliza."],
+        ["Pessoas separadas", "Não existe um número com pessoas separadas entre treino e teste. A cópia pública dos dados não identifica quem fala, então não dá para calcular."],
+      ],
+    },
     bias: {
       title: "Encontramos um viés contra o inglês informal",
-      body: "Escrevemos {pairs} pares de descrições da mesma cena, uma em inglês padrão e outra em inglês informal ou regional. Todas são sintéticas. A versão informal ficou {medianGap} pontos acima no par do meio e {worstGap} no pior.",
+      body: "Escrevemos {pairs} pares de descrições da mesma cena, uma em inglês padrão e outra em inglês informal ou regional. Todas são sintéticas. A versão informal teve nível mais alto: a diferença mediana foi de {medianGap} pontos, e a maior, de {worstGap}.",
       names: ["Inglês padrão", "Inglês informal ou regional"],
       quotes: [
         "“The boy stands on an unsteady stool that is about to fall, and the girl reaches toward him.”",
         "“He's on a stool and it ain't steady, he's gonna fall off of there.”",
       ],
       stats: ["Sinalizadas, de {pairs}", "Nível neste exemplo", "Elementos neste exemplo"],
-      fix: "Tentamos uma correção. Ela não passou no teste que havíamos definido antes, então não está no app. Até resolver isso, não use o VoxScreen para comparar pessoas que falam de jeitos diferentes.",
+      fix: "Tentamos uma correção. Nos pares reservados para teste, ela reduziu a diferença mediana em {fixFall}%. Havíamos exigido pelo menos {fixNeeded}%, então ela não está no app. Até resolver isso, não use o VoxScreen para comparar pessoas que falam de jeitos diferentes.",
     },
     pilot: {
       title: "Próximas etapas",
@@ -122,16 +191,42 @@ export const EVIDENCE = {
         ["El español no está validado", "Estas tasas no valen para español ni portugués, donde la lectura es experimental."],
       ],
     },
+    scope: {
+      title: "Qué es esta evidencia, y qué no es",
+      cols: [
+        { title: "Es", items: [
+          "Una prueba con {samples} transcripciones en inglés de personas mayores que describen una imagen",
+          "Validación cruzada: el modelo se evalúa con transcripciones que quedaron fuera del entrenamiento",
+          "Pública: el código, las cifras y una prueba de sesgo que el modelo no supera",
+        ] },
+        { title: "No es", items: [
+          "Validación externa: no se ha usado ningún otro conjunto de datos",
+          "Prueba con personas nuevas: sin identificación, la misma persona puede estar en entrenamiento y prueba",
+          "Una prueba de este dibujo: las transcripciones describen otra imagen de cocina",
+          "Evidencia para español o portugués",
+        ] },
+      ],
+    },
+    method: {
+      title: "Qué tan firmes son las cifras",
+      body: "Las cifras principales son internas y probablemente algo optimistas. Estos son los motivos.",
+      rows: [
+        ["Elección del modelo", "Vox-1 se eligió entre {candidates} candidatos comparados con los mismos datos, así que parte de su ventaja puede ser suerte."],
+        ["Umbral", "El nivel 39,3 se eligió con las mismas predicciones con que se evalúa. Elegido solo con datos de entrenamiento, dio {nestedSens}% de sensibilidad y {nestedSpec}% de especificidad, en vez de {sens}% y {spec}%."],
+        ["Sin resultado", "{incDementia} de {dementia} transcripciones de personas con demencia y {incControl} de {control} del grupo de control serían inconclusas en la app. Un resultado inconcluso no es tranquilizador."],
+        ["Personas separadas", "No existe una cifra con personas separadas entre entrenamiento y prueba. La copia pública de los datos no identifica a quien habla, así que no se puede calcular."],
+      ],
+    },
     bias: {
       title: "Encontramos un sesgo contra el inglés informal",
-      body: "Escribimos {pairs} pares de descripciones de la misma escena, una en inglés estándar y otra en inglés informal o regional. Todas son sintéticas. La versión informal quedó {medianGap} puntos por encima en el par del medio y {worstGap} en el peor.",
+      body: "Escribimos {pairs} pares de descripciones de la misma escena, una en inglés estándar y otra en inglés informal o regional. Todas son sintéticas. La versión informal tuvo un nivel más alto: la diferencia mediana fue de {medianGap} puntos, y la mayor, de {worstGap}.",
       names: ["Inglés estándar", "Inglés informal o regional"],
       quotes: [
         "“The boy stands on an unsteady stool that is about to fall, and the girl reaches toward him.”",
         "“He's on a stool and it ain't steady, he's gonna fall off of there.”",
       ],
       stats: ["Con alerta, de {pairs}", "Nivel en este ejemplo", "Elementos en este ejemplo"],
-      fix: "Probamos una corrección. No pasó la prueba que habíamos fijado de antemano, así que no está en la app. Hasta resolverlo, no uses VoxScreen para comparar a personas que hablan de formas distintas.",
+      fix: "Probamos una corrección. En los pares reservados para la prueba, redujo la diferencia mediana un {fixFall}%. Habíamos exigido al menos un {fixNeeded}%, así que no está en la app. Hasta resolverlo, no uses VoxScreen para comparar a personas que hablan de formas distintas.",
     },
     pilot: {
       title: "Próximas etapas",

@@ -17,7 +17,7 @@ const arc = (from: number, to: number) => {
 
 /**
  * Half-circle gauge that reads as an alert level, not a grade: "Attention level, 98 of 100", with Low and
- * High at the ends. English shows the three validated bands; an experimental reading has one neutral track.
+ * High at the ends. English shows the three bands from the internal English test; an experimental reading has one neutral track.
  */
 export default function ScoreGauge({ score, band, lang }: { score: number; band: string; lang: Language }) {
   const text = RESULT[lang].gauge;

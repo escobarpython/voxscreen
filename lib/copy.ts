@@ -89,7 +89,7 @@ export const HISTORY_PAGE = {
 /** Browser tab title and page description, as [title, description]. */
 export const META = {
   pt: {
-    home: ["VoxScreen: triagem cognitiva a partir de um minuto de fala", "Descreva uma imagem em voz alta e veja se vale a pena fazer uma avaliação de memória mais completa. Um apoio à triagem, não um diagnóstico."],
+    home: ["VoxScreen: triagem cognitiva a partir de um minuto de fala", "Descreva uma imagem em voz alta e veja se pode valer a pena fazer uma avaliação de memória mais completa. Um apoio à triagem, não um diagnóstico."],
     screen: ["Triagem | VoxScreen", "Descreva a imagem em voz alta por até um minuto e veja o resultado da triagem. Não é um diagnóstico."],
     evidence: ["A evidência e seus limites | VoxScreen", "O que os resultados em inglês do VoxScreen significariam para 1.000 pessoas idosas, o viés que encontramos e as próximas etapas."],
     history: ["Histórico | VoxScreen", "Acompanhe as triagens salvas neste dispositivo."],
@@ -101,7 +101,7 @@ export const META = {
     history: ["History | VoxScreen", "Follow the screenings saved on this device."],
   },
   es: {
-    home: ["VoxScreen: cribado cognitivo a partir de un minuto de habla", "Describe una imagen en voz alta y mira si vale la pena una evaluación de memoria más completa. Una ayuda para el cribado, no un diagnóstico."],
+    home: ["VoxScreen: cribado cognitivo a partir de un minuto de habla", "Describe una imagen en voz alta y mira si puede valer la pena una evaluación de memoria más completa. Una ayuda para el cribado, no un diagnóstico."],
     screen: ["Cribado | VoxScreen", "Describe la imagen en voz alta durante un minuto como máximo y mira el resultado del cribado. No es un diagnóstico."],
     evidence: ["La evidencia y sus límites | VoxScreen", "Qué significarían los resultados en inglés de VoxScreen para 1.000 personas mayores, el sesgo que encontramos y lo que sigue."],
     history: ["Historial | VoxScreen", "Sigue los cribados guardados en este dispositivo."],
@@ -112,7 +112,7 @@ export const META = {
 export const HOME = {
   pt: {
     title: "Triagem cognitiva a partir de um minuto de fala.",
-    body: "Descreva uma imagem em voz alta. O VoxScreen indica se vale a pena fazer uma avaliação de memória mais completa.",
+    body: "Descreva uma imagem em voz alta. O VoxScreen sugere se pode valer a pena fazer uma avaliação de memória mais completa.",
     start: "Começar triagem",
     pilot: "Fale conosco sobre um piloto",
     pilotSubject: "Piloto do VoxScreen",
@@ -167,8 +167,8 @@ export const HOME = {
       plain: "Compare 100 pares de transcrições, uma de alguém com demência e uma de alguém sem. Em cerca de 87 pares, o Vox-1 deu o nível mais alto à pessoa com demência.",
       auc: "de AUC em validação cruzada de 5 partes (IC 95% 0,844–0,904), com 497 transcrições clínicas em inglês do DementiaBank Pitt Corpus.",
       sensitivity: ["Sensibilidade", "218 de 256 transcrições de pessoas com demência foram sinalizadas; 38 passaram sem alerta."],
-      specificity: ["Especificidade", "178 de 241 transcrições do grupo controle foram liberadas; 63 foram alarmes falsos."],
-      threshold: "Taxas no limiar para atenção primária (nível 39,3)",
+      specificity: ["Especificidade", "178 de 241 transcrições do grupo controle não foram sinalizadas; 63 foram alarmes falsos."],
+      threshold: "Taxas no limiar usado no app (nível 39,3)",
       limits: [
         ["Só validação interna", "Os dados não identificam os participantes, então a mesma pessoa pode estar no treino e no teste. Ainda sem dados externos."],
         ["Treinado com idosos, em inglês", "Para pessoas mais jovens o resultado é menos certo. Em inglês, um jeito informal de falar pode elevar o nível mesmo com os mesmos detalhes. Português e espanhol são experimentais, sem validação clínica."],
@@ -190,7 +190,7 @@ export const HOME = {
     faq: [
       [
         "O VoxScreen dá um diagnóstico?",
-        "Não. É uma triagem vocal indicativa: aponta se vale a pena conversar com um profissional de saúde. Não constitui diagnóstico médico nem substitui avaliação clínica.",
+        "Não. É uma triagem vocal indicativa: sugere se pode valer a pena conversar com um profissional de saúde. Não constitui diagnóstico médico nem substitui avaliação clínica.",
       ],
       [
         "E se o nível ficar alto?",
@@ -208,7 +208,7 @@ export const HOME = {
   },
   en: {
     title: "Cognitive screening from one minute of speech.",
-    body: "Describe a picture out loud. VoxScreen tells you whether a fuller memory check may be worth it.",
+    body: "Describe a picture out loud. VoxScreen suggests whether a fuller memory check may be worth it.",
     start: "Start screening",
     pilot: "Talk to us about a pilot",
     pilotSubject: "VoxScreen pilot",
@@ -263,8 +263,8 @@ export const HOME = {
       plain: "Take 100 pairs of transcripts, one from someone with dementia and one from someone without. In about 87 pairs, Vox-1 gave the higher level to the person with dementia.",
       auc: "AUC in 5-fold cross-validation (95% CI 0.844–0.904) on 497 English clinical transcripts from the DementiaBank Pitt Corpus.",
       sensitivity: ["Sensitivity", "218 of 256 transcripts from people with dementia were flagged; 38 were missed."],
-      specificity: ["Specificity", "178 of 241 control transcripts were cleared; 63 were false alarms."],
-      threshold: "Rates at the primary-care threshold (level 39.3)",
+      specificity: ["Specificity", "178 of 241 control transcripts were not flagged; 63 were false alarms."],
+      threshold: "Rates at the threshold the app uses (level 39.3)",
       limits: [
         ["Internal validation only", "The data does not identify participants, so the same person may be in both training and test. Not yet tested on outside data."],
         ["Trained on older adults, in English", "Results for younger people are less certain. Casual or dialect wording can raise the level even when the details are the same. Portuguese and Spanish are experimental, with no clinical validation."],
@@ -286,7 +286,7 @@ export const HOME = {
     faq: [
       [
         "Does VoxScreen give a diagnosis?",
-        "No. It is an indicative vocal screening: it suggests whether it is worth talking to a health professional. It is not a medical diagnosis and does not replace clinical evaluation.",
+        "No. It is an indicative vocal screening: it suggests whether it may be worth talking to a health professional. It is not a medical diagnosis and does not replace clinical evaluation.",
       ],
       [
         "What if the level is high?",
@@ -304,7 +304,7 @@ export const HOME = {
   },
   es: {
     title: "Cribado cognitivo a partir de un minuto de habla.",
-    body: "Describe una imagen en voz alta. VoxScreen te indica si vale la pena una evaluación de memoria más completa.",
+    body: "Describe una imagen en voz alta. VoxScreen sugiere si puede valer la pena una evaluación de memoria más completa.",
     start: "Comenzar cribado",
     pilot: "Hablemos de un piloto",
     pilotSubject: "Piloto de VoxScreen",
@@ -359,8 +359,8 @@ export const HOME = {
       plain: "Toma 100 pares de transcripciones, una de alguien con demencia y otra de alguien sin ella. En unos 87 pares, Vox-1 dio el nivel más alto a la persona con demencia.",
       auc: "de AUC en validación cruzada de 5 partes (IC 95% 0,844–0,904), con 497 transcripciones clínicas en inglés del DementiaBank Pitt Corpus.",
       sensitivity: ["Sensibilidad", "218 de 256 transcripciones de personas con demencia fueron señaladas; 38 pasaron sin alerta."],
-      specificity: ["Especificidad", "178 de 241 transcripciones del grupo de control fueron descartadas; 63 fueron falsas alarmas."],
-      threshold: "Tasas en el umbral de atención primaria (nivel 39,3)",
+      specificity: ["Especificidad", "178 de 241 transcripciones del grupo de control no fueron señaladas; 63 fueron falsas alarmas."],
+      threshold: "Tasas en el umbral que usa la app (nivel 39,3)",
       limits: [
         ["Solo validación interna", "Los datos no identifican a los participantes, así que la misma persona puede estar en entrenamiento y prueba. Aún sin datos externos."],
         ["Entrenado con personas mayores, en inglés", "Para personas más jóvenes el resultado es menos seguro. En inglés, una forma informal de hablar puede subir el nivel aunque los detalles sean los mismos. Español y portugués son experimentales, sin validación clínica."],
@@ -382,7 +382,7 @@ export const HOME = {
     faq: [
       [
         "¿VoxScreen da un diagnóstico?",
-        "No. Es un cribado vocal indicativo: señala si vale la pena hablar con un profesional de salud. No es un diagnóstico médico ni sustituye una evaluación clínica.",
+        "No. Es un cribado vocal indicativo: sugiere si puede valer la pena hablar con un profesional de salud. No es un diagnóstico médico ni sustituye una evaluación clínica.",
       ],
       [
         "¿Y si el nivel sale alto?",
@@ -498,6 +498,7 @@ export const RESULT = {
     gauge: { level: "Nível de atenção", of: "de 100", hint: "Quanto maior, mais sinais de alerta", low: "Baixo", high: "Alto" },
     experimentalBand: "Leitura experimental",
     experimentalTag: "Experimental",
+    testNote: "O modelo só passou por testes internos, com transcrições em inglês. Falta validação externa, e a mesma pessoa pode estar no treino e no teste.",
     ageNote: "O modelo foi treinado com gravações de idosos (DementiaBank Pitt Corpus). Para pessoas mais jovens, o resultado é menos certo.",
     scope: "O Vox-1 foi treinado com 497 transcrições em inglês de idosos (Pitt Corpus), com validação cruzada de 5 partes. Não há identificação dos participantes, então não dá para excluir a mesma pessoa no treino e no teste. Em português e espanhol, só 8 das 18 medidas entram e não existe limiar validado.",
     recordAgain: "Gravar de novo",
@@ -587,6 +588,7 @@ export const RESULT = {
     gauge: { level: "Attention level", of: "of 100", hint: "Higher means more warning signs", low: "Low", high: "High" },
     experimentalBand: "Experimental reading",
     experimentalTag: "Experimental",
+    testNote: "The model has only been tested internally, on English transcripts. It has no external validation, and the same person may be in both training and test.",
     ageNote: "The model was trained on recordings of older adults (DementiaBank Pitt Corpus). For younger people, the result is less certain.",
     scope: "Vox-1 was trained on 497 English transcripts of older adults (Pitt Corpus) with 5-fold cross-validation. Participants are not identified, so the same person in both training and test cannot be excluded. In Portuguese and Spanish only 8 of the 18 measures are used and no threshold is validated.",
     recordAgain: "Record again",
@@ -670,6 +672,7 @@ export const RESULT = {
     gauge: { level: "Nivel de atención", of: "de 100", hint: "Cuanto más alto, más señales de alerta", low: "Bajo", high: "Alto" },
     experimentalBand: "Lectura experimental",
     experimentalTag: "Experimental",
+    testNote: "El modelo solo pasó por pruebas internas, con transcripciones en inglés. Falta la validación externa, y la misma persona puede estar en entrenamiento y prueba.",
     ageNote: "El modelo se entrenó con grabaciones de personas mayores (DementiaBank Pitt Corpus). Para personas más jóvenes, el resultado es menos seguro.",
     scope: "Vox-1 se entrenó con 497 transcripciones en inglés de personas mayores (Pitt Corpus), con validación cruzada de 5 partes. No se identifica a los participantes, así que no se puede excluir a la misma persona en entrenamiento y prueba. En español y portugués solo se usan 8 de las 18 medidas y no hay umbral validado.",
     recordAgain: "Grabar de nuevo",

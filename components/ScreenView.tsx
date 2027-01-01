@@ -121,7 +121,7 @@ const COPY = {
     icuTitle: "Cobertura semântica da cena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "Não mencionados",
-    modelCardTitle: "Vox-1: evidência científica & Model Card (ONNX)",
+    modelCardTitle: "Vox-1: resultados do teste interno e ficha do modelo",
     nextStepsTitle: "Próximos passos sugeridos",
     timeline: "Linha do tempo da fala",
     transcript: "Transcrição anotada",
@@ -153,7 +153,7 @@ const COPY = {
     nextSteps: {
       low: "Nesta gravação, sua fala ficou dentro das faixas esperadas. Para acompanhar ao longo do tempo, repita a triagem em 3–6 meses no mesmo perfil e assim construa sua linha de base pessoal.",
       moderate:
-        "Acima do limiar de alta sensibilidade da atenção primária (nível {threshold} · {sensitivity}% de sensibilidade). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
+        "Acima do limiar de alta sensibilidade do app (nível {threshold} · {sensitivity}% de sensibilidade em teste interno em inglês). Repita em ambiente silencioso e, se persistir ou houver queixas de memória, encaminhe para triagem de 2ª etapa (MMSE/MoCA) na UBS ou geriatria com o relatório PDF.",
       elevated:
         "Desvio consistente em múltiplos marcadores de fala/conteúdo (nível 65 ou mais). Exporte o resumo de pesquisa em PDF e agende avaliação na atenção primária (UBS), geriatria ou neurologia — não se baseie em uma única gravação isolada.",
       experimental:
@@ -222,11 +222,11 @@ const COPY = {
     icuTitle: "Semantic scene coverage (ICUs)",
     icuMentioned: "Mentioned",
     icuMissed: "Not mentioned",
-    modelCardTitle: "Vox-1: Scientific Evidence & Model Card (ONNX)",
+    modelCardTitle: "Vox-1: internal test results and model card",
     nextStepsTitle: "Suggested next steps",
     timeline: "Speech timeline",
     transcript: "Annotated transcript",
-    measures: "All biomarkers and reference ranges",
+    measures: "All measures and reference ranges",
     play: "Play",
     pause: "Pause",
     within: "In range",
@@ -254,7 +254,7 @@ const COPY = {
     nextSteps: {
       low: "In this recording, your speech was within the expected reference ranges. To follow it over time, repeat the screening in 3–6 months under the same profile to build your personal baseline.",
       moderate:
-        "Above the Primary Care High-Sensitivity threshold (level {threshold} · {sensitivity}% sensitivity). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
+        "Above the app's high-sensitivity threshold (level {threshold} · {sensitivity}% sensitivity in an internal English test). Repeat in a quiet room when rested; if persistent or paired with memory concerns, follow up with Stage-2 primary care cognitive testing (MMSE/MoCA) using the PDF report.",
       elevated:
         "Consistent deviations across multiple speech/content markers (level 65 or more). Export the PDF research summary and schedule a follow-up with primary care, geriatrics, or neurology — never rely on a single recording alone.",
       experimental:
@@ -322,7 +322,7 @@ const COPY = {
     icuTitle: "Cobertura semántica de la escena (ICUs)",
     icuMentioned: "Mencionados",
     icuMissed: "No mencionados",
-    modelCardTitle: "Vox-1: evidencia científica & Model Card (ONNX)",
+    modelCardTitle: "Vox-1: resultados de la prueba interna y ficha del modelo",
     nextStepsTitle: "Próximos pasos sugeridos",
     timeline: "Línea de tiempo del habla",
     transcript: "Transcripción anotada",
@@ -354,7 +354,7 @@ const COPY = {
     nextSteps: {
       low: "En esta grabación, tu habla quedó dentro de los rangos esperados. Para seguirla a lo largo del tiempo, repite el cribado en 3–6 meses en el mismo perfil y así construye tu línea base personal.",
       moderate:
-        "Por encima del umbral de alta sensibilidad de atención primaria (nivel {threshold} · {sensitivity}% de sensibilidad). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
+        "Por encima del umbral de alta sensibilidad de la app (nivel {threshold} · {sensitivity}% de sensibilidad en una prueba interna en inglés). Repite en un ambiente silencioso y, si persiste o hay quejas de memoria, continúa con evaluación de 2ª etapa (MMSE/MoCA) en atención primaria usando el informe PDF.",
       elevated:
         "Desviación consistente en múltiples marcadores de habla/contenido (nivel 65 o más). Exporta el resumen de investigación en PDF y solicita evaluación en atención primaria, geriatría o neurología — nunca te bases en una sola grabación.",
       experimental:
@@ -1415,6 +1415,7 @@ export default function ScreenView() {
                     </p>
                   )}
                   <p className="ethics-note">{c.disclaimer}</p>
+                  <p className="ethics-note">{r.testNote}</p>
                   <p className="ethics-note">{r.ageNote}</p>
                 </div>
               </section>
@@ -1607,10 +1608,10 @@ export default function ScreenView() {
                     <div className="acoustic-complement">
                       <span>
                         {lang === "pt"
-                          ? "Painel complementar · Biomarcadores Acústicos & Qualidade"
+                          ? "Painel complementar · Medidas acústicas e qualidade"
                           : lang === "es"
-                            ? "Panel complementario · Biomarcadores Acústicos y Calidad"
-                            : "Complementary Panel · Acoustic Biomarkers & Quality"}
+                            ? "Panel complementario · Medidas acústicas y calidad"
+                            : "Complementary panel · Acoustic measures and quality"}
                       </span>
                       <strong className="mono">
                         {lang === "pt" ? "Índice Acústico" : lang === "es" ? "Índice Acústico" : "Acoustic Index"}: {result.acousticScore}{" "}
@@ -1636,7 +1637,7 @@ export default function ScreenView() {
                         </strong>
                       </div>
                       <div>
-                        <small>Primary Care High-Sens @{MODEL_CARD.highSensThreshold.toFixed(4)}</small>
+                        <small>High sensitivity, used in the app @{MODEL_CARD.highSensThreshold.toFixed(4)}</small>
                         <strong>
                           {(MODEL_CARD.highSensSensitivity * 100).toFixed(1)}% Sens / {(MODEL_CARD.highSensSpecificity * 100).toFixed(1)}%
                           Spec

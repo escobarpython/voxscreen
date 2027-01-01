@@ -41,6 +41,15 @@ The 0.393 threshold was picked on these same out-of-fold predictions, which flat
 
 > **Most flags are false alarms in ordinary use.** Half of this dataset has dementia. At 5%–10% prevalence, the estimated positive predictive value at the app's threshold is **14.6%–26.6%**. A flag means "consider a proper memory check", nothing more.
 
+### How firm these figures are
+| Question | Answer |
+|---|---|
+| How was the model chosen? | From **32 candidates** compared on the same data, so part of its lead may be luck |
+| How was the threshold chosen? | On the same held-out predictions it is scored on. Chosen on training data only, in a repeated 5×5 check, it gave **85.2% sensitivity and 72.0% specificity** |
+| Who would get no result? | **27 of 256** dementia and **4 of 241** control transcripts. An inconclusive result is not reassuring |
+| Is there a figure with speakers kept apart? | **No.** The public copy has no speaker IDs, so it cannot be calculated. The same person may be in training and test |
+| Is there outside validation? | **No** |
+
 ### Change from v2.8
 On identical repeated folds, v2.8 scored AUC 0.8448 and Brier 0.1579, with 61.7% specificity at 85.3% sensitivity. The shipped model gained 0.0236 AUC (95% CI 0.0015 to 0.0447) and 10 points of specificity (95% CI 5.5 to 15.5) at the same sensitivity. The model was chosen after comparing 32 candidates on these folds, so part of the gain may be selection.
 

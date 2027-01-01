@@ -5,7 +5,7 @@ import benchmark from "@/ml/benchmark.json";
 import pairs from "@/ml/fairness/informal_pairs.json";
 import results from "@/ml/fairness/results.json";
 import { RESULT } from "@/lib/copy";
-import { ESTIMATE, EVIDENCE, FAIRNESS } from "@/lib/evidence";
+import { ESTIMATE, EVIDENCE, FAIRNESS, METHOD } from "@/lib/evidence";
 import { clipText, clipUrl, resultClips, type SpokenBand } from "@/lib/speech/result-speech";
 
 const LANGS = ["en", "pt", "es"] as const;
@@ -25,7 +25,10 @@ describe("Evidence page", () => {
   it("reports the bias exactly as measured on the shipped model", () => {
     const all = results.groups["en/all/all"];
     expect([FAIRNESS.pairs, FAIRNESS.flaggedStandard, FAIRNESS.flaggedInformal]).toEqual([all.pairs, all.before.flagged_standard, all.before.flagged_informal]);
-    expect([FAIRNESS.medianGap, FAIRNESS.worstGap]).toEqual([Math.round(all.before.median_gap), Math.round(all.before.worst_gap)]);
+    expect([FAIRNESS.medianGap, FAIRNESS.worstGap]).toEqual([all.before.median_gap, all.before.worst_gap]);
+    expect(results.ship_gate.passed).toBe(false);
+    expect(FAIRNESS.fixFall).toBe(Math.round(results.ship_gate.fall * 100));
+    expect(results.ship_gate.rule).toContain(`at least ${FAIRNESS.fixNeeded}%`);
     const row = results.pairs.findIndex((p) => p.id === "en_r05");
     const { standard, informal } = results.pairs[row].before;
     expect(FAIRNESS.example).toEqual({ standard: standard.level, informal: informal.level, details: standard.details });
@@ -35,6 +38,19 @@ describe("Evidence page", () => {
       expect(pairs[row].standard).toContain(a);
       expect(pairs[row].informal).toContain(b);
     }
+  });
+
+  it("says how firm the figures are, with published numbers only", () => {
+    const card = read("ml/MODEL_CARD.md").replaceAll("**", "");
+    expect(card).toContain(`comparing ${METHOD.candidates} candidates`);
+    expect(card).toContain(`${METHOD.incDementia} of ${METHOD.dementia} dementia and ${METHOD.incControl} of ${METHOD.control} control`);
+    expect([METHOD.sens, METHOD.spec, METHOD.nestedSens, METHOD.nestedSpec]).toEqual([85.2, 73.9, 85.2, 72]);
+    const known = { ...ESTIMATE, ...FAIRNESS, ...METHOD };
+    for (const lang of LANGS) for (const [, key] of JSON.stringify(EVIDENCE[lang]).matchAll(/\{(\w+)\}/g)) expect(known).toHaveProperty(key);
+  });
+
+  it("never calls the model validated in the pitch documents", () => {
+    for (const name of ["README.md", "docs/DEVPOST_SUBMISSION.md"]) expect(read(name)).not.toMatch(/validated in English|fixed a small part|31 points/i);
   });
 
   it("calls the estimate an estimate and the pilot a plan", () => {
