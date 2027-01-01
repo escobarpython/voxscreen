@@ -1,109 +1,86 @@
-# VoxScreen: Devpost submission, HackTheCure 2026
+# VoxScreen: Devpost submission
 
-**Submitted by:** Pedro Escobar, 16, Porto Alegre, Brazil
-**Tracks:** Disease Detection & Prevention (core) · Healthcare Access & Equity
-
-## Project title
-VoxScreen
+> **Pedro, before pasting:** read the rules on prior work, AI tools and tracks. Complete the two `[PEDRO: ...]` notes. Enter the lead track, **Disease Detection & Prevention**, unless the rules allow two.
 
 ## Tagline
-Describe a picture for one minute and see whether a fuller memory check may be worth it. A free first step, not a diagnosis.
-
----
+One minute of speech, to help a family decide whether a proper memory check is worth it.
 
 ## Inspiration
+[PEDRO: add your real personal reason here, if any. Otherwise delete this line.]
 
-[PEDRO: add your real personal reason here, if any]
+In 2021, 57 million people were living with dementia, over 60% of them in low- and middle-income countries ([WHO](https://www.who.int/news-room/fact-sheets/detail/dementia)). Few are diagnosed: the median rate was 62% in 17 high-income countries that reported, and 6% in 14 low- and middle-income ones ([WHO EB156/36](https://apps.who.int/gb/ebwha/pdf_files/EB156/B156_36-en.pdf)).
 
-In Brazil, an estimated 84.3% of people aged 60+ with dementia had no diagnosis in 2024 ([Age and Ageing, 2026](https://doi.org/10.1093/ageing/afag163)). Among illiterate older adults with dementia it was 93.9%, in 2015–16 data ([ELSI-Brazil study abstract, 2026](https://ifp.nyu.edu/2026/journal-article-abstracts/gps-70219/)).
-
-The gap is global. In 2021, 57 million people were living with dementia, over 60% of them in low- and middle-income countries ([WHO](https://www.who.int/news-room/fact-sheets/detail/dementia)). The median diagnostic rate was 62% in the 17 high-income countries that reported it, and 6% in the 14 low- and middle-income countries that did ([WHO EB156/36](https://apps.who.int/gb/ebwha/pdf_files/EB156/B156_36-en.pdf)).
-
-Good short memory tests exist, but someone has to give and score them. I wanted something a family or a community health worker could open before that, on a phone.
+In Brazil, where I live, an estimated 84.3% of people aged 60+ with dementia had no diagnosis in 2024. In the North, Northeast and Central-West it was 93.0% ([Age and Ageing](https://academic.oup.com/ageing/article-abstract/55/6/afag163/8703145)). A family may notice something is wrong and still not know whether to go to the clinic.
 
 ## What it does
+You describe a picture of a kitchen out loud for one minute. VoxScreen then shows:
+1. **What you mentioned.** Each of the 12 details you named turns to colour in the picture.
+2. **A warning-sign level from 0 to 100.** It is not the chance of having dementia.
+3. **What to do next.** Who to contact, what to take, and what they may check. It can read the result aloud.
 
-VoxScreen adds a 60-second first step before a clinician's assessment. You describe a kitchen picture out loud, and it shows:
+If a recording is too short, off topic or unusual, it gives no number. A low level does not rule out dementia.
 
-1. **How many of 12 details you mentioned,** coloured in on the picture.
-2. **An attention level from 0 to 100.** It counts warning signs. It is not the chance of having dementia, and a low level does not rule dementia out.
-3. **What to do next,** with a PDF research summary to take to a clinic.
+**VoxScreen is an experimental research prototype, not cleared by ANVISA or FDA, and it gives no diagnosis.** It has been tested on English transcripts only. In Portuguese and Spanish the number is experimental, with no low or high verdict. Validating Portuguese is the next step, because that is who I built it for.
 
-If the recording is too short, noisy or off-topic, it says "inconclusive" instead of guessing.
+## How well it works
+On 497 English transcripts, in cross-validation:
+- Out of 100 people **with** dementia, it flagged about **85**.
+- Out of 100 people **without** dementia, it wrongly flagged about **26**.
 
-**Language:** it is validated in English today, in internal tests only. Portuguese runs as an experimental reading, with no low, moderate or high label. Validating Portuguese is the next step, because that's who I built it for. Spanish is experimental too.
-
-**Reading:** the instructions are spoken. The result is written, so a caregiver can help with it.
-
-**Privacy:** scoring runs on your device, and VoxScreen stores no recordings on a server. Audio goes to Groq for transcription only if you agree, and Groq [may log requests for up to 30 days](https://console.groq.com/docs/your-data). You can also type, or use the browser's own speech recognition, which may use its maker's service.
-
-**Status:** an experimental research prototype, not cleared by ANVISA or the FDA. It has no users, clinic partner or pilot yet.
-
-## Who it could help, and by how much
-
-**This is an estimate, not a result.** Screen 1,000 older adults, 100 of them with dementia, and assume my English test rates hold in real use. That has not been tested.
-
-| | Flagged | Not flagged |
-|---|---:|---:|
-| 100 with dementia | about 85 | about 15 missed |
-| 900 without dementia | about 235 by mistake | about 665 |
-
-About 320 people would need a second check instead of 1,000. About 1 in 4 of them would have dementia. That false-alarm cost is why every flag needs a proper memory test.
-
-## How it compares
-
-| Tool | What it does | Clinically validated? | Who runs it |
-|---|---|---|---|
-| **Mini-Cog** | 3-word recall and clock drawing, about 3 minutes | Yes | A person gives and scores it |
-| **RUDAS** | Six tasks, about 10 minutes, free, designed to reduce the effect of schooling. [Tested in Brazil](https://www.scielo.br/j/rbp/a/35VyJZ39JDNjBzRXkgM3j7z/?lang=en) | Yes | A trained person |
-| **MoCA-Basic** | Made for people with little schooling, about 15 minutes | Yes | A trained person |
-| **[TELL](https://pmc.ncbi.nlm.nih.gov/articles/PMC11200269)** | Academic speech-testing app, in English, Spanish and Portuguese | Research | Researchers and clinicians |
-| **Winterlight, ki:elements, Novoic, Canary Speech** | Commercial speech analysis | Company and research studies | Clinical trials and health providers |
-| **[Linus Health](https://link.springer.com/article/10.1186/s13195-023-01367-7)** | Mainly digital clock drawing, word recall and a questionnaire, on a tablet | Yes | Clinics |
-| **VoxScreen** | 60-second picture description in a browser, free, open code | **Internal English test only** | A family member or health worker |
-
-Using picture descriptions to detect dementia is an established research method, as in the [ADReSS challenge](https://arxiv.org/abs/2004.06833). I didn't invent it. What I added is a free, open tool that a family can open on a phone, that shows what it heard on the picture, refuses to guess, and publishes its own failures. Where a trained person is available, RUDAS or Mini-Cog is the better-proven choice.
+**Estimate for 1,000 older adults, 100 of them with dementia:** 320 flagged (85 correct, 235 false alarms), 15 missed, and 680 not flagged. So every flag needs a second check. This assumes the English rates hold in real use, which is untested.
 
 ## How I built it
+- **Model:** logistic regression on 18 measures of wording, grammar and scene content, trained on a public copy of the DementiaBank Pitt Corpus.
+- **App:** Next.js and TypeScript. The level is calculated in the browser.
+- **Transcription:** typed, browser speech, or Groq's cloud service only with consent.
+- **Voice:** instructions and results use a synthetic voice, Kokoro-82M.
+- **Checks:** automated tests confirm that the Python and browser versions give the same scores.
 
-- **Model:** Vox-1 is a small, explainable model with 18 measures of scene details, wording and grammar. I trained it on 497 English transcripts from the DementiaBank Pitt Corpus.
-- **Results in 5-fold cross-validation:** out of 100 people with dementia it flagged about 85 (sensitivity 85.2%). Out of 100 without, it wrongly flagged about 26 (specificity 73.9%). AUC 0.874, 95% CI 0.843–0.904.
-- **App:** Next.js, React and TypeScript. The model runs in the browser. Sound quality, pauses and pitch are measured on the device and never change the level.
-- **Tests:** automated tests check that the app and the Python training code give the same levels.
-- **Access:** large text, high contrast, spoken instructions, and English, Portuguese and Spanish.
+[PEDRO: describe in your own words which AI tools you used and for what, as the rules require.]
 
-## Challenges, and what is still wrong
+## Challenges
+**I found a bias and could not fix it in time.** I wrote 24 pairs of English descriptions of the same scene, one standard and one casual or dialect. VoxScreen flagged 4 of 24 standard descriptions and 19 of 24 casual ones. I tried a fix that kept the same model. It cut the median gap on held-out pairs by 24%, but I had required 30%, so I did not ship it. The data, test and failed result are public.
 
-1. **Casual English is penalised.** I compared 24 pairs of descriptions with the same details, one in standard English and one in casual or dialect English. The casual ones scored 31 points higher on average. New rules for reading dialect grammar cut that to 28 without changing accuracy, but most of the bias remains. [The full test is public](https://github.com/escobarpython/voxscreen/blob/main/ml/MODEL_CARD.md).
-2. **Only internal validation.** The public copy of the data has no speaker IDs, so the same person may be in training and test. Real performance may be lower.
-3. **False alarms.** Where 5–10% of people have dementia, only an estimated 14.6–26.6% of flags would be correct.
-4. **Short answers are weaker.** With transcripts cut to 60 words, specificity fell to 44%.
-5. **Data terms.** I trained on a public mirror of DementiaBank. DementiaBank is shared under CC BY-NC-SA, for non-commercial use, and the model inherits that. The code is MIT.
+**The data has limits.** It has no speaker IDs, so the same person may be in both training and test, and the real figures may be worse.
 
-## Accomplishments I'm proud of
-
-- A working app that goes from a spoken description to a clear result and a next step.
-- A result that shows people what they said instead of a frightening percentage.
-- Testing my own tool for bias, and publishing the result even though most of it is not fixed.
+## Accomplishments
+- A result a family can see, hear and act on.
+- A tool that can refuse to give a number.
+- A public bias test that my own model fails.
 
 ## What I learned
+Good average accuracy can hide unfair errors. Most flags are false alarms when a condition is uncommon, so the next step matters as much as the score.
 
-- Knowing when not to give a score matters as much as the score.
-- A tool built for people with little schooling can still penalise how they speak. You have to test for that.
+## How it compares
+Picture description with a simple classifier is an established method, used by the [ADReSS challenge](https://arxiv.org/abs/2004.06833) since 2020. I do not claim to be first.
+
+| Tool | What the person does | Who runs it | Evidence | Where it beats VoxScreen |
+|---|---|---|---|---|
+| **Mini-Cog** | Word recall and clock drawing | Health worker | [60% sensitivity, 65% specificity](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5619223/) in Brazilians with up to 4 years of schooling | Studied in Brazil |
+| **RUDAS** | Short tasks and questions | Health worker | [81.5% / 76.1% in Brazil](https://www.scielo.br/j/rbp/a/35VyJZ39JDNjBzRXkgM3j7z/?lang=en), cutoff not affected by education | **A strong alternative, validated in Portuguese** |
+| **MoCA-Basic** | Tasks made for people with little schooling | Health worker | [Original study](https://doi.org/10.1111/jgs.13820) in Thailand found it accurate for mild impairment whether or not people could read | Made for low literacy |
+| **TELL** | Speech tasks in an app | Not checked | [Supports English, Spanish and Portuguese](https://gbhi.org/news-publications/tell-novel-speech-testing-app-insights-brain-health) | Already works across these languages |
+| **Linus Health** | Clock drawing and word recall on a tablet, with [speech recognition to score the recalled words](https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1280593) | Clinic | Published studies | Commercial clinical product |
+| **Canary Speech** | At least 40 seconds of speech | Clinician | [Registry entry](https://registry.chai.org/canary-speech/canary-speech-vocal-biomarker-model-for-cognitive-) | Commercial decision support |
+| **Winterlight** | Speech tasks | Trial teams | [Part of Cambridge Cognition](https://cambridgecognition.com/?p=23004) since 2023 | Used in clinical trials |
+| **Novoic** | Story recall on a phone | Self | [AUC 0.85 for mild impairment or mild Alzheimer's](https://doi.org/10.1002/dad2.12366), 133 people | Tested against clinical diagnosis and biomarkers |
+| **ki:elements** | Speech tasks, including by phone | Automated | [Validation study](https://karger.com/dib/article/6/3/107/823131/Validation-of-the-Remote-Automated-ki-e-Speech) | Works over a phone call |
+| **VoxScreen** | Describes one picture for a minute | Self or caregiver | English cross-validation only: 85% / 74% | Its own gap: free and open, but not yet validated in real use |
 
 ## What's next
+All of this is planned. No partner has agreed yet.
+1. **February or March 2027:** a usability test in Portuguese with 3 to 5 older adults or caregivers, with consent.
+2. **Then:** look for a PUCRS faculty advisor, who could also request formal DementiaBank access, and for one public clinic (UBS).
+3. **After ethics approval:** a small pilot with about 5 community health workers and 30 older adults. It would measure completion, time, help needed, referrals and follow-up.
+4. **Accuracy in Portuguese**, in a separate study, and a model that does not penalise casual speech.
 
-1. **A small consented usability test** in Portuguese with older adults and caregivers.
-2. **A faculty advisor,** who could request formal DementiaBank access so I can test with each speaker kept separate.
-3. **A pilot, which is a plan with no partner yet:** one public clinic (UBS) in Porto Alegre, about 5 community health workers and about 30 older adults, after ethics approval. I'd measure ease of use, completed screenings and referrals, not accuracy.
-4. **Validation in Portuguese,** and training data that includes informal speech.
-
-A heavier experimental model, Vox-2, scored better offline but penalised casual speech even more, so I did not ship it.
+**Sustainability:** scoring runs in the browser, so there is no model server to pay for. Cloud transcription costs under US$ 0.01 per recording. The code is MIT. DementiaBank is CC BY-NC-SA, so the model weights are for non-commercial use.
 
 ## Built with
-Next.js · React · TypeScript · Tailwind CSS · ONNX Runtime Web · Python · scikit-learn · Groq Whisper · Kokoro-82M · Vitest · Vercel
+Next.js, React, TypeScript, Tailwind CSS, ONNX Runtime Web, Python, scikit-learn, Groq Whisper (optional), Kokoro-82M, Vitest, Vercel
 
 ## Links
-- **Live app:** https://voxscreen.sterra.dev
-- **Code:** https://github.com/escobarpython/voxscreen
-- **Model card:** https://github.com/escobarpython/voxscreen/blob/main/ml/MODEL_CARD.md
+- App: https://voxscreen.sterra.dev
+- Code: https://github.com/escobarpython/voxscreen
+- Evidence and limits: https://voxscreen.sterra.dev/evidence
+- Model card: https://github.com/escobarpython/voxscreen/blob/main/ml/MODEL_CARD.md
